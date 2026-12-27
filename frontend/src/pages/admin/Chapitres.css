@@ -1,0 +1,1219 @@
+/* =========================================
+   LAYOUT ADMINISTRATION
+========================================= */
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: #f3f6fc;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: 245px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================
+   PAGE PRINCIPALE
+========================================= */
+
+.chapitres-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 25px;
+    box-sizing: border-box;
+    background: #f3f6fc;
+    color: #142544;
+    font-family: Arial, sans-serif;
+}
+
+/* =========================================
+   BANNIÈRE
+========================================= */
+
+.chapitres-banner {
+    min-height: 125px;
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    position: relative;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(110deg, #071c4a, #0874e8, #06245d);
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.chapitres-banner-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.13);
+    border-radius: 15px;
+    flex-shrink: 0;
+}
+
+.chapitres-banner h1 {
+    font-size: 28px;
+    margin: 0 0 9px;
+}
+
+.chapitres-banner p {
+    font-size: 14px;
+    margin: 0;
+    opacity: 0.9;
+    line-height: 1.6;
+}
+
+.chapitres-banner-decoration {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    opacity: 0.2;
+    padding-right: 25px;
+}
+
+/* =========================================
+   ALERTES
+========================================= */
+
+.chapitres-alert {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.chapitres-alert button {
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.error-alert {
+    background: #fff0f0;
+    border: 1px solid #ffcaca;
+    color: #b42318;
+}
+
+.error-alert button {
+    color: #b42318;
+}
+
+.success-alert {
+    background: #e9fbf2;
+    border: 1px solid #b8efd1;
+    color: #07834c;
+}
+
+.success-alert button {
+    color: #07834c;
+}
+
+/* =========================================
+   SÉLECTION FORMATION
+========================================= */
+
+.formation-selector-card {
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: white;
+    border: 1px solid #e4eaf3;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 18px rgba(25, 55, 100, 0.04);
+}
+
+.selector-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #0875e8;
+}
+
+.selector-heading h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    color: #142544;
+}
+
+.selector-heading p {
+    margin: 0;
+    font-size: 12px;
+    color: #718096;
+}
+
+.formation-selector-card select {
+    width: 45%;
+    max-width: 500px;
+    min-width: 220px;
+    height: 45px;
+    padding: 0 13px;
+    border: 1px solid #dce5f1;
+    border-radius: 9px;
+    background: white;
+    outline: none;
+    color: #243957;
+    cursor: pointer;
+}
+
+.formation-selector-card select:focus {
+    border-color: #0875e8;
+}
+
+/* =========================================
+   STATISTIQUES
+========================================= */
+
+.chapitres-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.chapitre-stat-card {
+    min-height: 112px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 22px;
+    border-radius: 14px;
+    border: 1px solid #e4eaf3;
+    box-shadow: 0 5px 18px rgba(25, 55, 100, 0.05);
+    box-sizing: border-box;
+}
+
+.chapitre-stat-card .stat-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.chapitre-stat-card h2 {
+    margin: 0 0 5px;
+    font-size: 29px;
+    color: #12264b;
+}
+
+.chapitre-stat-card p {
+    margin: 0;
+    color: #344761;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-blue {
+    background: #eff6ff;
+}
+
+.stat-blue .stat-icon {
+    background: #0875e8;
+}
+
+.stat-green {
+    background: #e9fbf2;
+}
+
+.stat-green .stat-icon {
+    background: #0baa70;
+}
+
+.stat-orange {
+    background: #fff5e9;
+}
+
+.stat-orange .stat-icon {
+    background: #f59e0b;
+}
+
+.stat-purple {
+    background: #f5efff;
+}
+
+.stat-purple .stat-icon {
+    background: #7628dc;
+}
+
+/* =========================================
+   BARRE D'OUTILS
+========================================= */
+
+.chapitres-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.chapitres-search {
+    min-width: 180px;
+    flex: 1;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 13px;
+    background: white;
+    border: 1px solid #dce5f1;
+    border-radius: 9px;
+    color: #64748b;
+}
+
+.chapitres-search:focus-within {
+    border-color: #0875e8;
+}
+
+.chapitres-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #243957;
+    background: transparent;
+}
+
+.chapitre-refresh-button,
+.chapitre-add-button {
+    height: 45px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.chapitre-refresh-button {
+    color: #344761;
+    background: #e8eef7;
+}
+
+.chapitre-refresh-button:hover {
+    background: #dce6f3;
+}
+
+.chapitre-add-button {
+    color: white;
+    background: #0868e7;
+}
+
+.chapitre-add-button:hover {
+    background: #0755bd;
+}
+
+.chapitre-add-button:disabled,
+.chapitre-refresh-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.refresh-spin {
+    animation: chapitre-spin 1s linear infinite;
+}
+
+@keyframes chapitre-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   CONTENU DES CHAPITRES
+========================================= */
+
+.chapitres-content-card {
+    background: white;
+    border: 1px solid #e5ebf3;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(25, 55, 100, 0.04);
+}
+
+.chapitres-content-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.chapitres-content-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 7px;
+    color: #142544;
+    font-size: 18px;
+}
+
+.chapitres-content-header h2 svg {
+    color: #0875e8;
+}
+
+.chapitres-content-header p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+.chapitres-list {
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* =========================================
+   CARTE CHAPITRE
+========================================= */
+
+.chapitre-card {
+    border: 1px solid #e1e9f3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    transition: 0.2s;
+}
+
+.chapitre-card:hover {
+    border-color: #b7d5fa;
+    box-shadow: 0 4px 15px rgba(8, 117, 232, 0.06);
+}
+
+.chapitre-card-header {
+    min-height: 105px;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.chapter-expand-button {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    background: #edf4ff;
+    color: #0875e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.chapter-number {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #0875e8;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.chapter-main-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.chapter-main-info h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #142544;
+}
+
+.chapter-main-info > p {
+    margin: 0 0 9px;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.chapter-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.chapter-meta > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #0875e8;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.chapter-status {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.chapter-status.published {
+    color: #07834c;
+    background: #dcf9e9;
+}
+
+.chapter-status.draft {
+    color: #b7791f;
+    background: #fff5d8;
+}
+
+/* =========================================
+   ACTIONS CHAPITRE
+========================================= */
+
+.chapter-actions,
+.lesson-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.chapter-actions button,
+.lesson-actions button {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.chapter-actions button:hover,
+.lesson-actions button:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.9);
+}
+
+.action-add {
+    background: #0baa70;
+}
+
+.action-edit {
+    background: #0875e8;
+}
+
+.action-delete {
+    background: #e52d45;
+}
+
+/* =========================================
+   LISTE DES LEÇONS
+========================================= */
+
+.chapter-lessons {
+    padding: 18px;
+    background: #f7faff;
+    border-top: 1px solid #e5edf8;
+}
+
+.lessons-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.lessons-heading h4 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #17345d;
+    font-size: 14px;
+}
+
+.lessons-heading h4 svg {
+    color: #0875e8;
+}
+
+.lessons-heading button {
+    height: 35px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #e3f0ff;
+    color: #0868d7;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.lesson-row {
+    min-height: 75px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 10px;
+    margin-bottom: 9px;
+}
+
+.lesson-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf3ff;
+    color: #0875e8;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.lesson-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.lesson-info h5 {
+    margin: 0 0 8px;
+    color: #1b3151;
+    font-size: 13px;
+}
+
+.lesson-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.lesson-meta span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #718096;
+    font-size: 11px;
+}
+
+.lesson-meta .lesson-published {
+    color: #07834c;
+    font-weight: 700;
+}
+
+.lesson-meta .lesson-draft {
+    color: #b7791f;
+    font-weight: 700;
+}
+
+/* =========================================
+   ÉTATS VIDES ET CHARGEMENT
+========================================= */
+
+.chapitres-loading,
+.chapitres-empty {
+    min-height: 260px;
+    padding: 35px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #718096;
+}
+
+.chapitres-loading svg {
+    color: #0875e8;
+}
+
+.chapitres-empty > svg {
+    color: #a6bbd6;
+    margin-bottom: 12px;
+}
+
+.chapitres-empty h3 {
+    margin: 0 0 8px;
+    color: #203858;
+    font-size: 17px;
+}
+
+.chapitres-empty p {
+    max-width: 430px;
+    margin: 0 0 20px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.lessons-empty {
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #8a9ab0;
+    font-size: 13px;
+}
+
+/* =========================================
+   MODALES
+========================================= */
+
+.chapitre-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 20, 45, 0.65);
+    box-sizing: border-box;
+}
+
+.chapitre-modal {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.lesson-modal {
+    max-width: 650px;
+}
+
+.chapitre-modal-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #edf1f6;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: white;
+}
+
+.chapitre-modal-header > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #0875e8;
+}
+
+.chapitre-modal-header h2 {
+    font-size: 18px;
+    color: #142544;
+    margin: 0;
+}
+
+.chapitre-modal-header button {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.chapitre-modal-body {
+    padding: 22px;
+}
+
+.chapitre-modal-body label {
+    display: block;
+    margin: 15px 0 7px;
+    color: #344761;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.chapitre-modal-body label:first-child {
+    margin-top: 0;
+}
+
+.chapitre-modal-body input,
+.chapitre-modal-body textarea,
+.chapitre-modal-body select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #dce5f1;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: #243957;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.chapitre-modal-body textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+}
+
+.chapitre-modal-body input:focus,
+.chapitre-modal-body textarea:focus,
+.chapitre-modal-body select:focus {
+    border-color: #0875e8;
+    box-shadow: 0 0 0 3px rgba(8, 117, 232, 0.08);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.form-grid > div {
+    min-width: 0;
+}
+
+.selected-chapter-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #edf5ff;
+    color: #0868d7;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.chapitre-modal-footer {
+    padding: 17px 22px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #edf1f6;
+}
+
+.chapitre-modal-footer button {
+    min-height: 42px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.modal-cancel {
+    color: #344761;
+    background: #edf2f8;
+}
+
+.modal-save {
+    color: white;
+    background: #0868e7;
+}
+
+.modal-save:hover {
+    background: #0755bd;
+}
+
+.modal-save:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+    .chapitres-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .admin-main {
+        margin-left: 0;
+    }
+
+    .chapitres-page {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 650px) {
+    .chapitres-page {
+        padding: 12px;
+    }
+
+    .chapitres-banner {
+        padding: 18px;
+        min-height: 110px;
+        gap: 14px;
+    }
+
+    .chapitres-banner-icon {
+        width: 55px;
+        height: 55px;
+    }
+
+    .chapitres-banner-icon svg {
+        width: 30px;
+    }
+
+    .chapitres-banner h1 {
+        font-size: 19px;
+    }
+
+    .chapitres-banner p {
+        font-size: 11px;
+    }
+
+    .chapitres-banner-decoration {
+        display: none;
+    }
+
+    .formation-selector-card {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 15px;
+    }
+
+    .formation-selector-card select {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .chapitres-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .chapitre-stat-card {
+        min-height: 85px;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .chapitre-stat-card .stat-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .chapitre-stat-card .stat-icon svg {
+        width: 22px;
+    }
+
+    .chapitre-stat-card h2 {
+        font-size: 22px;
+    }
+
+    .chapitre-stat-card p {
+        font-size: 11px;
+    }
+
+    .chapitres-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .chapitres-search,
+    .chapitre-refresh-button,
+    .chapitre-add-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .chapitre-card-header {
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .chapter-main-info {
+        flex-basis: calc(100% - 110px);
+    }
+
+    .chapter-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 9px;
+        border-top: 1px solid #edf1f6;
+    }
+
+    .chapter-lessons {
+        padding: 12px;
+    }
+
+    .lessons-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lesson-row {
+        flex-wrap: wrap;
+    }
+
+    .lesson-info {
+        flex-basis: calc(100% - 60px);
+    }
+
+    .lesson-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .chapitre-modal-overlay {
+        padding: 10px;
+    }
+
+    .chapitre-modal-header h2 {
+        font-size: 16px;
+    }
+
+    .chapitre-modal-body {
+        padding: 16px;
+    }
+
+    .chapitre-modal-footer {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .chapitres-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .chapter-number {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+/* ==========================================
+   IMPORTATION DOCUMENT PDF
+========================================== */
+
+.pdf-upload-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.pdf-upload-group > label {
+    font-weight: 700;
+    color: #172554;
+    font-size: 14px;
+}
+
+.pdf-upload-zone {
+    position: relative;
+    width: 100%;
+    border: 2px dashed #b9c9e8;
+    border-radius: 14px;
+    background: #f7faff;
+    transition: all 0.25s ease;
+}
+
+.pdf-upload-zone:hover {
+    border-color: #1765dc;
+    background: #eff6ff;
+}
+
+.pdf-upload-zone input[type="file"] {
+    display: none;
+}
+
+.pdf-upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px 15px;
+    cursor: pointer;
+    text-align: center;
+    color: #1765dc;
+}
+
+.pdf-upload-label svg {
+    width: 35px;
+    height: 35px;
+}
+
+.pdf-upload-label strong {
+    font-size: 15px;
+    color: #123c82;
+}
+
+.pdf-upload-label span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.pdf-upload-label small {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* ==========================================
+   FICHIER PDF SÉLECTIONNÉ
+========================================== */
+
+.pdf-selected-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    border: 1px solid #c9defd;
+    border-radius: 12px;
+    background: #eff6ff;
+    margin-top: 10px;
+}
+
+.pdf-selected-file > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.pdf-selected-file > div > svg {
+    flex-shrink: 0;
+    color: #1765dc;
+}
+
+.pdf-selected-file > div > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.pdf-selected-file strong {
+    font-size: 13px;
+    color: #123c82;
+    overflow-wrap: anywhere;
+}
+
+.pdf-selected-file span {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.pdf-selected-file button,
+.pdf-selected-file a {
+    border: none;
+    background: white;
+    color: #64748b;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.pdf-selected-file button:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.pdf-selected-file a:hover {
+    background: #dbeafe;
+    color: #1765dc;
+}
+
+/* ==========================================
+   LIEN PDF DANS LA LISTE DES LEÇONS
+========================================== */
+
+.lesson-pdf-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 9px;
+    padding: 6px 10px;
+    background: #eff6ff;
+    color: #1765dc;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.lesson-pdf-link:hover {
+    background: #dbeafe;
+    color: #0b3b91;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+    .pdf-upload-label {
+        padding: 22px 10px;
+    }
+
+    .pdf-selected-file {
+        align-items: flex-start;
+    }
+
+    .pdf-selected-file strong {
+        font-size: 12px;
+    }
+}

@@ -1,0 +1,106 @@
+.certificate-completed {
+    margin-top: 30px;
+    padding: 35px;
+    text-align: center;
+    background: linear-gradient(135deg, #eaf9f0, #f4fff8);
+    border: 1px solid #ccefd9;
+    border-radius: 15px;
+}
+
+.certificate-trophy {
+    width: 75px;
+    height: 75px;
+    display: grid;
+    place-items: center;
+    margin: auto;
+    background: #d7f5e2;
+    color: #15934e;
+    border-radius: 50%;
+}
+
+.certificate-success-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #d7f5e2;
+    color: #147d45;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.certificate-completed h2 {
+    color: #147d45;
+    margin: 15px 0 10px;
+}
+
+.certificate-completed > p {
+    color: #617b6b;
+    line-height: 1.7;
+}
+
+.certificate-info {
+    max-width: 520px;
+    margin: 22px auto;
+    padding: 15px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    text-align: left;
+    background: #fff;
+    border: 1px solid #d5eddd;
+    border-radius: 10px;
+    color: #15934e;
+}
+
+.certificate-info strong,
+.certificate-info span {
+    display: block;
+}
+
+.certificate-info strong {
+    color: #22553a;
+    font-size: 13px;
+}
+
+.certificate-info span {
+    margin-top: 6px;
+    color: #718578;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.certificate-completed button {
+    margin-top: 10px;
+    border: none;
+    background: #15934e;
+    color: #fff;
+    padding: 13px 20px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.certificate-completed button:hover {
+    background: #117b40;
+}
+
+@media (max-width: 600px) {
+    .certificate-completed {
+        padding: 25px 18px;
+    }
+
+    .certificate-info {
+        flex-direction: column;
+    }
+
+    .certificate-completed button {
+        width: 100%;
+        justify-content: center;
+    }
+}

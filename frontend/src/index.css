@@ -1,0 +1,259 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  font-family: Arial, sans-serif;
+  background: #f4f7fc;
+  color: #101b32;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+main {
+  width: 100%;
+  padding: 30px 4%;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 20px 15px;
+  }
+}
+
+:root {
+    --primary-color: #0B63CE;
+    --secondary-color: #00C896;
+}
+
+:root[data-theme="light"] {
+    --background-color: #ffffff;
+    --text-color: #202938;
+    --card-background: #ffffff;
+    --border-color: #e5e7eb;
+}
+
+:root[data-theme="dark"] {
+    --background-color: #111827;
+    --text-color: #f9fafb;
+    --card-background: #1f2937;
+    --border-color: #374151;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+button.primary-button {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+a {
+    color: var(--primary-color);
+}
+
+:root {
+    --primary-color: #0B63CE;
+    --secondary-color: #00C896;
+
+    --background-color: #ffffff;
+    --text-color: #202938;
+    --card-background: #ffffff;
+    --border-color: #e5e7eb;
+
+    --muted-color: #6b7280;
+
+    --transition-theme: background-color 0.3s ease,
+                        color 0.3s ease,
+                        border-color 0.3s ease;
+}
+
+/* MODE CLAIR */
+
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --background-color: #ffffff;
+    --text-color: #202938;
+    --card-background: #ffffff;
+    --border-color: #e5e7eb;
+    --muted-color: #6b7280;
+}
+
+/* MODE SOMBRE */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --background-color: #111827;
+    --text-color: #f9fafb;
+    --card-background: #1f2937;
+    --border-color: #374151;
+    --muted-color: #9ca3af;
+}
+
+/* APPLICATION GLOBALE */
+
+html,
+body,
+#root {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    transition: var(--transition-theme);
+}
+
+/* CONTENEURS */
+
+.theme-card {
+    background-color: var(--card-background);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    transition: var(--transition-theme);
+}
+
+.theme-section {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    transition: var(--transition-theme);
+}
+
+/* TEXTES */
+
+.theme-muted {
+    color: var(--muted-color);
+}
+
+/* BOUTONS */
+
+.theme-primary-button {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    border: none;
+}
+
+.theme-primary-button:hover {
+    filter: brightness(0.9);
+}
+
+.theme-secondary-button {
+    background-color: var(--secondary-color);
+    color: #ffffff;
+    border: none;
+}
+
+/* FORMULAIRES */
+
+input,
+textarea,
+select {
+    transition: var(--transition-theme);
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+    background-color: #1f2937;
+    color: #f9fafb;
+    border-color: #374151;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+    color: #9ca3af;
+}
+
+/* TABLEAUX */
+
+:root[data-theme="dark"] table {
+    color: var(--text-color);
+}
+
+:root[data-theme="dark"] th,
+:root[data-theme="dark"] td {
+    border-color: var(--border-color);
+}
+
+/* Direction générale */
+html[dir="ltr"] {
+    direction: ltr;
+}
+
+html[dir="rtl"] {
+    direction: rtl;
+}
+
+/* Texte */
+html[dir="rtl"] body {
+    text-align: right;
+    font-family: Arial, Tahoma, sans-serif;
+}
+
+/* Formulaires */
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] select {
+    text-align: right;
+}
+
+/* Icônes et éléments de navigation */
+html[dir="rtl"] .navigation {
+    direction: rtl;
+}
+
+html[dir="rtl"] .navbar {
+    direction: rtl;
+}
+
+/* Espacement */
+html[dir="rtl"] .admin-sidebar {
+    right: 0;
+    left: auto;
+}
+
+html[dir="rtl"] .admin-main {
+    margin-right: 260px;
+    margin-left: 0;
+}
+
+/* Tableaux */
+html[dir="rtl"] table {
+    direction: rtl;
+}
+
+/* Boutons */
+html[dir="rtl"] button {
+    direction: rtl;
+}
+
+/* Transitions */
+html,
+body,
+#root {
+    transition: direction 0.2s ease;
+}

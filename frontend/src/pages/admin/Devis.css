@@ -1,0 +1,659 @@
+/* =========================================
+   PAGE DEVIS
+========================================= */
+
+.devis-page {
+  padding: 22px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #f4f7fc;
+  min-height: calc(100vh - 78px);
+}
+
+/* =========================================
+   BANNIÈRE
+========================================= */
+
+.devis-banner {
+  min-height: 125px;
+  padding: 20px 35px;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #071c55, #075be5, #063caa);
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.devis-banner-icon {
+  width: 75px;
+  height: 75px;
+  background: rgba(255,255,255,.15);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.devis-banner-text {
+  position: relative;
+  z-index: 2;
+}
+
+.devis-banner-text h1 {
+  font-size: 30px;
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+
+.devis-banner-text p {
+  margin: 0;
+  font-size: 15px;
+  color: #e2ecff;
+}
+
+.devis-banner-decoration {
+  position: absolute;
+  right: 50px;
+  opacity: .15;
+  transform: rotate(-15deg);
+}
+
+/* =========================================
+   ERREUR
+========================================= */
+
+.devis-error {
+  padding: 15px;
+  margin-bottom: 20px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.devis-error button {
+  margin-left: auto;
+  border: none;
+  background: #b91c1c;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* =========================================
+   STATISTIQUES
+========================================= */
+
+.devis-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+/* =========================================
+   CONTENU
+========================================= */
+
+.devis-content {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 15px;
+  align-items: start;
+}
+
+/* =========================================
+   FORMULAIRE
+========================================= */
+
+.devis-form-card,
+.devis-table-card {
+  background: white;
+  border-radius: 13px;
+  box-shadow: 0 4px 15px rgba(25, 55, 100, .08);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.devis-card-header {
+  background: linear-gradient(110deg, #092b75, #0865e9);
+  color: white;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.devis-card-header h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.devis-form {
+  padding: 15px;
+}
+
+.devis-field {
+  margin-bottom: 13px;
+}
+
+.devis-field label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #101c38;
+  margin-bottom: 7px;
+}
+
+.devis-field label span {
+  color: #e11d48;
+}
+
+.devis-field input,
+.devis-field select,
+.devis-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d8e0ed;
+  background: #f9fbff;
+  border-radius: 8px;
+  padding: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  color: #1b2944;
+  transition: .2s;
+}
+
+.devis-field input:focus,
+.devis-field select:focus,
+.devis-field textarea:focus {
+  border-color: #0870ed;
+  box-shadow: 0 0 0 3px rgba(8, 112, 237, .1);
+}
+
+.devis-field textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.devis-field input[type="file"] {
+  padding: 8px;
+  font-size: 12px;
+}
+
+.devis-submit {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #08a33d, #008c31);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.devis-submit:hover {
+  background: #007b2b;
+  transform: translateY(-1px);
+}
+
+.devis-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   TABLEAU
+========================================= */
+
+.devis-table-header {
+  padding: 13px;
+  background: linear-gradient(110deg, #082b77, #0865e9);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.devis-table-header > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.devis-table-header h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.devis-table-tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.devis-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: #52617c;
+  padding: 0 12px;
+  border-radius: 25px;
+  height: 38px;
+}
+
+.devis-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 145px;
+  font-size: 13px;
+}
+
+.devis-refresh {
+  height: 38px;
+  padding: 0 13px;
+  background: #087af1;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.devis-refresh:hover {
+  background: #0064d6;
+}
+
+.devis-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.devis-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+}
+
+.devis-table thead {
+  background: #eaf1fc;
+}
+
+.devis-table th {
+  color: #17233e;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 13px 9px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.devis-table td {
+  padding: 12px 9px;
+  border-bottom: 1px solid #e9eef6;
+  font-size: 12px;
+  color: #17233e;
+  vertical-align: middle;
+}
+
+.devis-table tbody tr:hover {
+  background: #f5f9ff;
+}
+
+.devis-name {
+  font-weight: 700;
+}
+
+.devis-description {
+  max-width: 140px;
+  line-height: 1.5;
+}
+
+.devis-empty {
+  text-align: center !important;
+  padding: 35px !important;
+  color: #64748b !important;
+}
+
+/* =========================================
+   STATUTS
+========================================= */
+
+.devis-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.devis-status-waiting {
+  color: #c15a00;
+  background: #fff0d8;
+}
+
+.devis-status-done {
+  color: #087a37;
+  background: #d8f8e3;
+}
+
+.devis-status-rejected {
+  color: #bd1c2b;
+  background: #ffe1e4;
+}
+
+/* =========================================
+   ACTIONS
+========================================= */
+
+.devis-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.devis-actions button {
+  width: 29px;
+  height: 29px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.devis-actions button:hover {
+  transform: translateY(-2px);
+  filter: brightness(.9);
+}
+
+.devis-action-view {
+  background: #0865e9;
+}
+
+.devis-action-valid {
+  background: #16a34a;
+}
+
+.devis-action-delete {
+  background: #e11d48;
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.devis-pagination {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.devis-pagination > div {
+  display: flex;
+  gap: 5px;
+}
+
+.devis-pagination button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #dce4f0;
+  border-radius: 6px;
+  background: white;
+  color: #26334c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.devis-pagination button.active {
+  background: #0865e9;
+  color: white;
+  border-color: #0865e9;
+}
+
+.devis-pagination button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   MODAL
+========================================= */
+
+.devis-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(5, 15, 40, .65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.devis-modal {
+  background: white;
+  width: 100%;
+  max-width: 650px;
+  border-radius: 15px;
+  overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, .2);
+}
+
+.devis-modal-header {
+  background: linear-gradient(110deg, #092b75, #0865e9);
+  color: white;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.devis-modal-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 19px;
+}
+
+.devis-modal-header button {
+  background: transparent;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+.devis-modal-body {
+  padding: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.devis-modal-body label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 7px;
+}
+
+.devis-modal-body p {
+  margin: 0;
+  font-size: 14px;
+  color: #17233e;
+  overflow-wrap: anywhere;
+}
+
+.devis-modal-description {
+  grid-column: 1 / -1;
+}
+
+.devis-modal-description p {
+  background: #f3f6fc;
+  padding: 15px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+
+.devis-modal-footer {
+  padding: 15px 22px;
+  border-top: 1px solid #e8edf5;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.devis-modal-footer button {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.devis-modal-close {
+  background: #e8edf5;
+  color: #26334c;
+}
+
+.devis-modal-valid {
+  background: #16a34a;
+  color: white;
+}
+
+.devis-modal-reject {
+  background: #e11d48;
+  color: white;
+}
+
+/* =========================================
+   ANIMATION
+========================================= */
+
+.refresh-spin {
+  animation: devis-spin 1s linear infinite;
+}
+
+@keyframes devis-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1200px) {
+  .devis-content {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+
+  .devis-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .devis-page {
+    padding: 15px;
+  }
+
+  .devis-content {
+    grid-template-columns: 1fr;
+  }
+
+  .devis-banner-decoration {
+    right: 15px;
+  }
+}
+
+@media (max-width: 600px) {
+  .devis-banner {
+    padding: 20px;
+    gap: 12px;
+  }
+
+  .devis-banner-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .devis-banner-text h1 {
+    font-size: 21px;
+  }
+
+  .devis-banner-text p {
+    font-size: 12px;
+  }
+
+  .devis-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .devis-table-header {
+    align-items: stretch;
+  }
+
+  .devis-table-tools {
+    width: 100%;
+  }
+
+  .devis-search {
+    flex: 1;
+  }
+
+  .devis-search input {
+    width: 100%;
+  }
+
+  .devis-modal-body {
+    grid-template-columns: 1fr;
+  }
+
+  .devis-modal-description {
+    grid-column: auto;
+  }
+}

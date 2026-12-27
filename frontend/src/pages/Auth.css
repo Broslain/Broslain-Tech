@@ -1,0 +1,501 @@
+/* ==========================================
+   AUTHENTIFICATION — BROSLain TECH
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+/* PAGE */
+
+.auth-page {
+    min-height: 85vh;
+    width: 100%;
+    padding: 55px 20px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background:
+        radial-gradient(circle at 10% 10%, #dceaff 0, transparent 35%),
+        radial-gradient(circle at 90% 90%, #d9f4ff 0, transparent 35%),
+        linear-gradient(135deg, #f4f8ff, #edf5ff);
+
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* CARTE */
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+
+    padding: 40px 38px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    background: #ffffff;
+
+    border: 1px solid #e8eef7;
+    border-radius: 22px;
+
+    box-shadow:
+        0 20px 60px rgba(7, 30, 75, 0.09),
+        0 4px 15px rgba(7, 30, 75, 0.03);
+
+    animation: authAppear .5s ease;
+}
+
+/* ANIMATION */
+
+@keyframes authAppear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* LOGO */
+
+.auth-logo {
+    width: 68px;
+    height: 68px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin: 0 auto 5px;
+
+    background: linear-gradient(135deg, #061e5d, #087bff);
+
+    color: #ffffff;
+
+    font-size: 27px;
+    font-weight: 900;
+
+    border-radius: 19px;
+
+    box-shadow: 0 8px 22px rgba(8, 123, 255, .25);
+}
+
+/* TITRE */
+
+.auth-card h1 {
+    margin: 5px 0 0;
+
+    color: #071936;
+
+    text-align: center;
+
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.auth-card > p {
+    margin: 0 0 15px;
+
+    color: #7a879b;
+
+    text-align: center;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* LABELS */
+
+.auth-card label {
+    margin-bottom: -7px;
+
+    color: #263b5c;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* CHAMPS */
+
+.auth-input-wrapper {
+    width: 100%;
+    height: 53px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 15px;
+
+    background: #f8faff;
+
+    border: 1px solid #e1e8f2;
+    border-radius: 11px;
+
+    color: #8b9bb3;
+
+    transition: all .25s ease;
+}
+
+.auth-input-wrapper:hover {
+    border-color: #b7d4ff;
+}
+
+.auth-input-wrapper:focus-within {
+    background: #ffffff;
+
+    border-color: #087bff;
+
+    box-shadow: 0 0 0 4px rgba(8, 123, 255, .09);
+
+    color: #087bff;
+}
+
+.auth-input-wrapper > svg {
+    flex-shrink: 0;
+}
+
+/* INPUT */
+
+.auth-input-wrapper input {
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+
+    padding: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: #071936;
+
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.auth-input-wrapper input::placeholder {
+    color: #a5afbf;
+}
+
+/* BOUTON AFFICHER MOT DE PASSE */
+
+.auth-input-wrapper button {
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    background: transparent !important;
+
+    color: #8492a8 !important;
+
+    border: none !important;
+    border-radius: 7px !important;
+
+    cursor: pointer;
+
+    transition: .2s ease;
+}
+
+.auth-input-wrapper button:hover {
+    background: #eaf2ff !important;
+    color: #087bff !important;
+}
+
+/* BOUTON CONNEXION */
+
+.auth-card > button[type="submit"] {
+    width: 100%;
+    min-height: 53px;
+
+    margin-top: 10px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    border: none;
+    border-radius: 11px;
+
+    background: linear-gradient(135deg, #061e5d, #087bff);
+
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow: 0 7px 18px rgba(8, 123, 255, .20);
+
+    transition: all .25s ease;
+}
+
+.auth-card > button[type="submit"]:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 11px 25px rgba(8, 123, 255, .30);
+}
+
+.auth-card > button[type="submit"]:active {
+    transform: scale(.98);
+}
+
+.auth-card > button[type="submit"]:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* MESSAGE ERREUR */
+
+.auth-message {
+    width: 100%;
+
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 13px 14px;
+
+    background: #fff1f0;
+
+    color: #b42318;
+
+    border: 1px solid #ffd5d2;
+    border-radius: 10px;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.auth-message svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* INSCRIPTION */
+
+.auth-bottom {
+    margin-top: 12px;
+
+    color: #78869b;
+
+    text-align: center;
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.auth-bottom a {
+    color: #087bff;
+
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: color .2s ease;
+}
+
+.auth-bottom a:hover {
+    color: #061e5d;
+    text-decoration: underline;
+}
+
+/* ACCÈS ADMIN */
+
+.auth-admin-link {
+    padding-top: 17px;
+
+    border-top: 1px solid #edf1f7;
+
+    text-align: center;
+}
+
+.auth-admin-link a {
+    color: #718096;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: .2s ease;
+}
+
+.auth-admin-link a:hover {
+    color: #087bff;
+}
+
+/* RESPONSIVE TABLETTE */
+
+@media (max-width: 768px) {
+    .auth-page {
+        min-height: 80vh;
+        padding: 40px 18px;
+    }
+
+    .auth-card {
+        max-width: 430px;
+        padding: 35px 28px;
+    }
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 480px) {
+    .auth-page {
+        min-height: 75vh;
+        padding: 30px 14px;
+    }
+
+    .auth-card {
+        padding: 30px 21px;
+        border-radius: 17px;
+        gap: 14px;
+    }
+
+    .auth-logo {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+        border-radius: 16px;
+    }
+
+    .auth-card h1 {
+        font-size: 25px;
+    }
+
+    .auth-card > p {
+        font-size: 13px;
+    }
+
+    .auth-input-wrapper {
+        height: 50px;
+    }
+
+    .auth-card > button[type="submit"] {
+        min-height: 50px;
+    }
+}
+
+/* PETITS ÉCRANS */
+
+@media (max-width: 350px) {
+    .auth-card {
+        padding: 25px 16px;
+    }
+
+    .auth-card h1 {
+        font-size: 23px;
+    }
+}
+
+/* ==========================================
+   INSCRIPTION — REGISTER
+========================================== */
+
+.register-card {
+    max-width: 520px;
+    gap: 13px;
+}
+
+/* GRILLE NOM ET PRÉNOM */
+
+.register-grid {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.register-field {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.register-field label span,
+.register-card > label span {
+    color: #087bff;
+}
+
+/* AFFICHER MOT DE PASSE */
+
+.register-show-password {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin: 2px 0 3px !important;
+
+    color: #66758b !important;
+
+    font-size: 12px !important;
+    font-weight: 500 !important;
+
+    cursor: pointer;
+}
+
+.register-show-password input {
+    width: 16px;
+    height: 16px;
+
+    margin: 0;
+
+    accent-color: #087bff;
+
+    cursor: pointer;
+}
+
+/* ANIMATION CHARGEMENT */
+
+.auth-spinner {
+    animation: authSpin 1s linear infinite;
+}
+
+@keyframes authSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+
+    .register-card {
+        padding: 27px 19px;
+    }
+
+    .register-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .register-field {
+        gap: 13px;
+    }
+
+}

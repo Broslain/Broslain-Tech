@@ -1,0 +1,1257 @@
+/* =========================================
+   LAYOUT
+========================================= */
+
+.exercices-admin-layout {
+    background: #f3f6fc;
+}
+
+.exercices-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 25px;
+    box-sizing: border-box;
+    background: #f3f6fc;
+    color: #142544;
+    font-family: Arial, sans-serif;
+}
+
+/* =========================================
+   BANNIÈRE
+========================================= */
+
+.exercices-banner {
+    min-height: 125px;
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    position: relative;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(110deg, #071c4a, #0874e8, #06245d);
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.exercices-banner-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.13);
+    border-radius: 15px;
+    flex-shrink: 0;
+}
+
+.exercices-banner h1 {
+    font-size: 28px;
+    margin: 0 0 9px;
+}
+
+.exercices-banner p {
+    font-size: 14px;
+    margin: 0;
+    opacity: 0.9;
+    line-height: 1.6;
+}
+
+.exercices-banner-decoration {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    opacity: 0.2;
+    padding-right: 25px;
+}
+
+/* =========================================
+   ALERTES
+========================================= */
+
+.exercices-alert {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.exercices-alert button {
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.exercices-alert.error-alert {
+    background: #fff0f0;
+    border: 1px solid #ffcaca;
+    color: #b42318;
+}
+
+.exercices-alert.success-alert {
+    background: #e9fbf2;
+    border: 1px solid #b8efd1;
+    color: #07834c;
+}
+
+/* =========================================
+   SÉLECTEURS
+========================================= */
+
+.exercices-selector-card {
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: white;
+    border: 1px solid #e4eaf3;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 18px rgba(25, 55, 100, 0.04);
+}
+
+.exercices-selector-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #0875e8;
+    flex-shrink: 0;
+}
+
+.exercices-selector-heading h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    color: #142544;
+}
+
+.exercices-selector-heading p {
+    margin: 0;
+    font-size: 12px;
+    color: #718096;
+}
+
+.exercices-select-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    gap: 13px;
+    width: 65%;
+}
+
+.exercices-select-grid label {
+    display: block;
+    margin-bottom: 7px;
+    color: #344761;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.exercices-select-grid select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #dce5f1;
+    border-radius: 9px;
+    background: white;
+    outline: none;
+    color: #243957;
+}
+
+.exercices-select-grid select:focus {
+    border-color: #0875e8;
+}
+
+/* =========================================
+   STATISTIQUES
+========================================= */
+
+.exercices-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.exercice-stat-card {
+    min-height: 105px;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 18px 22px;
+    border-radius: 14px;
+    border: 1px solid #e4eaf3;
+    box-shadow: 0 5px 18px rgba(25, 55, 100, 0.05);
+    box-sizing: border-box;
+}
+
+.exercice-stat-card .stat-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.exercice-stat-card h2 {
+    margin: 0 0 5px;
+    font-size: 28px;
+    color: #12264b;
+}
+
+.exercice-stat-card p {
+    margin: 0;
+    color: #344761;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.exercice-stat-card.stat-blue {
+    background: #eff6ff;
+}
+
+.exercice-stat-card.stat-blue .stat-icon {
+    background: #0875e8;
+}
+
+.exercice-stat-card.stat-green {
+    background: #e9fbf2;
+}
+
+.exercice-stat-card.stat-green .stat-icon {
+    background: #0baa70;
+}
+
+.exercice-stat-card.stat-orange {
+    background: #fff5e9;
+}
+
+.exercice-stat-card.stat-orange .stat-icon {
+    background: #f59e0b;
+}
+
+.exercice-stat-card.stat-purple {
+    background: #f5efff;
+}
+
+.exercice-stat-card.stat-purple .stat-icon {
+    background: #7628dc;
+}
+
+/* =========================================
+   STATISTIQUE SUPPLÉMENTAIRE
+========================================= */
+
+.exercices-extra-stat {
+    min-height: 52px;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+    background: white;
+    border: 1px solid #e4eaf3;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.exercices-extra-stat > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #0875e8;
+}
+
+.exercices-extra-stat strong {
+    color: #142544;
+    font-size: 16px;
+    margin-right: 5px;
+}
+
+/* =========================================
+   BARRE D'OUTILS
+========================================= */
+
+.exercices-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.exercices-search {
+    min-width: 180px;
+    flex: 1;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 13px;
+    background: white;
+    border: 1px solid #dce5f1;
+    border-radius: 9px;
+    color: #64748b;
+}
+
+.exercices-search:focus-within {
+    border-color: #0875e8;
+}
+
+.exercices-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #243957;
+    background: transparent;
+}
+
+.exercices-filter {
+    height: 45px;
+    min-width: 150px;
+    padding: 0 12px;
+    border: 1px solid #dce5f1;
+    border-radius: 9px;
+    background: white;
+    color: #344761;
+    outline: none;
+}
+
+.exercice-refresh-button,
+.exercice-add-button {
+    height: 45px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.exercice-refresh-button {
+    color: #344761;
+    background: #e8eef7;
+}
+
+.exercice-refresh-button:hover {
+    background: #dce6f3;
+}
+
+.exercice-add-button {
+    color: white;
+    background: #0868e7;
+}
+
+.exercice-add-button:hover {
+    background: #0755bd;
+}
+
+.exercice-add-button:disabled,
+.exercice-refresh-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.exercice-spin {
+    animation: exercice-rotation 1s linear infinite;
+}
+
+@keyframes exercice-rotation {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   CONTENU
+========================================= */
+
+.exercices-content-card {
+    background: white;
+    border: 1px solid #e5ebf3;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(25, 55, 100, 0.04);
+}
+
+.exercices-content-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.exercices-content-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 7px;
+    color: #142544;
+    font-size: 18px;
+}
+
+.exercices-content-header h2 svg {
+    color: #0875e8;
+}
+
+.exercices-content-header p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+.exercices-list {
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* =========================================
+   CARTE EXERCICE
+========================================= */
+
+.exercice-card {
+    border: 1px solid #e1e9f3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    transition: 0.2s;
+}
+
+.exercice-card:hover {
+    border-color: #b7d5fa;
+    box-shadow: 0 4px 15px rgba(8, 117, 232, 0.06);
+}
+
+.exercice-card-header {
+    min-height: 120px;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.exercice-expand-button {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    background: #edf4ff;
+    color: #0875e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.exercice-number {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #0875e8;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.exercice-main-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.exercice-main-info h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #142544;
+}
+
+.exercice-main-info > p {
+    margin: 0 0 9px;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.exercice-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 9px;
+}
+
+.exercice-meta span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.exercice-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.exercice-type,
+.exercice-status {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.exercice-type {
+    background: #edf4ff;
+    color: #0875e8;
+}
+
+.exercice-status.published {
+    color: #07834c;
+    background: #dcf9e9;
+}
+
+.exercice-status.draft {
+    color: #b7791f;
+    background: #fff5d8;
+}
+
+/* =========================================
+   ACTIONS
+========================================= */
+
+.exercice-actions,
+.question-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.exercice-actions button,
+.question-actions button {
+    width: 33px;
+    height: 33px;
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.exercice-actions button:hover,
+.question-actions button:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.9);
+}
+
+.action-question {
+    background: #0baa70;
+}
+
+.action-edit {
+    background: #0875e8;
+}
+
+.action-publish {
+    background: #0baa70;
+}
+
+.action-draft {
+    background: #f59e0b;
+}
+
+.action-delete {
+    background: #e52d45;
+}
+
+/* =========================================
+   QUESTIONS
+========================================= */
+
+.exercice-questions {
+    padding: 18px;
+    background: #f7faff;
+    border-top: 1px solid #e5edf8;
+}
+
+.questions-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.questions-heading h4 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #17345d;
+    font-size: 14px;
+}
+
+.questions-heading h4 svg {
+    color: #0875e8;
+}
+
+.questions-heading button {
+    height: 35px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #e3f0ff;
+    color: #0868d7;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.question-card {
+    padding: 15px;
+    background: white;
+    border: 1px solid #e5ebf3;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.question-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.question-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf3ff;
+    color: #0875e8;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.question-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.question-info h5 {
+    margin: 0 0 7px;
+    color: #1b3151;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.question-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.question-meta span {
+    color: #718096;
+    font-size: 11px;
+}
+
+.question-answers {
+    margin: 14px 0 0 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.answer-item {
+    min-height: 35px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid #e8edf5;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.answer-item.correct {
+    background: #edfbf3;
+    border-color: #b9ebd0;
+    color: #07834c;
+}
+
+.answer-item strong {
+    margin-left: auto;
+    font-size: 10px;
+}
+
+.question-explanation {
+    margin: 12px 0 0 52px;
+    padding: 10px 12px;
+    background: #fff8e8;
+    color: #8a6114;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.question-explanation strong {
+    margin-right: 5px;
+}
+
+.questions-empty {
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #8a9ab0;
+    font-size: 13px;
+}
+
+/* =========================================
+   ÉTATS VIDES
+========================================= */
+
+.exercices-loading,
+.exercices-empty {
+    min-height: 260px;
+    padding: 35px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #718096;
+}
+
+.exercices-loading svg {
+    color: #0875e8;
+}
+
+.exercices-empty > svg {
+    color: #a6bbd6;
+    margin-bottom: 12px;
+}
+
+.exercices-empty h3 {
+    margin: 0 0 8px;
+    color: #203858;
+    font-size: 17px;
+}
+
+.exercices-empty p {
+    max-width: 430px;
+    margin: 0 0 20px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   MODALES
+========================================= */
+
+.exercice-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 20, 45, 0.65);
+    box-sizing: border-box;
+}
+
+.exercice-modal {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.question-modal {
+    max-width: 720px;
+}
+
+.exercice-modal-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #edf1f6;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: white;
+}
+
+.exercice-modal-header > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #0875e8;
+}
+
+.exercice-modal-header h2 {
+    font-size: 18px;
+    color: #142544;
+    margin: 0;
+}
+
+.exercice-modal-header button {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.exercice-modal-body {
+    padding: 22px;
+}
+
+.exercice-modal-body label {
+    display: block;
+    margin: 15px 0 7px;
+    color: #344761;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.exercice-modal-body label:first-child {
+    margin-top: 0;
+}
+
+.exercice-modal-body input,
+.exercice-modal-body textarea,
+.exercice-modal-body select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #dce5f1;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: #243957;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.exercice-modal-body textarea {
+    resize: vertical;
+    min-height: 85px;
+    line-height: 1.6;
+}
+
+.exercice-modal-body input:focus,
+.exercice-modal-body textarea:focus,
+.exercice-modal-body select:focus {
+    border-color: #0875e8;
+    box-shadow: 0 0 0 3px rgba(8, 117, 232, 0.08);
+}
+
+.exercice-modal-body small {
+    display: block;
+    margin-top: 6px;
+    color: #8a9ab0;
+    font-size: 10px;
+}
+
+.exercice-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.exercice-form-grid > div {
+    min-width: 0;
+}
+
+.selected-exercice-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #edf5ff;
+    color: #0868d7;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+/* =========================================
+   ÉDITEUR RÉPONSES
+========================================= */
+
+.answers-editor {
+    margin-top: 20px;
+    padding: 17px;
+    background: #f7faff;
+    border: 1px solid #e4eaf3;
+    border-radius: 11px;
+}
+
+.answers-editor-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.answers-editor-heading h3 {
+    margin: 0 0 5px;
+    color: #17345d;
+    font-size: 14px;
+}
+
+.answers-editor-heading p {
+    margin: 0;
+    color: #718096;
+    font-size: 11px;
+}
+
+.answers-editor-heading button {
+    height: 35px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0875e8;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.answer-editor-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+}
+
+.answer-editor-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.answer-correct-button,
+.answer-remove-button {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.answer-correct-button {
+    background: #edf2f8;
+    color: #94a3b8;
+}
+
+.answer-correct-button.active {
+    background: #dcf9e9;
+    color: #07834c;
+}
+
+.answer-remove-button {
+    background: #fff0f0;
+    color: #e52d45;
+}
+
+.answer-help {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    color: #07834c;
+    font-size: 11px;
+}
+
+/* =========================================
+   FOOTER MODALE
+========================================= */
+
+.exercice-modal-footer {
+    padding: 17px 22px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #edf1f6;
+}
+
+.exercice-modal-footer button {
+    min-height: 42px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.modal-cancel {
+    color: #344761;
+    background: #edf2f8;
+}
+
+.modal-save {
+    color: white;
+    background: #0868e7;
+}
+
+.modal-save:hover {
+    background: #0755bd;
+}
+
+.modal-save:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+    .exercices-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .exercices-selector-card {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .exercices-select-grid {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .admin-main {
+        margin-left: 0;
+    }
+
+    .exercices-page {
+        padding: 15px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .exercices-page {
+        padding: 12px;
+    }
+
+    .exercices-banner {
+        padding: 18px;
+        min-height: 110px;
+        gap: 14px;
+    }
+
+    .exercices-banner-icon {
+        width: 55px;
+        height: 55px;
+    }
+
+    .exercices-banner-icon svg {
+        width: 30px;
+    }
+
+    .exercices-banner h1 {
+        font-size: 19px;
+    }
+
+    .exercices-banner p {
+        font-size: 11px;
+    }
+
+    .exercices-banner-decoration {
+        display: none;
+    }
+
+    .exercices-select-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .exercices-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .exercice-stat-card {
+        min-height: 85px;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .exercice-stat-card .stat-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .exercice-stat-card h2 {
+        font-size: 22px;
+    }
+
+    .exercice-stat-card p {
+        font-size: 11px;
+    }
+
+    .exercices-extra-stat {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .exercices-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .exercices-search,
+    .exercices-filter,
+    .exercice-refresh-button,
+    .exercice-add-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .exercice-card-header {
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .exercice-main-info {
+        flex-basis: calc(100% - 110px);
+    }
+
+    .exercice-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 9px;
+        border-top: 1px solid #edf1f6;
+    }
+
+    .exercice-questions {
+        padding: 12px;
+    }
+
+    .questions-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .question-header {
+        flex-wrap: wrap;
+    }
+
+    .question-info {
+        flex-basis: calc(100% - 60px);
+    }
+
+    .question-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .question-answers,
+    .question-explanation {
+        margin-left: 0;
+    }
+
+    .exercice-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .exercice-modal-overlay {
+        padding: 10px;
+    }
+
+    .exercice-modal-header h2 {
+        font-size: 16px;
+    }
+
+    .exercice-modal-body {
+        padding: 16px;
+    }
+
+    .exercice-modal-footer {
+        padding: 14px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .exercices-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .exercice-number {
+        width: 38px;
+        height: 38px;
+    }
+
+    .answer-editor-row {
+        gap: 5px;
+    }
+
+    .answer-correct-button,
+    .answer-remove-button {
+        width: 35px;
+        height: 38px;
+    }
+
+}

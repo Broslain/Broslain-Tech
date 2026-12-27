@@ -1,0 +1,382 @@
+* {
+  box-sizing: border-box;
+}
+
+.devis-page {
+  background: #f1f6ff;
+  font-family: Arial, sans-serif;
+  color: #10234b;
+  min-height: 100vh;
+}
+
+/* CONTAINER */
+
+.devis-container {
+  min-height: 570px;
+  padding: 30px 3%;
+  display: grid;
+  grid-template-columns: 1fr 0.95fr;
+  gap: 35px;
+  align-items: center;
+
+  background:
+    radial-gradient(circle at 48% 30%, #087cff55, transparent 35%),
+    linear-gradient(120deg, #031638, #063e8b, #031638);
+}
+
+/* PRESENTATION */
+
+.devis-presentation {
+  color: white;
+  padding: 20px 5%;
+}
+
+.devis-badge {
+  display: inline-block;
+  background: #087cff;
+  padding: 12px 20px;
+  border-radius: 30px;
+  font-weight: bold;
+}
+
+.devis-presentation h1 {
+  font-size: clamp(45px, 5vw, 72px);
+  line-height: 1;
+  margin: 30px 0 20px;
+}
+
+.devis-presentation h1 span {
+  color: #00d9ff;
+}
+
+.devis-intro p {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 480px;
+  color: #e1edff;
+}
+
+.devis-intro p strong {
+  color: #00e5ff;
+}
+
+.devis-benefits {
+  margin-top: 28px;
+}
+
+.devis-benefits div {
+  margin: 13px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+}
+
+.devis-benefits div:first-letter {
+  background: #087cff;
+}
+
+.devis-slogan {
+  margin-top: 30px;
+  font-size: 25px;
+  font-style: italic;
+  color: #00d9ff;
+}
+
+/* FORMULAIRE */
+
+.devis-form-card {
+  background: white;
+  padding: 25px;
+  border-radius: 22px;
+  box-shadow: 0 15px 45px #00112e55;
+}
+
+.devis-form-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.devis-form-icon {
+  min-width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  background: #087cff;
+  color: white;
+  border-radius: 50%;
+  font-size: 30px;
+}
+
+.devis-form-header h2 {
+  font-size: 27px;
+  margin: 0 0 8px;
+}
+
+.devis-form-header h2 span {
+  color: #087cff;
+}
+
+.devis-form-header p {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* CHAMPS */
+
+.devis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.devis-field {
+  margin-bottom: 13px;
+}
+
+.devis-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.devis-field input,
+.devis-field select,
+.devis-field textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dbe5f3;
+  border-radius: 10px;
+  background: #f7f9ff;
+  outline: none;
+  font-size: 13px;
+  color: #10234b;
+  font-family: inherit;
+  transition: 0.3s;
+}
+
+.devis-field input:focus,
+.devis-field select:focus,
+.devis-field textarea:focus {
+  border-color: #087cff;
+  box-shadow: 0 0 0 3px #087cff18;
+  background: white;
+}
+
+.devis-full {
+  width: 100%;
+}
+
+.devis-field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+/* UPLOAD */
+
+.devis-upload {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  border: 1px dashed #b8c9e5;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+.devis-upload label:first-child {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.devis-upload small {
+  display: block;
+  font-size: 11px;
+  color: #718096;
+  margin-top: 5px;
+}
+
+.devis-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.devis-upload-button {
+  padding: 12px;
+  border: 1px solid #087cff;
+  color: #087cff;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.devis-file-name {
+  font-size: 12px;
+  color: #087cff;
+  overflow-wrap: anywhere;
+}
+
+/* MESSAGE */
+
+.devis-message {
+  background: #e9f5ff;
+  color: #0755b9;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+/* BOUTON */
+
+.devis-submit {
+  width: 100%;
+  padding: 17px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #087cff, #004de0);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: 0.3s;
+}
+
+.devis-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #087cff55;
+}
+
+.devis-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.devis-confidentiality {
+  text-align: center;
+  font-size: 11px;
+  color: #718096;
+  margin-top: 15px;
+}
+
+/* SECTION BASSE */
+
+.devis-bottom {
+  background: white;
+  padding: 25px 4%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.devis-bottom > div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.devis-bottom > div > span {
+  font-size: 35px;
+}
+
+.devis-bottom h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.devis-bottom p {
+  font-size: 11px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.devis-brand-bottom {
+  background: #063e91;
+  color: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.devis-brand-bottom h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.devis-brand-bottom p {
+  color: white;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .devis-container {
+    grid-template-columns: 1fr;
+  }
+
+  .devis-presentation {
+    text-align: center;
+  }
+
+  .devis-intro p {
+    margin: auto;
+  }
+
+  .devis-benefits {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .devis-benefits div {
+    font-size: 14px;
+  }
+
+  .devis-bottom {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .devis-container {
+    padding: 20px 12px;
+  }
+
+  .devis-form-card {
+    padding: 18px;
+  }
+
+  .devis-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .devis-form-header h2 {
+    font-size: 21px;
+  }
+
+  .devis-presentation h1 {
+    font-size: 45px;
+  }
+
+  .devis-upload {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .devis-bottom {
+    grid-template-columns: 1fr;
+  }
+}

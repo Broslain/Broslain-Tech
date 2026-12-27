@@ -1,0 +1,45 @@
+import { Navigate, Outlet } from "react-router-dom";
+
+function UserRoute() {
+
+    const token = localStorage.getItem("token");
+
+    let user = null;
+
+    try {
+
+        user = JSON.parse(localStorage.getItem("user"));
+
+    } catch {
+
+        user = null;
+
+    }
+
+    if (!token || !user) {
+
+        return (
+            <Navigate
+                to="/connexion"
+                replace
+            />
+        );
+
+    }
+
+    if (user.role !== "user") {
+
+        return (
+            <Navigate
+                to="/admin"
+                replace
+            />
+        );
+
+    }
+
+    return <Outlet />;
+
+}
+
+export default UserRoute;

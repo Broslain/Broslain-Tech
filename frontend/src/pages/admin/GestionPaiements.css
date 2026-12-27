@@ -1,0 +1,1005 @@
+/* =====================================================
+   GESTION DES PAIEMENTS
+===================================================== */
+
+.gp-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f3f6fc;
+    color: #142544;
+    font-family: Arial, sans-serif;
+}
+
+.gp-main {
+    flex: 1;
+    min-width: 0;
+    margin-left: 245px;
+}
+
+.gp-content {
+    padding: 25px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* =====================================================
+   BANNIÈRE
+===================================================== */
+
+.gp-banner {
+    min-height: 145px;
+    padding: 25px 30px;
+    border-radius: 15px;
+    background: linear-gradient(
+        110deg,
+        #061e5d,
+        #075bea,
+        #087eea
+    );
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 25px;
+    box-sizing: border-box;
+}
+
+.gp-banner-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    opacity: 0.8;
+}
+
+.gp-banner h1 {
+    margin: 10px 0;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.gp-banner p {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.85;
+    line-height: 1.6;
+}
+
+.gp-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.gp-notification-button,
+.gp-settings-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 16px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    background: rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.gp-notification-button:hover,
+.gp-settings-button:hover {
+    background: rgba(255, 255, 255, 0.23);
+}
+
+.gp-notification-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    padding: 0 4px;
+    background: #ef4444;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   STATISTIQUES
+===================================================== */
+
+.gp-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.gp-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 17px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e8edf5;
+    box-shadow: 0 3px 12px rgba(20, 45, 90, 0.035);
+    min-width: 0;
+}
+
+.gp-stat-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+}
+
+.gp-stat-icon.blue {
+    background: #e7efff;
+    color: #075bea;
+}
+
+.gp-stat-icon.orange {
+    background: #fff1db;
+    color: #e68a00;
+}
+
+.gp-stat-icon.green {
+    background: #e1f8ec;
+    color: #159957;
+}
+
+.gp-stat-icon.red {
+    background: #ffe8e8;
+    color: #dc3545;
+}
+
+.gp-stat-icon.purple {
+    background: #f0eaff;
+    color: #7545d6;
+}
+
+.gp-stat-card span {
+    display: block;
+    margin-bottom: 8px;
+    color: #718096;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gp-stat-card strong {
+    display: block;
+    color: #142544;
+    font-size: 21px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.gp-stat-large strong {
+    font-size: 17px;
+}
+
+/* =====================================================
+   SECTIONS
+===================================================== */
+
+.gp-table-section,
+.gp-settings-panel,
+.gp-notifications-panel {
+    background: white;
+    border-radius: 13px;
+    border: 1px solid #e7edf5;
+    padding: 23px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 12px rgba(20, 45, 90, 0.035);
+}
+
+.gp-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.gp-section-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 7px;
+    color: #142544;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.gp-section-heading p {
+    margin: 0;
+    color: #7b8798;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.gp-icon-button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    color: #64748b;
+    background: #f1f5f9;
+    cursor: pointer;
+}
+
+/* =====================================================
+   PARAMÈTRES
+===================================================== */
+
+.gp-settings-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.gp-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.gp-form-full {
+    grid-column: 1 / -1;
+}
+
+.gp-form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #243b60;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.gp-form-group input {
+    width: 100%;
+    height: 45px;
+    padding: 0 13px;
+    border: 1px solid #dce4ef;
+    border-radius: 8px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 14px;
+    color: #142544;
+    background: #fbfcfe;
+}
+
+.gp-form-group input:focus {
+    border-color: #0872e9;
+    box-shadow: 0 0 0 3px rgba(8, 114, 233, 0.1);
+}
+
+.gp-form-group small {
+    color: #78869a;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.gp-settings-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 15px;
+    border-top: 1px solid #edf1f6;
+}
+
+/* =====================================================
+   BOUTONS
+===================================================== */
+
+.gp-primary-button,
+.gp-secondary-button,
+.gp-danger-button,
+.gp-refresh-button {
+    min-height: 40px;
+    padding: 10px 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.gp-primary-button {
+    background: #075bea;
+    color: white;
+}
+
+.gp-primary-button:hover {
+    background: #0649c1;
+}
+
+.gp-secondary-button {
+    background: #edf1f7;
+    color: #40516a;
+}
+
+.gp-danger-button {
+    background: #dc3545;
+    color: white;
+}
+
+.gp-danger-button:hover {
+    background: #bd2635;
+}
+
+.gp-refresh-button {
+    background: #eaf1ff;
+    color: #075bea;
+}
+
+.gp-refresh-button:hover {
+    background: #dbe7ff;
+}
+
+.gp-primary-button:disabled,
+.gp-danger-button:disabled,
+.gp-secondary-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   FILTRES
+===================================================== */
+
+.gp-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) 190px 190px;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.gp-search {
+    height: 43px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8faff;
+    border: 1px solid #e1e8f2;
+    border-radius: 8px;
+    color: #7c8ba1;
+}
+
+.gp-search input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #142544;
+    font-size: 13px;
+}
+
+.gp-filters select {
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #e1e8f2;
+    border-radius: 8px;
+    outline: none;
+    background: #f8faff;
+    color: #40516a;
+    font-size: 13px;
+}
+
+/* =====================================================
+   TABLEAU
+===================================================== */
+
+.gp-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.gp-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+.gp-table thead {
+    background: #f5f8fc;
+}
+
+.gp-table th {
+    padding: 14px 12px;
+    text-align: left;
+    color: #66758c;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 1px solid #e8edf4;
+}
+
+.gp-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf1f6;
+    color: #41516a;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.gp-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.gp-table td strong {
+    display: block;
+    color: #1b3153;
+    font-size: 12px;
+}
+
+.gp-table td small {
+    display: block;
+    margin-top: 5px;
+    color: #8794a7;
+    font-size: 11px;
+}
+
+.gp-amount {
+    font-weight: 800;
+    color: #142544 !important;
+    white-space: nowrap;
+}
+
+.gp-method {
+    display: inline-block;
+    padding: 6px 9px;
+    background: #eef3fb;
+    color: #3d5476;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.gp-reference {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 180px;
+    overflow-wrap: anywhere;
+}
+
+.gp-reference button {
+    flex-shrink: 0;
+    border: 0;
+    color: #075bea;
+    background: transparent;
+    cursor: pointer;
+}
+
+.gp-new-row {
+    background: #f0f7ff !important;
+}
+
+.gp-new-label {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 3px 7px;
+    color: #075bea;
+    background: #dceaff;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   STATUTS
+===================================================== */
+
+.gp-status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.gp-status-en_attente,
+.gp-status-en_verification {
+    background: #fff2d9;
+    color: #b87500;
+}
+
+.gp-status-confirme {
+    background: #dcf7e8;
+    color: #16864d;
+}
+
+.gp-status-echoue {
+    background: #ffe5e5;
+    color: #c52c3c;
+}
+
+.gp-status-annule {
+    background: #edf0f5;
+    color: #65748a;
+}
+
+.gp-status-rembourse {
+    background: #e8e6ff;
+    color: #6151b7;
+}
+
+/* =====================================================
+   ACTIONS
+===================================================== */
+
+.gp-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gp-actions button {
+    width: 31px;
+    height: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.gp-action-view {
+    color: #075bea;
+    background: #e9f0ff;
+}
+
+.gp-action-confirm {
+    color: #159957;
+    background: #e1f8ec;
+}
+
+.gp-action-reject {
+    color: #dc3545;
+    background: #ffe8e8;
+}
+
+/* =====================================================
+   PAGINATION
+===================================================== */
+
+.gp-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-top: 18px;
+    color: #78869a;
+    font-size: 12px;
+}
+
+.gp-pagination div {
+    display: flex;
+    gap: 7px;
+}
+
+.gp-pagination button {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e0e7f0;
+    border-radius: 7px;
+    color: #075bea;
+    background: white;
+    cursor: pointer;
+}
+
+.gp-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   NOTIFICATIONS
+===================================================== */
+
+.gp-notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.gp-notification-item {
+    width: 100%;
+    padding: 13px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 1px solid #e8edf5;
+    border-radius: 9px;
+    background: #fbfcff;
+    text-align: left;
+    cursor: pointer;
+}
+
+.gp-notification-item:hover {
+    background: #f0f6ff;
+}
+
+.gp-notification-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    color: #075bea;
+    background: #e8f0ff;
+}
+
+.gp-notification-item > div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+.gp-notification-item strong {
+    display: block;
+    color: #142544;
+    font-size: 13px;
+}
+
+.gp-notification-item span,
+.gp-notification-item small {
+    display: block;
+    margin-top: 5px;
+    color: #78869a;
+    font-size: 11px;
+}
+
+/* =====================================================
+   MESSAGES ET CHARGEMENT
+===================================================== */
+
+.gp-empty,
+.gp-loading {
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #8794a7;
+    text-align: center;
+    font-size: 13px;
+}
+
+.gp-empty strong {
+    color: #40516a;
+}
+
+.gp-success-message,
+.gp-error-message {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.gp-success-message {
+    color: #16864d;
+    background: #e5f8ed;
+}
+
+.gp-error-message {
+    color: #c52c3c;
+    background: #fff0f0;
+}
+
+.gp-spin {
+    animation: gp-rotation 1s linear infinite;
+}
+
+@keyframes gp-rotation {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =====================================================
+   MODALES
+===================================================== */
+
+.gp-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(9, 24, 51, 0.58);
+    overflow-y: auto;
+}
+
+.gp-modal,
+.gp-confirm-modal {
+    width: 100%;
+    max-width: 620px;
+    padding: 25px;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+}
+
+.gp-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.gp-modal-header h2 {
+    margin: 0 0 6px;
+    color: #142544;
+    font-size: 20px;
+}
+
+.gp-modal-header p {
+    margin: 0;
+    color: #8794a7;
+    font-size: 12px;
+}
+
+.gp-modal-header button {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.gp-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 22px 0;
+}
+
+.gp-details-grid > div {
+    min-width: 0;
+}
+
+.gp-details-grid span {
+    display: block;
+    margin-bottom: 7px;
+    color: #8794a7;
+    font-size: 11px;
+}
+
+.gp-details-grid strong {
+    color: #243b60;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.gp-detail-full {
+    grid-column: 1 / -1;
+}
+
+.gp-reference-box {
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #f5f8fc;
+    border: 1px solid #e5ebf4;
+    border-radius: 8px;
+}
+
+.gp-reference-box button {
+    border: 0;
+    background: transparent;
+    color: #075bea;
+    cursor: pointer;
+}
+
+.gp-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #edf1f6;
+}
+
+.gp-confirm-modal {
+    max-width: 420px;
+    text-align: center;
+}
+
+.gp-confirm-icon {
+    width: 62px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+}
+
+.gp-confirm-icon.success {
+    color: #159957;
+    background: #e1f8ec;
+}
+
+.gp-confirm-icon.danger {
+    color: #dc3545;
+    background: #ffe8e8;
+}
+
+.gp-confirm-modal h2 {
+    margin: 0 0 12px;
+    color: #142544;
+    font-size: 19px;
+}
+
+.gp-confirm-modal p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.gp-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1250px) {
+    .gp-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1000px) {
+    .gp-main {
+        margin-left: 0;
+    }
+
+    .gp-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gp-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .gp-search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 650px) {
+    .gp-content {
+        padding: 13px;
+    }
+
+    .gp-banner {
+        padding: 20px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .gp-banner h1 {
+        font-size: 22px;
+    }
+
+    .gp-banner-actions {
+        width: 100%;
+    }
+
+    .gp-banner-actions button {
+        flex: 1;
+    }
+
+    .gp-stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .gp-stat-card {
+        padding: 15px;
+    }
+
+    .gp-table-section,
+    .gp-settings-panel,
+    .gp-notifications-panel {
+        padding: 15px;
+    }
+
+    .gp-section-heading {
+        align-items: flex-start;
+    }
+
+    .gp-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .gp-search {
+        grid-column: auto;
+    }
+
+    .gp-settings-form {
+        grid-template-columns: 1fr;
+    }
+
+    .gp-form-full,
+    .gp-settings-footer {
+        grid-column: auto;
+    }
+
+    .gp-settings-footer {
+        flex-direction: column;
+    }
+
+    .gp-settings-footer button {
+        width: 100%;
+    }
+
+    .gp-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gp-modal-actions,
+    .gp-confirm-actions {
+        flex-direction: column;
+    }
+
+    .gp-modal-actions button,
+    .gp-confirm-actions button {
+        width: 100%;
+    }
+
+    .gp-notification-item {
+        align-items: flex-start;
+    }
+}

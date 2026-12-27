@@ -1,0 +1,330 @@
+/* SIDEBAR PRINCIPALE */
+
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 245px;
+  height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 18px 13px;
+
+  background: #071d42;
+  color: #ffffff;
+
+  z-index: 1000;
+
+  overflow-y: auto;
+
+  transition: transform 0.3s ease;
+}
+
+/* SCROLLBAR */
+
+.admin-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+  background: #294a77;
+  border-radius: 10px;
+}
+
+/* LOGO */
+
+.sidebar-brand {
+  position: relative;
+  text-align: center;
+  padding: 5px 0 25px;
+}
+
+.sidebar-logo {
+  width: 75px;
+  height: 65px;
+
+  margin: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 60px;
+  font-weight: 900;
+  font-style: italic;
+
+  color: #25aaff;
+
+  text-shadow: 0 0 20px #0789ff;
+}
+
+.sidebar-brand h2 {
+  margin: 5px 0;
+
+  font-size: 22px;
+  font-weight: 800;
+
+  color: white;
+}
+
+.sidebar-brand span {
+  font-size: 13px;
+  color: #d1e4ff;
+}
+
+/* BOUTON FERMER */
+
+.sidebar-close {
+  display: none;
+
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  border: none;
+  background: transparent;
+
+  color: white;
+  cursor: pointer;
+}
+
+/* NAVIGATION */
+
+.sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* LIENS */
+
+.sidebar-link {
+  width: 100%;
+  min-height: 46px;
+
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  padding: 10px;
+
+  border: none;
+  border-radius: 11px;
+
+  background: transparent;
+
+  color: #edf4ff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  text-decoration: none;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.sidebar-link span {
+  flex: 1;
+}
+
+/* HOVER */
+
+.sidebar-link:hover {
+  background: #123b70;
+  color: #ffffff;
+  transform: translateX(3px);
+}
+
+/* MENU ACTIF */
+
+.sidebar-link.active {
+  background: linear-gradient(
+    100deg,
+    #0878ff,
+    #0754d8
+  );
+
+  color: white;
+
+  box-shadow: 0 5px 15px #006aff35;
+}
+
+/* BADGES */
+
+.sidebar-badge {
+  min-width: 21px;
+  height: 21px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 5px;
+
+  border-radius: 20px;
+
+  background: #ed3049;
+  color: white;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* DÉCONNEXION */
+
+.sidebar-logout {
+  margin-top: 15px;
+  padding-top: 12px;
+
+  border-top: 1px solid #345071;
+}
+
+.logout-link {
+  color: #ffffff;
+}
+
+.logout-link:hover {
+  background: #d72e43;
+}
+
+/* CARTE PROMOTIONNELLE */
+
+.sidebar-promo {
+  margin-top: auto;
+  padding: 17px 12px;
+
+  background: linear-gradient(
+    145deg,
+    #0752a7,
+    #041638
+  );
+
+  border: 1px solid #1b67c5;
+  border-radius: 13px;
+
+  text-align: center;
+}
+
+.sidebar-rocket {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.sidebar-promo h3 {
+  margin: 5px 0;
+
+  font-size: 17px;
+  color: white;
+}
+
+.sidebar-promo p {
+  margin: 8px 0 0;
+
+  font-size: 11px;
+  line-height: 1.6;
+
+  color: #dceaff;
+}
+
+/* FOND MOBILE */
+
+.sidebar-overlay {
+  display: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+
+  .admin-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-close {
+    display: block;
+  }
+
+  .sidebar-overlay {
+    display: block;
+
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.5);
+
+    z-index: 999;
+  }
+
+}
+
+@media (max-height: 700px) {
+
+  .sidebar-promo {
+    margin-top: 20px;
+  }
+
+}
+
+.sidebar-logo {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.sidebar-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* =====================================================
+   NOTIFICATIONS SIDEBAR
+===================================================== */
+
+.sidebar-notification-link {
+    position: relative;
+}
+
+.sidebar-notification-link:not(.active):hover {
+    background: rgba(37, 99, 235, 0.08);
+}
+
+.sidebar-notification-badge {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    animation: sidebarNotificationPulse 2s infinite;
+}
+
+.sidebar-notification-link.active .sidebar-notification-badge {
+    background: #ffffff !important;
+    color: #075bea !important;
+}
+
+@keyframes sidebarNotificationPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}

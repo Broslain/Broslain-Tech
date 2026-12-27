@@ -1,0 +1,1297 @@
+
+/* =========================================
+   FORMATIONS - BROSLAIN TECH
+========================================= */
+
+.formations-page {
+  padding: 24px;
+  background: #f3f6fc;
+  min-height: calc(100vh - 78px);
+  color: #10234c;
+  box-sizing: border-box;
+}
+
+.formations-page * {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   BANNIÈRE
+========================================= */
+
+.formations-banner {
+  min-height: 145px;
+  padding: 25px 32px;
+  border-radius: 18px;
+  background: linear-gradient(
+    110deg,
+    #061e5d,
+    #075bea,
+    #087eea,
+    #031d5a
+  );
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(7, 91, 234, 0.18);
+}
+
+.formations-banner::before {
+  content: "";
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 50%;
+  right: 15%;
+  top: -150px;
+}
+
+.formations-banner::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  right: 8%;
+  bottom: -130px;
+}
+
+.formations-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  position: relative;
+  z-index: 1;
+}
+
+.formations-banner-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.formations-banner h1 {
+  font-size: 29px;
+  font-weight: 800;
+  margin: 0 0 9px;
+}
+
+.formations-banner p {
+  margin: 0;
+  font-size: 14px;
+  color: #e4edff;
+  line-height: 1.6;
+}
+
+.formations-banner > span {
+  font-size: 17px;
+  font-weight: 800;
+  font-style: italic;
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================
+   ERREUR
+========================================= */
+
+.formation-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff0f0;
+  color: #c62828;
+  border: 1px solid #ffcaca;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.formation-error span {
+  flex: 1;
+}
+
+.formation-error button {
+  border: none;
+  background: #c62828;
+  color: white;
+  padding: 8px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* =========================================
+   STATISTIQUES
+========================================= */
+
+.formations-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+  margin-bottom: 22px;
+}
+
+.formation-stat {
+  padding: 20px;
+  min-height: 105px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  border: 1px solid #dce6f7;
+  box-shadow: 0 4px 14px rgba(0, 30, 90, 0.05);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.formation-stat:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 22px rgba(0, 30, 90, 0.09);
+}
+
+.formation-stat h2 {
+  font-size: 27px;
+  font-weight: 800;
+  margin: 0 0 5px;
+}
+
+.formation-stat p {
+  margin: 0;
+  font-size: 13px;
+  color: #52627d;
+}
+
+.formation-stat .stat-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: white;
+  flex-shrink: 0;
+}
+
+.formation-stat.blue {
+  background: #e6f1ff;
+}
+
+.formation-stat.blue .stat-icon {
+  background: linear-gradient(135deg, #0865ed, #003da7);
+}
+
+.formation-stat.green {
+  background: #e1faed;
+}
+
+.formation-stat.green .stat-icon {
+  background: linear-gradient(135deg, #0aaa60, #087a42);
+}
+
+.formation-stat.orange {
+  background: #fff1df;
+}
+
+.formation-stat.orange .stat-icon {
+  background: linear-gradient(135deg, #f39800, #e16c00);
+}
+
+.formation-stat.purple {
+  background: #f2e8ff;
+}
+
+.formation-stat.purple .stat-icon {
+  background: linear-gradient(135deg, #8700e9, #5d00a5);
+}
+
+/* =========================================
+   BARRE D'OUTILS
+========================================= */
+
+.formations-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.formations-toolbar select,
+.formation-search,
+.formation-filter-group {
+  height: 44px;
+  border: 1px solid #d8e2f4;
+  background: white;
+  border-radius: 10px;
+  padding: 0 13px;
+  color: #14264c;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formations-toolbar select {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.formations-toolbar select:focus,
+.formation-search:focus-within,
+.formation-filter-group:focus-within {
+  border-color: #075bea;
+  box-shadow: 0 0 0 3px rgba(7, 91, 234, 0.08);
+}
+
+.formation-add-btn,
+.formation-refresh {
+  height: 44px;
+  padding: 0 17px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #075bea, #087de8);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.formation-add-btn:hover,
+.formation-refresh:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(7, 91, 234, 0.22);
+}
+
+.formation-refresh {
+  background: #0874ef;
+}
+
+.formation-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.formation-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.formation-filter-group select {
+  border: none;
+  height: 40px;
+  padding: 0;
+  box-shadow: none;
+}
+
+.formation-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 190px;
+}
+
+.formation-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #14264c;
+}
+
+.formation-search button {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* =========================================
+   TABLEAU
+========================================= */
+
+.formations-table-container {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 30, 90, 0.06);
+  border: 1px solid #e5ebf5;
+}
+
+.formations-table-heading {
+  padding: 20px 23px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #e9edf5;
+}
+
+.formations-table-heading h2 {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: #10234c;
+}
+
+.formations-table-heading p {
+  font-size: 13px;
+  color: #75829a;
+  margin: 0;
+}
+
+.formations-table-heading > span {
+  background: #e8f1ff;
+  color: #075bea;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.formations-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.formations-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1100px;
+}
+
+.formations-table th {
+  background: #e8f0ff;
+  color: #10234c;
+  padding: 16px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.formations-table td {
+  border-bottom: 1px solid #edf0f6;
+  padding: 13px 10px;
+  font-size: 12px;
+  text-align: center;
+  color: #40516e;
+  white-space: nowrap;
+}
+
+.formations-table tbody tr {
+  transition: background 0.2s;
+}
+
+.formations-table tbody tr:hover {
+  background: #f4f8ff;
+}
+
+.formation-title {
+  text-align: left !important;
+  font-weight: 700;
+  color: #10234c !important;
+  max-width: 220px;
+  white-space: normal !important;
+}
+
+.formation-image,
+.formation-image-placeholder {
+  width: 47px;
+  height: 47px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.formation-image-placeholder {
+  background: #e8f0ff;
+  color: #0865ed;
+  display: inline-grid;
+  place-items: center;
+}
+
+.formation-category {
+  display: inline-block;
+  padding: 6px 11px;
+  background: #e1edff;
+  color: #075bea;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.formation-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #536783;
+}
+
+.formation-status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.formation-status.publie {
+  background: #d9f8e6;
+  color: #087d3d;
+}
+
+.formation-status.brouillon {
+  background: #dceaff;
+  color: #075bea;
+}
+
+/* =========================================
+   ÉTAT VIDE
+========================================= */
+
+.formation-empty {
+  padding: 45px 20px !important;
+  text-align: center !important;
+  color: #8491a8 !important;
+  white-space: normal !important;
+}
+
+.formation-empty > svg {
+  color: #075bea;
+  margin-bottom: 12px;
+}
+
+.formation-empty h3 {
+  margin: 0 0 8px;
+  color: #10234c;
+  font-size: 17px;
+}
+
+.formation-empty p {
+  margin: 0 0 17px;
+  font-size: 13px;
+}
+
+.formation-empty .formation-add-btn {
+  margin: auto;
+}
+
+/* =========================================
+   ACTIONS
+========================================= */
+
+.formation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+
+.formation-actions button {
+  width: 34px;
+  height: 33px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.formation-actions button:hover {
+  transform: translateY(-3px);
+  opacity: 0.85;
+}
+
+.formation-actions .view {
+  background: #075bea;
+}
+
+.formation-actions .edit {
+  background: #0783ed;
+}
+
+.formation-actions .delete {
+  background: #ed243d;
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.formations-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 21px;
+  gap: 12px;
+  border-top: 1px solid #edf0f6;
+}
+
+.formations-pagination > span {
+  color: #718096;
+  font-size: 12px;
+}
+
+.formations-pagination div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.formations-pagination button {
+  width: 36px;
+  height: 35px;
+  background: white;
+  border: 1px solid #d7e2f5;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #075bea;
+  font-size: 16px;
+  transition: background 0.2s;
+}
+
+.formations-pagination button:hover:not(:disabled) {
+  background: #e8f0ff;
+}
+
+.formations-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.formations-pagination strong {
+  background: #075bea;
+  color: white;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+/* =========================================
+   MODALE
+========================================= */
+
+.formation-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(4, 17, 45, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  animation: formationFade 0.2s ease;
+}
+
+@keyframes formationFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.formation-modal {
+  background: white;
+  width: 100%;
+  max-width: 760px;
+  padding: 27px;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  max-height: 92vh;
+  overflow-y: auto;
+  animation: formationModal 0.25s ease;
+}
+
+@keyframes formationModal {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   EN-TÊTE MODALE
+========================================= */
+
+.formation-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #edf0f6;
+}
+
+.formation-modal-header span {
+  color: #075bea;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 900;
+}
+
+.formation-modal-header h2 {
+  font-size: 21px;
+  color: #10234c;
+  margin: 5px 0 0;
+  font-weight: 800;
+}
+
+.formation-modal-header button {
+  border: none;
+  background: #edf2fb;
+  color: #24334e;
+  width: 39px;
+  height: 39px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.formation-modal-header button:hover {
+  background: #dce7f8;
+}
+
+/* =========================================
+   FORMULAIRE
+========================================= */
+
+.formation-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 19px;
+}
+
+.formation-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #263b60;
+}
+
+.formation-form-grid input,
+.formation-form-grid select,
+.formation-form-grid textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid #d8e2f2;
+  border-radius: 9px;
+  outline: none;
+  font: inherit;
+  font-weight: 400;
+  color: #14264c;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formation-form-grid input:focus,
+.formation-form-grid select:focus,
+.formation-form-grid textarea:focus {
+  border-color: #075bea;
+  box-shadow: 0 0 0 3px rgba(7, 91, 234, 0.08);
+}
+
+.formation-form-grid textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.formation-description {
+  grid-column: 1 / -1;
+}
+
+/* =========================================
+   CHAMP PRIX ET DURÉE
+========================================= */
+
+.formation-input-icon {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #d8e2f2;
+  border-radius: 9px;
+  padding-left: 12px;
+  color: #075bea;
+}
+
+.formation-input-icon:focus-within {
+  border-color: #075bea;
+  box-shadow: 0 0 0 3px rgba(7, 91, 234, 0.08);
+}
+
+.formation-input-icon input {
+  border: none;
+  box-shadow: none !important;
+  outline: none;
+}
+
+/* =========================================
+   IMAGE
+========================================= */
+
+.formation-upload {
+  min-height: 145px;
+  border: 2px dashed #b8c9e8;
+  background: #f3f7ff;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #075bea;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.formation-upload:hover {
+  background: #eaf2ff;
+  border-color: #075bea;
+}
+
+.formation-upload > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.formation-upload span {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.formation-upload small {
+  font-size: 11px;
+  color: #74839d;
+}
+
+.formation-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.formation-upload img {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+  padding: 5px;
+}
+
+/* =========================================
+   BOUTONS FORMULAIRE
+========================================= */
+
+.formation-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f6;
+}
+
+.formation-modal-actions button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.formation-modal-actions button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.formation-modal-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.formation-cancel {
+  background: #edf1f7;
+  color: #24334e;
+}
+
+.formation-cancel:hover {
+  background: #dce5f1;
+}
+
+.formation-save {
+  background: linear-gradient(135deg, #075bea, #087de8);
+  color: white;
+  box-shadow: 0 4px 12px rgba(7, 91, 234, 0.16);
+}
+
+.formation-save:hover {
+  box-shadow: 0 7px 16px rgba(7, 91, 234, 0.25);
+}
+
+/* =========================================
+   DÉTAILS FORMATION
+========================================= */
+
+.formation-detail-modal {
+  max-width: 680px;
+}
+
+.formation-detail-image {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  background: #f4f7fd;
+  border-radius: 12px;
+  padding: 12px;
+  display: block;
+  margin-bottom: 20px;
+}
+
+.formation-detail-modal > h3 {
+  font-size: 23px;
+  color: #10234c;
+  margin: 0 0 12px;
+}
+
+.formation-detail-description {
+  font-size: 14px;
+  color: #66758e;
+  line-height: 1.8;
+  margin-bottom: 23px;
+}
+
+.formation-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.formation-detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: #f4f7fd;
+  border: 1px solid #e6edf8;
+  border-radius: 11px;
+  padding: 15px;
+}
+
+.formation-detail-grid svg {
+  color: #075bea;
+}
+
+.formation-detail-grid span {
+  color: #78869d;
+  font-size: 12px;
+}
+
+.formation-detail-grid strong {
+  color: #10234c;
+  font-size: 13px;
+}
+
+/* =========================================
+   ANIMATION ACTUALISATION
+========================================= */
+
+.refresh-spinning {
+  animation: formationSpin 1s linear infinite;
+}
+
+@keyframes formationSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE TABLETTE
+========================================= */
+
+@media (max-width: 1200px) {
+  .formations-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .formations-toolbar {
+    gap: 9px;
+  }
+
+  .formation-search {
+    min-width: 250px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+  .admin-main {
+    margin-left: 0;
+  }
+
+  .formations-page {
+    padding: 13px;
+  }
+
+  .formations-banner {
+    padding: 20px;
+    min-height: 125px;
+  }
+
+  .formations-banner-content {
+    gap: 14px;
+  }
+
+  .formations-banner-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 13px;
+  }
+
+  .formations-banner-icon svg {
+    width: 35px;
+  }
+
+  .formations-banner h1 {
+    font-size: 20px;
+  }
+
+  .formations-banner p {
+    font-size: 12px;
+  }
+
+  .formations-banner > span {
+    display: none;
+  }
+
+  .formations-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .formation-stat {
+    padding: 13px;
+    min-height: 85px;
+    gap: 10px;
+  }
+
+  .formation-stat .stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+  }
+
+  .formation-stat .stat-icon svg {
+    width: 24px;
+  }
+
+  .formation-stat h2 {
+    font-size: 21px;
+  }
+
+  .formation-stat p {
+    font-size: 11px;
+  }
+
+  .formations-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .formations-toolbar > * {
+    width: 100%;
+  }
+
+  .formations-toolbar select,
+  .formation-filter-group,
+  .formation-search {
+    min-width: 100%;
+    width: 100%;
+  }
+
+  .formation-add-btn,
+  .formation-refresh {
+    justify-content: center;
+  }
+
+  .formations-table-heading {
+    padding: 16px;
+  }
+
+  .formations-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .formation-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .formation-description {
+    grid-column: auto;
+  }
+
+  .formation-modal {
+    padding: 19px;
+  }
+
+  .formation-modal-header h2 {
+    font-size: 18px;
+  }
+}
+
+/* =========================================
+   PETITS ÉCRANS
+========================================= */
+
+@media (max-width: 450px) {
+  .formations-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .formations-banner {
+    padding: 15px;
+  }
+
+  .formations-banner h1 {
+    font-size: 17px;
+  }
+
+  .formations-banner p {
+    font-size: 11px;
+  }
+
+  .formation-modal-overlay {
+    padding: 9px;
+  }
+
+  .formation-modal {
+    padding: 15px;
+    border-radius: 13px;
+  }
+
+  .formation-modal-actions {
+    flex-direction: column;
+  }
+
+  .formation-modal-actions button {
+    width: 100%;
+  }
+
+  .formation-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .formations-pagination div {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* ==========================================
+   BARRE D'OUTILS - BROSLAIN TECH
+========================================== */
+
+.formations-toolbar {
+    width: 100%;
+    display: grid !important;
+
+    grid-template-columns:
+        auto
+        minmax(180px, 1.2fr)
+        minmax(140px, 0.8fr)
+        minmax(140px, 0.8fr)
+        minmax(200px, 1.5fr)
+        auto;
+
+    align-items: center !important;
+    justify-content: stretch !important;
+
+    gap: 12px !important;
+    margin: 22px 0 !important;
+}
+
+/* Bouton ajouter */
+
+.formations-toolbar .formation-add-btn {
+    width: auto !important;
+    min-width: 190px;
+    height: 46px;
+    white-space: nowrap;
+    margin: 0 !important;
+}
+
+/* Filtres */
+
+.formations-toolbar .formation-filter-group {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 12px !important;
+    background: #fff;
+    border: 1px solid #dce5f3;
+    border-radius: 10px;
+}
+
+.formations-toolbar .formation-filter-group select {
+    width: 100% !important;
+    min-width: 0;
+    height: 42px !important;
+    flex: 1;
+    border: none !important;
+    background: transparent;
+    outline: none;
+}
+
+/* Sélecteurs niveau et statut */
+
+.formations-toolbar > select {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 46px !important;
+    padding: 0 12px !important;
+
+    background: #fff;
+    border: 1px solid #dce5f3;
+    border-radius: 10px;
+
+    color: #14264c;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Recherche */
+
+.formations-toolbar .formation-search {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 13px !important;
+    background: #fff;
+    border: 1px solid #dce5f3;
+    border-radius: 10px;
+}
+
+.formations-toolbar .formation-search input {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Bouton actualiser */
+
+.formations-toolbar .formation-refresh {
+    width: auto !important;
+    min-width: 125px;
+    height: 46px;
+    margin: 0 !important;
+    white-space: nowrap;
+}
+
+/* Effet focus */
+
+.formations-toolbar select:focus,
+.formations-toolbar .formation-search:focus-within {
+    border-color: #0865ed;
+    box-shadow: 0 0 0 3px rgba(8, 101, 237, 0.09);
+}
+
+/* ==========================================
+   RESPONSIVE TABLETTE
+========================================== */
+
+@media (max-width: 1100px) {
+    .formations-toolbar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .formations-toolbar .formation-search {
+        grid-column: span 2;
+    }
+}
+
+/* ==========================================
+   RESPONSIVE MOBILE
+========================================== */
+
+@media (max-width: 768px) {
+    .formations-toolbar {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .formations-toolbar > * {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .formations-toolbar .formation-add-btn,
+    .formations-toolbar .formation-refresh {
+        justify-content: center;
+    }
+
+    .formations-toolbar .formation-search {
+        grid-column: auto;
+    }
+}
