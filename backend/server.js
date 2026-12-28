@@ -41,10 +41,26 @@ const settingsPublicRoutes = require("./routes/settingsPublicRoutes");
 // CONFIGURATION CORS
 // ======================================
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(
     cors({
-        origin: "http://localhost:5173",
+        origin: function (origin, callback) {
+            // Autoriser les requêtes sans origine (ex: Postman)
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            return callback(
+                new Error("Origine non autorisée par CORS")
+            );
+        },
+
         credentials: true,
+
         methods: [
             "GET",
             "POST",
@@ -53,6 +69,7 @@ app.use(
             "DELETE",
             "OPTIONS"
         ],
+
         allowedHeaders: [
             "Content-Type",
             "Authorization"
@@ -197,7 +214,7 @@ app.get("/api/health", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Erreur PostgreSQL :", error);
+        console.error("Erreur PostgreSQL :", error.message);
 
         res.status(500).json({
             success: false,
@@ -223,7 +240,7 @@ app.use((req, res) => {
 // ======================================
 
 app.use((error, req, res, next) => {
-    console.error("Erreur serveur :", error);
+    console.error("Erreur serveur :", error.message);
 
     res.status(error.status || 500).json({
         success: false,
@@ -240,9 +257,7 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
     console.log("---------------------------------------");
     console.log("Broslain Tech Academy API");
-    console.log(`Serveur : http://localhost:${PORT}`);
+    console.log(`Port du serveur : ${PORT}`);
     console.log(`Dossier images : ${uploadPath}`);
-    console.log(`Blog public : http://localhost:${PORT}/api/articles/public`);
-    console.log(`Santé API : http://localhost:${PORT}/api/health`);
     console.log("---------------------------------------");
 });
