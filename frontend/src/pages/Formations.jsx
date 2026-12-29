@@ -33,7 +33,7 @@ import { API_ORIGIN as API_URL } from "../config/api";
 
 import "./Formations.css";
 
-const WHATSAPP_NUMBER = "23563122343";
+const WHATSAPP_NUMBER = "+23563122343";
 
 // ==================================================
 // OUTILS
