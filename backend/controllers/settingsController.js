@@ -1,7 +1,8 @@
 const pool = require("../config/database");
+const { spawn } = require("child_process");
 
 // ========================================
-// RÉCUPÉRER LES PARAMÈTRES ADMIN
+// RÉCUPÉRER LES PARAMÈTRES
 // ========================================
 
 exports.getSettings = async (req, res) => {
@@ -16,7 +17,8 @@ exports.getSettings = async (req, res) => {
             return res.json({
                 success: true,
                 settings: {},
-                logo: null
+                logo: null,
+                updatedAt: null
             });
         }
 
@@ -24,15 +26,15 @@ exports.getSettings = async (req, res) => {
 
         return res.json({
             success: true,
-            settings: row.settings,
-            logo: row.logo,
+            settings: row.settings || {},
+            logo: row.logo || null,
             updatedAt: row.updated_at
         });
 
     } catch (error) {
         console.error("Erreur récupération paramètres :", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Impossible de récupérer les paramètres."
         });
@@ -40,7 +42,7 @@ exports.getSettings = async (req, res) => {
 };
 
 // ========================================
-// MODIFIER LES PARAMÈTRES
+// ENREGISTRER LES PARAMÈTRES
 // ========================================
 
 exports.updateSettings = async (req, res) => {
@@ -90,7 +92,7 @@ exports.updateSettings = async (req, res) => {
     } catch (error) {
         console.error("Erreur modification paramètres :", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Erreur lors de l'enregistrement."
         });
@@ -144,13 +146,14 @@ exports.uploadLogo = async (req, res) => {
             success: true,
             message: "Logo importé avec succès.",
             logo: result.rows[0].logo,
-            settings: result.rows[0].settings
+            settings: result.rows[0].settings,
+            updatedAt: result.rows[0].updated_at
         });
 
     } catch (error) {
         console.error("Erreur import logo :", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Impossible d'importer le logo."
         });
@@ -158,7 +161,7 @@ exports.uploadLogo = async (req, res) => {
 };
 
 // ========================================
-// RÉCUPÉRER LE LOGO PUBLIC
+// RÉCUPÉRER LES PARAMÈTRES PUBLICS
 // ========================================
 
 exports.getPublicSettings = async (req, res) => {
@@ -169,43 +172,26 @@ exports.getPublicSettings = async (req, res) => {
             WHERE id = 1
         `);
 
-        const row = result.rows[0];
-
-        if (!row) {
-            return res.status(404).json({
-                success: false,
-                message: "Paramètres introuvables."
-            });
-        }
-
+        const row = result.rows[0] || {};
         const settings = row.settings || {};
 
-        // Paramètres autorisés pour le site public
         const publicSettings = {
             platformName: settings.platformName || "Broslain Tech",
             slogan: settings.slogan || "",
             description: settings.description || "",
-
-            // Apparence
             theme: settings.theme || "light",
             primaryColor: settings.primaryColor || "#0B63CE",
             secondaryColor: settings.secondaryColor || "#00C896",
-
-            // Langue et devise
             language: settings.language || "fr",
             currency: settings.currency || "XAF",
-
-            // Fonctionnement de la plateforme
             maintenanceMode: settings.maintenanceMode ?? false,
             paymentEnabled: settings.paymentEnabled ?? true
         };
 
-        return res.status(200).json({
+        return res.json({
             success: true,
             logo: row.logo || null,
             settings: publicSettings,
-
-            // Compatibilité avec les anciens composants
             ...publicSettings
         });
 
@@ -216,5 +202,126 @@ exports.getPublicSettings = async (req, res) => {
             success: false,
             message: "Impossible de récupérer les paramètres publics."
         });
+    }
+};
+
+// ========================================
+// SAUVEGARDE COMPLÈTE POSTGRESQL
+// ========================================
+
+exports.backupDatabase = async (req, res) => {
+    try {
+        const databaseUrl = process.env.DATABASE_URL;
+
+        if (!databaseUrl) {
+            return res.status(500).json({
+                success: false,
+                message: "DATABASE_URL n'est pas configurée sur le serveur."
+            });
+        }
+
+        let database;
+
+        try {
+            database = new URL(databaseUrl);
+        } catch {
+            return res.status(500).json({
+                success: false,
+                message: "L'adresse de connexion PostgreSQL est invalide."
+            });
+        }
+
+        const env = {
+            ...process.env,
+            PGHOST: database.hostname,
+            PGPORT: database.port || "5432",
+            PGUSER: decodeURIComponent(database.username),
+            PGPASSWORD: decodeURIComponent(database.password),
+            PGDATABASE: database.pathname.replace(/^\//, ""),
+            PGSSLMODE: database.searchParams.get("sslmode") || "require"
+        };
+
+        const filename = `broslain-tech-backup-${new Date()
+            .toISOString()
+            .replace(/[:.]/g, "-")}.dump`;
+
+        const dump = spawn(
+            "pg_dump",
+            [
+                "--no-owner",
+                "--no-acl",
+                "--format=custom",
+                "--verbose"
+            ],
+            {
+                env,
+                stdio: ["ignore", "pipe", "pipe"]
+            }
+        );
+
+        let errorOutput = "";
+        let responseStarted = false;
+
+        dump.stderr.on("data", (chunk) => {
+            errorOutput += chunk.toString();
+        });
+
+        dump.on("error", (error) => {
+            console.error("Erreur pg_dump :", error);
+
+            if (!responseStarted && !res.headersSent) {
+                return res.status(500).json({
+                    success: false,
+                    message:
+                        "pg_dump est introuvable sur le serveur. " +
+                        "Installez PostgreSQL Client pour activer cette sauvegarde."
+                });
+            }
+
+            if (responseStarted) {
+                res.destroy(error);
+            }
+        });
+
+        dump.on("close", (code) => {
+            if (code !== 0) {
+                console.error("Échec sauvegarde PostgreSQL :", errorOutput);
+
+                if (!res.headersSent) {
+                    return res.status(500).json({
+                        success: false,
+                        message: "La sauvegarde PostgreSQL a échoué."
+                    });
+                }
+
+                return res.destroy();
+            }
+        });
+
+        res.setHeader(
+            "Content-Type",
+            "application/octet-stream"
+        );
+
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${filename}"`
+        );
+
+        responseStarted = true;
+
+        dump.stdout.pipe(res);
+
+    } catch (error) {
+        console.error("Erreur sauvegarde base :", error);
+
+        if (!res.headersSent) {
+            return res.status(500).json({
+                success: false,
+                message: "Impossible de sauvegarder la base PostgreSQL."
+            });
+        }
+
+        res.destroy(error);
     }
 };

@@ -13,11 +13,12 @@ const {
 const {
     getSettings,
     updateSettings,
-    uploadLogo
+    uploadLogo,
+    backupDatabase
 } = require("../controllers/settingsController");
 
 // ========================================
-// DOSSIER DE STOCKAGE
+// DOSSIER LOGO
 // ========================================
 
 const uploadDirectory = path.join(
@@ -32,7 +33,7 @@ if (!fs.existsSync(uploadDirectory)) {
 }
 
 // ========================================
-// CONFIGURATION MULTER
+// MULTER
 // ========================================
 
 const storage = multer.diskStorage({
@@ -43,10 +44,7 @@ const storage = multer.diskStorage({
     filename: (req, file, cb) => {
         const extension = path.extname(file.originalname).toLowerCase();
 
-        cb(
-            null,
-            `logo-${Date.now()}${extension}`
-        );
+        cb(null, `logo-${Date.now()}${extension}`);
     }
 });
 
@@ -60,10 +58,7 @@ const fileFilter = (req, file, cb) => {
     if (allowedTypes.includes(file.mimetype)) {
         cb(null, true);
     } else {
-        cb(
-            new Error("Format accepté : JPG, PNG ou WEBP."),
-            false
-        );
+        cb(new Error("Format accepté : JPG, PNG ou WEBP."), false);
     }
 };
 
@@ -76,14 +71,14 @@ const upload = multer({
 });
 
 // ========================================
-// SÉCURISATION ADMIN
+// AUTHENTIFICATION ADMIN
 // ========================================
 
 router.use(authenticateToken);
 router.use(requireAdmin);
 
 // ========================================
-// ROUTES ADMIN
+// ROUTES
 // ========================================
 
 router.get("/", getSettings);
@@ -94,6 +89,12 @@ router.post(
     "/logo",
     upload.single("logo"),
     uploadLogo
+);
+
+// Sauvegarde PostgreSQL complète
+router.get(
+    "/backup/database",
+    backupDatabase
 );
 
 module.exports = router;
