@@ -206,7 +206,7 @@ function DeveloppementWeb() {
 
         <div>
           <p>☎ +235 63 12 23 43</p>
-          <p>✉ contact@broslaintech.com</p>
+          <p>✉ broslaintech@gmail.com</p>
           <p>📍 N'Djamena, Tchad</p>
         </div>
 

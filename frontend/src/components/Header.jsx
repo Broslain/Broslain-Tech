@@ -18,14 +18,14 @@ export default function Header() {
     return (
         <header>
             <div className="topbar">
-                <span>✉ contact@broslaintech.com</span>
+                <span>✉ broslaintech@gmail.com</span>
                 <span>☎ +235 63 12 23 43</span>
                 <span>📍 N'Djamena, Tchad</span>
 
                 <div className="socials">
-                    <a href="https://facebook.com">Facebook</a>
-                    <a href="https://youtube.com">YouTube</a>
-                    <a href="https://linkedin.com">LinkedIn</a>
+                    <a href="https://www.facebook.com/people/BroslainTech/61595877488054/">Facebook</a>
+                    <a href="https://www.youtube.com/@BroslainTech">YouTube</a>
+                    <a href="https://www.linkedin.com/in/broslain-tech-b73143391/">LinkedIn</a>
                 </div>
             </div>
 

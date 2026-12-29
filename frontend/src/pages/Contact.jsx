@@ -38,7 +38,7 @@ const Contact = () => {
   // Informations de contact à personnaliser
   const CONTACT = {
     telephone: "+235 63 12 23 43",
-    email: "contact@broslaintech.com",
+    email: "broslaintech@gmail.com.com",
     adresse: "N'Djamena, Tchad",
     whatsapp: "235 63 12 23 43",
   };

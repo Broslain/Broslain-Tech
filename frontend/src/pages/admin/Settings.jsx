@@ -13,7 +13,6 @@ import {
     Save,
     Menu,
     BarChart3,
-    Trash2,
     RefreshCw,
     Wrench,
     Clock,
@@ -23,7 +22,6 @@ import {
     Server,
     Download,
     X,
-    Image as ImageIcon,
     Sun,
     Moon,
     Monitor,
@@ -47,11 +45,49 @@ import "./Settings.css";
 // CONFIGURATION API
 // ======================================================
 
+const API_BASE = String(API_URL || "http://localhost:5000").replace(/\/+$/, "");
+
 const getToken = () => localStorage.getItem("token");
 
 const getAuthHeaders = () => ({
     Authorization: `Bearer ${getToken()}`,
 });
+
+// ======================================================
+// OUTILS API
+// ======================================================
+
+const readResponse = async (response) => {
+    const contentType = response.headers.get("content-type") || "";
+
+    if (contentType.includes("application/json")) {
+        return await response.json();
+    }
+
+    const text = await response.text();
+
+    return {
+        message: text || "Une erreur est survenue.",
+    };
+};
+
+// ======================================================
+// URL DES IMAGES
+// ======================================================
+
+const getImageUrl = (image) => {
+    if (!image) return "";
+
+    if (
+        image.startsWith("http://") ||
+        image.startsWith("https://") ||
+        image.startsWith("data:")
+    ) {
+        return image;
+    }
+
+    return `${API_BASE}/${image.replace(/^\/+/, "")}`;
+};
 
 // ======================================================
 // PARAMÈTRES PAR DÉFAUT
@@ -133,7 +169,6 @@ const tabs = [
 // ======================================================
 
 function Settings({ initialTab = "general" }) {
-
     const [activeTab, setActiveTab] = useState(initialTab);
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -182,11 +217,10 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const loadSettings = useCallback(async () => {
-
         setLoading(true);
+        setMessage("");
 
         try {
-
             const token = getToken();
 
             if (!token) {
@@ -196,14 +230,14 @@ function Settings({ initialTab = "general" }) {
             }
 
             const response = await fetch(
-                `${API_URL}/api/admin/settings`,
+                `${API_BASE}/api/admin/settings`,
                 {
                     method: "GET",
                     headers: getAuthHeaders(),
                 }
             );
 
-            const data = await response.json();
+            const data = await readResponse(response);
 
             if (!response.ok) {
                 throw new Error(
@@ -213,7 +247,7 @@ function Settings({ initialTab = "general" }) {
 
             setSettings({
                 ...defaultSettings,
-                ...data.settings,
+                ...(data.settings || {}),
             });
 
             setLogo(data.logo || null);
@@ -221,17 +255,13 @@ function Settings({ initialTab = "general" }) {
             setLastUpdated(data.updatedAt || null);
 
         } catch (error) {
-
             console.error("Chargement paramètres :", error);
 
             showMessage(error.message, "error");
 
         } finally {
-
             setLoading(false);
-
         }
-
     }, []);
 
     // ==================================================
@@ -247,7 +277,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     useEffect(() => {
-
         const root = document.documentElement;
 
         root.style.setProperty(
@@ -263,13 +292,11 @@ function Settings({ initialTab = "general" }) {
         let selectedTheme = settings.theme;
 
         if (selectedTheme === "system") {
-
             selectedTheme = window.matchMedia(
                 "(prefers-color-scheme: dark)"
             ).matches
                 ? "dark"
                 : "light";
-
         }
 
         root.setAttribute("data-theme", selectedTheme);
@@ -285,12 +312,10 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const updateSetting = (name, value) => {
-
         setSettings((previous) => ({
             ...previous,
             [name]: value,
         }));
-
     };
 
     // ==================================================
@@ -298,12 +323,15 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const saveSettings = async () => {
-
         setSaving(true);
-
         setMessage("");
 
         try {
+            if (!getToken()) {
+                throw new Error(
+                    "Votre session a expiré. Veuillez vous reconnecter."
+                );
+            }
 
             if (!settings.platformName.trim()) {
                 throw new Error(
@@ -318,8 +346,8 @@ function Settings({ initialTab = "general" }) {
             }
 
             if (
-                settings.sessionDuration < 5 ||
-                settings.sessionDuration > 1440
+                Number(settings.sessionDuration) < 5 ||
+                Number(settings.sessionDuration) > 1440
             ) {
                 throw new Error(
                     "La durée de session doit être comprise entre 5 et 1440 minutes."
@@ -327,8 +355,8 @@ function Settings({ initialTab = "general" }) {
             }
 
             if (
-                settings.maxAttempts < 1 ||
-                settings.maxAttempts > 20
+                Number(settings.maxAttempts) < 1 ||
+                Number(settings.maxAttempts) > 20
             ) {
                 throw new Error(
                     "Le nombre de tentatives doit être compris entre 1 et 20."
@@ -336,7 +364,7 @@ function Settings({ initialTab = "general" }) {
             }
 
             const response = await fetch(
-                `${API_URL}/api/admin/settings`,
+                `${API_BASE}/api/admin/settings`,
                 {
                     method: "PUT",
 
@@ -349,7 +377,7 @@ function Settings({ initialTab = "general" }) {
                 }
             );
 
-            const data = await response.json();
+            const data = await readResponse(response);
 
             if (!response.ok) {
                 throw new Error(
@@ -357,29 +385,29 @@ function Settings({ initialTab = "general" }) {
                 );
             }
 
-            setSettings({
-                ...defaultSettings,
-                ...data.settings,
-            });
+            if (data.settings) {
+                setSettings({
+                    ...defaultSettings,
+                    ...data.settings,
+                });
+            }
 
-            setLastUpdated(data.updatedAt || new Date().toISOString());
+            setLastUpdated(
+                data.updatedAt || new Date().toISOString()
+            );
 
             showMessage(
                 "Tous les paramètres ont été enregistrés dans PostgreSQL."
             );
 
         } catch (error) {
-
             console.error("Enregistrement :", error);
 
             showMessage(error.message, "error");
 
         } finally {
-
             setSaving(false);
-
         }
-
     };
 
     // ==================================================
@@ -387,7 +415,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const handleLogo = async (event) => {
-
         const file = event.target.files?.[0];
 
         if (!file) return;
@@ -399,53 +426,53 @@ function Settings({ initialTab = "general" }) {
         ];
 
         if (!allowedTypes.includes(file.type)) {
-
             showMessage(
                 "Formats autorisés : JPG, PNG et WEBP.",
                 "error"
             );
 
             event.target.value = "";
-
             return;
         }
 
         if (file.size > 2 * 1024 * 1024) {
-
             showMessage(
                 "Le logo ne doit pas dépasser 2 Mo.",
                 "error"
             );
 
             event.target.value = "";
-
             return;
         }
 
         setUploadingLogo(true);
+        setMessage("");
 
         try {
-
             const formData = new FormData();
 
             formData.append("logo", file);
 
             const response = await fetch(
-                `${API_URL}/api/admin/settings/logo`,
+                `${API_BASE}/api/admin/settings/logo`,
                 {
                     method: "POST",
-
                     headers: getAuthHeaders(),
-
                     body: formData,
                 }
             );
 
-            const data = await response.json();
+            const data = await readResponse(response);
 
             if (!response.ok) {
                 throw new Error(
                     data.message || "Erreur lors de l'importation du logo."
+                );
+            }
+
+            if (!data.logo) {
+                throw new Error(
+                    "Le serveur n'a pas retourné le chemin du logo."
                 );
             }
 
@@ -456,19 +483,14 @@ function Settings({ initialTab = "general" }) {
             );
 
         } catch (error) {
-
             console.error("Importation logo :", error);
 
             showMessage(error.message, "error");
 
         } finally {
-
             setUploadingLogo(false);
-
             event.target.value = "";
-
         }
-
     };
 
     // ==================================================
@@ -476,7 +498,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const downloadSettings = () => {
-
         const exportData = {
             platform: "Broslain Tech Academy",
             exportedAt: new Date().toISOString(),
@@ -496,7 +517,6 @@ function Settings({ initialTab = "general" }) {
         const link = document.createElement("a");
 
         link.href = url;
-
         link.download = "broslain-tech-settings.json";
 
         document.body.appendChild(link);
@@ -508,7 +528,86 @@ function Settings({ initialTab = "general" }) {
         URL.revokeObjectURL(url);
 
         showMessage("Exportation des paramètres terminée.");
+    };
 
+    // ==================================================
+    // SAUVEGARDE COMPLÈTE POSTGRESQL
+    // ==================================================
+
+    const backupPostgreSQL = async () => {
+        if (!getToken()) {
+            showMessage(
+                "Votre session a expiré. Veuillez vous reconnecter.",
+                "error"
+            );
+            return;
+        }
+
+        const confirmation = window.confirm(
+            "Voulez-vous télécharger une sauvegarde complète de la base PostgreSQL ?"
+        );
+
+        if (!confirmation) return;
+
+        setSaving(true);
+        setMessage("");
+
+        try {
+            const response = await fetch(
+                `${API_BASE}/api/admin/settings/backup/database`,
+                {
+                    method: "GET",
+                    headers: getAuthHeaders(),
+                }
+            );
+
+            if (!response.ok) {
+                const data = await readResponse(response);
+
+                throw new Error(
+                    data.message || "Échec de la sauvegarde PostgreSQL."
+                );
+            }
+
+            const blob = await response.blob();
+
+            if (!blob.size) {
+                throw new Error(
+                    "Le fichier de sauvegarde reçu est vide."
+                );
+            }
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download =
+                `broslain-tech-backup-${new Date()
+                    .toISOString()
+                    .slice(0, 10)}.dump`;
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+            URL.revokeObjectURL(url);
+
+            showMessage(
+                "Sauvegarde PostgreSQL téléchargée avec succès."
+            );
+
+        } catch (error) {
+            console.error("Sauvegarde PostgreSQL :", error);
+
+            showMessage(error.message, "error");
+
+        } finally {
+            setSaving(false);
+        }
     };
 
     // ==================================================
@@ -516,7 +615,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const clearCache = async () => {
-
         const confirmation = window.confirm(
             "Voulez-vous vraiment réinitialiser les paramètres de la plateforme ?"
         );
@@ -524,11 +622,11 @@ function Settings({ initialTab = "general" }) {
         if (!confirmation) return;
 
         setSaving(true);
+        setMessage("");
 
         try {
-
             const response = await fetch(
-                `${API_URL}/api/admin/settings`,
+                `${API_BASE}/api/admin/settings`,
                 {
                     method: "PUT",
 
@@ -541,7 +639,7 @@ function Settings({ initialTab = "general" }) {
                 }
             );
 
-            const data = await response.json();
+            const data = await readResponse(response);
 
             if (!response.ok) {
                 throw new Error(
@@ -551,27 +649,25 @@ function Settings({ initialTab = "general" }) {
 
             setSettings({
                 ...defaultSettings,
-                ...data.settings,
+                ...(data.settings || {}),
             });
 
-            setLastUpdated(data.updatedAt || new Date().toISOString());
+            setLastUpdated(
+                data.updatedAt || new Date().toISOString()
+            );
 
             showMessage(
                 "Les paramètres ont été réinitialisés avec succès."
             );
 
         } catch (error) {
-
-            console.error(error);
+            console.error("Réinitialisation :", error);
 
             showMessage(error.message, "error");
 
         } finally {
-
             setSaving(false);
-
         }
-
     };
 
     // ==================================================
@@ -579,18 +675,15 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const checkSystem = async () => {
-
         setApiStatus("checking");
-
         setDatabaseStatus("checking");
 
         try {
-
             const response = await fetch(
-                `${API_URL}/api/health`
+                `${API_BASE}/api/health`
             );
 
-            const data = await response.json();
+            const data = await readResponse(response);
 
             if (!response.ok || !data.success) {
                 throw new Error("API indisponible");
@@ -605,15 +698,11 @@ function Settings({ initialTab = "general" }) {
             );
 
         } catch (error) {
-
             console.error("Vérification système :", error);
 
             setApiStatus("offline");
-
             setDatabaseStatus("offline");
-
         }
-
     };
 
     useEffect(() => {
@@ -630,7 +719,6 @@ function Settings({ initialTab = "general" }) {
         description = "",
         icon = null
     ) => (
-
         <div className="setting-row">
 
             <div className="setting-row-info">
@@ -642,13 +730,11 @@ function Settings({ initialTab = "general" }) {
                 )}
 
                 <div>
-
                     <strong>{label}</strong>
 
                     {description && (
                         <small>{description}</small>
                     )}
-
                 </div>
 
             </div>
@@ -668,7 +754,6 @@ function Settings({ initialTab = "general" }) {
             </label>
 
         </div>
-
     );
 
     // ==================================================
@@ -676,7 +761,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const renderGeneral = () => (
-
         <div className="settings-grid">
 
             <section className="settings-card general-card">
@@ -693,18 +777,17 @@ function Settings({ initialTab = "general" }) {
                         <div className="logo-preview">
 
                             {logo ? (
-
                                 <img
-                                    src={logo}
+                                    src={getImageUrl(logo)}
                                     alt="Logo Broslain Tech"
+                                    onError={(event) => {
+                                        event.currentTarget.style.display = "none";
+                                    }}
                                 />
-
                             ) : (
-
                                 <div className="default-logo">
                                     <span>B</span>
                                 </div>
-
                             )}
 
                             <strong>
@@ -802,7 +885,6 @@ function Settings({ initialTab = "general" }) {
             </section>
 
         </div>
-
     );
 
     // ==================================================
@@ -810,7 +892,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const renderAppearance = () => (
-
         <div className="settings-grid">
 
             <section className="settings-card">
@@ -975,7 +1056,6 @@ function Settings({ initialTab = "general" }) {
             </section>
 
         </div>
-
     );
 
     // ==================================================
@@ -983,7 +1063,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const renderSecurity = () => (
-
         <section className="settings-card">
 
             <h3>
@@ -1078,7 +1157,6 @@ function Settings({ initialTab = "general" }) {
             </div>
 
         </section>
-
     );
 
     // ==================================================
@@ -1086,7 +1164,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const renderNotifications = () => (
-
         <section className="settings-card">
 
             <h3>
@@ -1144,7 +1221,6 @@ function Settings({ initialTab = "general" }) {
             </div>
 
         </section>
-
     );
 
     // ==================================================
@@ -1152,7 +1228,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const renderPayments = () => (
-
         <section className="settings-card">
 
             <h3>
@@ -1209,7 +1284,6 @@ function Settings({ initialTab = "general" }) {
             </div>
 
         </section>
-
     );
 
     // ==================================================
@@ -1217,7 +1291,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const renderApi = () => (
-
         <section className="settings-card">
 
             <h3>
@@ -1231,14 +1304,12 @@ function Settings({ initialTab = "general" }) {
 
                 <div>
                     <strong>Backend Broslain Tech</strong>
-                    <small>{API_URL}</small>
+                    <small>{API_BASE}</small>
                 </div>
 
                 <span
                     className={`status-badge ${
-                        apiStatus === "online"
-                            ? ""
-                            : "warning"
+                        apiStatus === "online" ? "" : "warning"
                     }`}
                 >
                     {apiStatus === "checking"
@@ -1262,9 +1333,7 @@ function Settings({ initialTab = "general" }) {
 
                 <span
                     className={`status-badge ${
-                        databaseStatus === "online"
-                            ? ""
-                            : "warning"
+                        databaseStatus === "online" ? "" : "warning"
                     }`}
                 >
                     {databaseStatus === "checking"
@@ -1304,7 +1373,6 @@ function Settings({ initialTab = "general" }) {
             </button>
 
         </section>
-
     );
 
     // ==================================================
@@ -1312,7 +1380,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const renderBackup = () => (
-
         <section className="settings-card">
 
             <h3>
@@ -1374,6 +1441,7 @@ function Settings({ initialTab = "general" }) {
                     type="button"
                     className="tool-button green"
                     onClick={loadSettings}
+                    disabled={loading || saving}
                 >
                     <RefreshCw size={18} />
                     Recharger depuis PostgreSQL
@@ -1392,15 +1460,19 @@ function Settings({ initialTab = "general" }) {
                 <button
                     type="button"
                     className="tool-button purple"
-                    onClick={() =>
-                        showMessage(
-                            "La sauvegarde PostgreSQL complète nécessite une configuration serveur dédiée.",
-                            "info"
-                        )
-                    }
+                    onClick={backupPostgreSQL}
+                    disabled={saving || loading}
                 >
-                    <BarChart3 size={18} />
-                    Sauvegarde de la base PostgreSQL
+                    {saving ? (
+                        <Loader2 size={18} className="spin" />
+                    ) : (
+                        <Database size={18} />
+                    )}
+
+                    {saving
+                        ? "Traitement en cours..."
+                        : "Sauvegarde de la base PostgreSQL"
+                    }
                 </button>
 
             </div>
@@ -1409,13 +1481,12 @@ function Settings({ initialTab = "general" }) {
                 <Info size={19} />
 
                 L'exportation JSON ne constitue pas une sauvegarde
-                complète de PostgreSQL. Pour sauvegarder les utilisateurs,
-                formations, paiements et certificats, une sauvegarde
-                PostgreSQL côté serveur est nécessaire.
+                complète de PostgreSQL. La sauvegarde complète nécessite
+                une route backend fonctionnelle et une configuration
+                PostgreSQL côté serveur.
             </div>
 
         </section>
-
     );
 
     // ==================================================
@@ -1423,9 +1494,7 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     const renderActiveTab = () => {
-
         switch (activeTab) {
-
             case "general":
                 return renderGeneral();
 
@@ -1449,9 +1518,7 @@ function Settings({ initialTab = "general" }) {
 
             default:
                 return renderGeneral();
-
         }
-
     };
 
     // ==================================================
@@ -1466,7 +1533,6 @@ function Settings({ initialTab = "general" }) {
     // ==================================================
 
     return (
-
         <div className="settings-layout">
 
             <Sidebar
@@ -1490,6 +1556,8 @@ function Settings({ initialTab = "general" }) {
 
                 <div className="settings-container">
 
+                    {/* BANNIÈRE */}
+
                     <div className="settings-banner">
 
                         <div className="banner-icon">
@@ -1511,14 +1579,14 @@ function Settings({ initialTab = "general" }) {
 
                     </div>
 
+                    {/* ONGLETS */}
+
                     <div className="settings-tabs">
 
                         {tabs.map((tab) => {
-
                             const Icon = tab.icon;
 
                             return (
-
                                 <button
                                     key={tab.id}
                                     type="button"
@@ -1537,12 +1605,12 @@ function Settings({ initialTab = "general" }) {
                                     {tab.label}
 
                                 </button>
-
                             );
-
                         })}
 
                     </div>
+
+                    {/* TITRE ET MESSAGES */}
 
                     <div className="tab-heading">
 
@@ -1551,7 +1619,6 @@ function Settings({ initialTab = "general" }) {
                         </span>
 
                         {message && (
-
                             <div
                                 className={`settings-message ${messageType}`}
                             >
@@ -1573,28 +1640,30 @@ function Settings({ initialTab = "general" }) {
                                 </button>
 
                             </div>
-
                         )}
 
                     </div>
 
-                    {loading ? (
+                    {/* CONTENU */}
 
+                    {loading ? (
                         <div className="settings-loading">
 
-                            <Loader2 size={35} className="spin" />
+                            <Loader2
+                                size={35}
+                                className="spin"
+                            />
 
                             <p>
                                 Chargement des paramètres...
                             </p>
 
                         </div>
-
                     ) : (
-
                         renderActiveTab()
-
                     )}
+
+                    {/* PIED DE PAGE */}
 
                     <div className="settings-footer">
 
@@ -1628,11 +1697,18 @@ function Settings({ initialTab = "general" }) {
                             type="button"
                             className="save-button"
                             onClick={saveSettings}
-                            disabled={saving || loading || uploadingLogo}
+                            disabled={
+                                saving ||
+                                loading ||
+                                uploadingLogo
+                            }
                         >
 
                             {saving ? (
-                                <Loader2 size={19} className="spin" />
+                                <Loader2
+                                    size={19}
+                                    className="spin"
+                                />
                             ) : (
                                 <Save size={19} />
                             )}
@@ -1651,9 +1727,7 @@ function Settings({ initialTab = "general" }) {
             </main>
 
         </div>
-
     );
-
 }
 
 export default Settings;

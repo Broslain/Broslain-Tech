@@ -23,7 +23,7 @@ const API_BASE = `${API_URL}/api`;
 const WHATSAPP_NUMBER = "23563122343";
 
 // Adresse email
-const EMAIL = "contact@broslaintech.com";
+const EMAIL = "broslaintech@gmail.com";
 
 // =============================================
 // RÉCUPÉRATION DES PRODUITS
