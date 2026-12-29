@@ -42,9 +42,14 @@ const storage = multer.diskStorage({
     },
 
     filename: (req, file, cb) => {
-        const extension = path.extname(file.originalname).toLowerCase();
+        const extension = path.extname(
+            file.originalname
+        ).toLowerCase();
 
-        cb(null, `logo-${Date.now()}${extension}`);
+        cb(
+            null,
+            `logo-${Date.now()}${extension}`
+        );
     }
 });
 
@@ -58,7 +63,10 @@ const fileFilter = (req, file, cb) => {
     if (allowedTypes.includes(file.mimetype)) {
         cb(null, true);
     } else {
-        cb(new Error("Format accepté : JPG, PNG ou WEBP."), false);
+        cb(
+            new Error("Format accepté : JPG, PNG ou WEBP."),
+            false
+        );
     }
 };
 
@@ -78,12 +86,16 @@ router.use(authenticateToken);
 router.use(requireAdmin);
 
 // ========================================
-// ROUTES
+// PARAMÈTRES
 // ========================================
 
 router.get("/", getSettings);
 
 router.put("/", updateSettings);
+
+// ========================================
+// LOGO
+// ========================================
 
 router.post(
     "/logo",
@@ -91,7 +103,10 @@ router.post(
     uploadLogo
 );
 
-// Sauvegarde PostgreSQL complète
+// ========================================
+// SAUVEGARDE POSTGRESQL
+// ========================================
+
 router.get(
     "/backup/database",
     backupDatabase

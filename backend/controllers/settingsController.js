@@ -1,5 +1,9 @@
 const pool = require("../config/database");
 const { spawn } = require("child_process");
+const path = require("path");
+const fs = require("fs");
+const os = require("os");
+const { once } = require("events");
 
 // ========================================
 // RÉCUPÉRER LES PARAMÈTRES
@@ -210,7 +214,10 @@ exports.getPublicSettings = async (req, res) => {
 // ========================================
 
 exports.backupDatabase = async (req, res) => {
+    let backupPath = null;
+
     try {
+        // Vérifier DATABASE_URL
         const databaseUrl = process.env.DATABASE_URL;
 
         if (!databaseUrl) {
@@ -220,6 +227,7 @@ exports.backupDatabase = async (req, res) => {
             });
         }
 
+        // Vérifier l'adresse PostgreSQL
         let database;
 
         try {
@@ -227,24 +235,50 @@ exports.backupDatabase = async (req, res) => {
         } catch {
             return res.status(500).json({
                 success: false,
-                message: "L'adresse de connexion PostgreSQL est invalide."
+                message: "L'adresse PostgreSQL est invalide."
             });
         }
 
+        if (
+            !database.hostname ||
+            !database.username ||
+            !database.pathname
+        ) {
+            return res.status(500).json({
+                success: false,
+                message: "Les informations de connexion PostgreSQL sont incomplètes."
+            });
+        }
+
+        const databaseName = decodeURIComponent(
+            database.pathname.replace(/^\//, "")
+        );
+
+        // Configuration PostgreSQL
         const env = {
             ...process.env,
             PGHOST: database.hostname,
             PGPORT: database.port || "5432",
             PGUSER: decodeURIComponent(database.username),
             PGPASSWORD: decodeURIComponent(database.password),
-            PGDATABASE: database.pathname.replace(/^\//, ""),
-            PGSSLMODE: database.searchParams.get("sslmode") || "require"
+            PGDATABASE: databaseName,
+            PGSSLMODE: "require"
         };
 
-        const filename = `broslain-tech-backup-${new Date()
-            .toISOString()
-            .replace(/[:.]/g, "-")}.dump`;
+        const filename = `broslain-tech-backup-${Date.now()}.dump`;
 
+        backupPath = path.join(os.tmpdir(), filename);
+
+        console.log("====================================");
+        console.log("DÉBUT SAUVEGARDE POSTGRESQL");
+        console.log("Serveur :", database.hostname);
+        console.log("Base :", databaseName);
+        console.log("====================================");
+
+        // Créer le fichier temporaire
+        const output = fs.createWriteStream(backupPath);
+
+        // Lancer pg_dump
         const dump = spawn(
             "pg_dump",
             [
@@ -260,68 +294,102 @@ exports.backupDatabase = async (req, res) => {
         );
 
         let errorOutput = "";
-        let responseStarted = false;
 
         dump.stderr.on("data", (chunk) => {
             errorOutput += chunk.toString();
         });
 
-        dump.on("error", (error) => {
-            console.error("Erreur pg_dump :", error);
+        // Écrire le fichier
+        dump.stdout.pipe(output);
 
-            if (!responseStarted && !res.headersSent) {
-                return res.status(500).json({
-                    success: false,
-                    message:
-                        "pg_dump est introuvable sur le serveur. " +
-                        "Installez PostgreSQL Client pour activer cette sauvegarde."
+        // Attendre la fin de pg_dump
+        const [code] = await Promise.all([
+            new Promise((resolve, reject) => {
+                dump.once("error", reject);
+
+                dump.once("close", (exitCode) => {
+                    resolve(exitCode);
                 });
-            }
+            }),
 
-            if (responseStarted) {
-                res.destroy(error);
-            }
-        });
+            once(output, "finish")
+        ]);
 
-        dump.on("close", (code) => {
-            if (code !== 0) {
-                console.error("Échec sauvegarde PostgreSQL :", errorOutput);
+        // Vérifier le code de sortie
+        if (code !== 0) {
+            console.error("Erreur pg_dump :", errorOutput);
 
-                if (!res.headersSent) {
-                    return res.status(500).json({
-                        success: false,
-                        message: "La sauvegarde PostgreSQL a échoué."
-                    });
+            throw new Error(
+                errorOutput || "Échec de la génération PostgreSQL."
+            );
+        }
+
+        // Vérifier le fichier
+        const stats = await fs.promises.stat(backupPath);
+
+        if (!stats.size || stats.size <= 0) {
+            throw new Error("La sauvegarde PostgreSQL est vide.");
+        }
+
+        console.log(
+            "SAUVEGARDE RÉUSSIE :",
+            stats.size,
+            "octets"
+        );
+
+        // Télécharger le fichier
+        res.download(
+            backupPath,
+            filename,
+            async (error) => {
+                try {
+                    await fs.promises.unlink(backupPath);
+                } catch (cleanupError) {
+                    console.error(
+                        "Erreur suppression fichier temporaire :",
+                        cleanupError.message
+                    );
                 }
 
-                return res.destroy();
+                if (error) {
+                    console.error(
+                        "Erreur téléchargement :",
+                        error.message
+                    );
+
+                    if (!res.headersSent) {
+                        return res.status(500).json({
+                            success: false,
+                            message: "Erreur pendant le téléchargement."
+                        });
+                    }
+                }
             }
-        });
-
-        res.setHeader(
-            "Content-Type",
-            "application/octet-stream"
         );
-
-        res.setHeader(
-            "Content-Disposition",
-            `attachment; filename="${filename}"`
-        );
-
-        responseStarted = true;
-
-        dump.stdout.pipe(res);
 
     } catch (error) {
-        console.error("Erreur sauvegarde base :", error);
+        console.error(
+            "ERREUR SAUVEGARDE POSTGRESQL :",
+            error.message
+        );
+
+        if (backupPath) {
+            try {
+                await fs.promises.unlink(backupPath);
+            } catch {}
+        }
 
         if (!res.headersSent) {
+            const message = error.code === "ENOENT"
+                ? "pg_dump est introuvable sur le serveur. Le client PostgreSQL doit être installé."
+                : "La sauvegarde PostgreSQL a échoué. Consultez les journaux Render.";
+
             return res.status(500).json({
                 success: false,
-                message: "Impossible de sauvegarder la base PostgreSQL."
+                message
             });
         }
 
-        res.destroy(error);
+        res.destroy();
     }
 };
