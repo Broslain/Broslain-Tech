@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -13,8 +14,6 @@ import {
   UserCircle,
   Trophy,
   BarChart3,
-  Headphones,
-  Monitor,
   X,
   LogOut,
   Settings,
@@ -22,13 +21,10 @@ import {
   Gift,
   ClipboardCheck,
   Video,
-  ShieldCheck,
+  Monitor,
   ChevronDown,
   ChevronRight,
-  Menu,
-  LockKeyhole,
   RefreshCw,
-  BookMarked,
   CircleHelp,
   Sparkles,
 } from "lucide-react";
@@ -190,21 +186,40 @@ export default function Formations() {
   // CHARGER LES FORMATIONS
   // ==================================================
 
-  const chargerFormations = async (signal) => {
+  const chargerFormations = useCallback(async (signal) => {
     try {
       setLoading(true);
       setError("");
 
       const response = await fetch(`${API_URL}/api/formations`, {
         method: "GET",
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+        },
         signal,
       });
 
+      if (!response.ok) {
+        let message = "Impossible de charger les formations.";
+
+        try {
+          const errorData = await response.json();
+          message = errorData.message || message;
+        } catch {
+          // La réponse ne contient pas de JSON.
+        }
+
+        throw new Error(
+          `Erreur serveur (${response.status}) : ${message}`
+        );
+      }
+
       const data = await response.json();
 
-      if (!response.ok) {
+      if (data.success === false) {
         throw new Error(
-          data.message || "Impossible de charger les formations."
+          data.message || "Le serveur n'a pas pu charger les formations."
         );
       }
 
@@ -226,17 +241,23 @@ export default function Formations() {
       });
 
       setFormations(publiees);
+      setError("");
     } catch (err) {
       if (err.name !== "AbortError") {
-        console.error("Erreur formations :", err);
-        setError(err.message);
+        console.error("Erreur chargement formations :", err);
+
+        setError(
+          err.message === "Failed to fetch"
+            ? "Impossible de contacter le serveur. Vérifiez votre connexion et la disponibilité de l'API."
+            : err.message || "Une erreur est survenue lors du chargement."
+        );
       }
     } finally {
       if (!signal?.aborted) {
         setLoading(false);
       }
     }
-  };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -244,7 +265,7 @@ export default function Formations() {
     chargerFormations(controller.signal);
 
     return () => controller.abort();
-  }, []);
+  }, [chargerFormations]);
 
   // ==================================================
   // CHARGER LE PROFIL ET LA PROGRESSION
@@ -280,6 +301,7 @@ export default function Formations() {
           `${API_URL}/api/progression/statistiques`,
           {
             headers,
+            cache: "no-store",
             signal: controller.signal,
           }
         );
@@ -311,6 +333,7 @@ export default function Formations() {
           `${API_URL}/api/certificats/mes-certificats`,
           {
             headers,
+            cache: "no-store",
             signal: controller.signal,
           }
         );
@@ -1013,7 +1036,10 @@ export default function Formations() {
 
               <button
                 type="button"
-                onClick={() => chargerFormations()}
+                onClick={() => {
+                  const controller = new AbortController();
+                  chargerFormations(controller.signal);
+                }}
               >
                 <RefreshCw size={17} />
                 Réessayer
