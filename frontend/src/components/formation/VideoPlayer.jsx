@@ -15,10 +15,9 @@ import {
     PlayCircle
 } from "lucide-react";
 
-import "./VideoPlayer.css";
+import { API_ORIGIN as API_URL } from "../../config/api";
 
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
+import "./VideoPlayer.css";
 
 // ======================================================
 // CHARGEMENT DE L'API YOUTUBE

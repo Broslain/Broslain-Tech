@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 
 import {
@@ -40,14 +39,13 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
+import { API_ORIGIN as API_URL } from "../../config/api";
+
 import "./Settings.css";
 
 // ======================================================
 // CONFIGURATION API
 // ======================================================
-
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const getToken = () => localStorage.getItem("token");
 
@@ -1492,8 +1490,6 @@ function Settings({ initialTab = "general" }) {
 
                 <div className="settings-container">
 
-                    {/* BANNIÈRE */}
-
                     <div className="settings-banner">
 
                         <div className="banner-icon">
@@ -1514,8 +1510,6 @@ function Settings({ initialTab = "general" }) {
                         </div>
 
                     </div>
-
-                    {/* ONGLETS */}
 
                     <div className="settings-tabs">
 
@@ -1549,8 +1543,6 @@ function Settings({ initialTab = "general" }) {
                         })}
 
                     </div>
-
-                    {/* TITRE ET MESSAGE */}
 
                     <div className="tab-heading">
 
@@ -1586,8 +1578,6 @@ function Settings({ initialTab = "general" }) {
 
                     </div>
 
-                    {/* CHARGEMENT */}
-
                     {loading ? (
 
                         <div className="settings-loading">
@@ -1605,8 +1595,6 @@ function Settings({ initialTab = "general" }) {
                         renderActiveTab()
 
                     )}
-
-                    {/* PIED DE PAGE */}
 
                     <div className="settings-footer">
 

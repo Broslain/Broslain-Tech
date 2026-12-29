@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+
 import {
   Search,
   Code,
@@ -19,10 +20,19 @@ import {
   Network,
 } from "lucide-react";
 
+import { API_URL } from "../config/api";
+
 import "./Services.css";
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000";
+// =============================================
+// CONFIGURATION API
+// =============================================
+
+const API_BASE = API_URL;
+
+// =============================================
+// CORRESPONDANCE DES ICÔNES
+// =============================================
 
 const iconMap = {
   code: Code,
@@ -38,6 +48,10 @@ const iconMap = {
   database: Database,
   network: Network,
 };
+
+// =============================================
+// SERVICES PAR DÉFAUT
+// =============================================
 
 const defaultServices = [
   {
@@ -84,6 +98,10 @@ const defaultServices = [
   },
 ];
 
+// =============================================
+// EXTRACTION DES SERVICES
+// =============================================
+
 function extractServices(data) {
   if (Array.isArray(data)) return data;
 
@@ -94,6 +112,10 @@ function extractServices(data) {
     []
   );
 }
+
+// =============================================
+// RÉCUPÉRATION DES ICÔNES
+// =============================================
 
 function getServiceIcon(iconName) {
   if (!iconName) return Settings;
@@ -109,6 +131,10 @@ function getServiceIcon(iconName) {
   );
 }
 
+// =============================================
+// COMPOSANT PRINCIPAL
+// =============================================
+
 export default function Services() {
   const [services, setServices] = useState([]);
   const [search, setSearch] = useState("");
@@ -116,16 +142,22 @@ export default function Services() {
   const [error, setError] = useState("");
   const [selectedService, setSelectedService] = useState(null);
 
+  // =============================================
+  // CHARGEMENT DES SERVICES
+  // =============================================
+
   useEffect(() => {
     const loadServices = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/api/services`);
+        const response = await fetch(`${API_BASE}/services`);
 
         if (!response.ok) {
-          throw new Error("Erreur lors du chargement des services.");
+          throw new Error(
+            "Erreur lors du chargement des services."
+          );
         }
 
         const data = await response.json();
@@ -136,10 +168,14 @@ export default function Services() {
             ? result
             : defaultServices
         );
+
       } catch (err) {
         console.error("Erreur services :", err);
+
         setServices(defaultServices);
+
         setError("Les services affichés sont des exemples.");
+
       } finally {
         setLoading(false);
       }
@@ -147,6 +183,10 @@ export default function Services() {
 
     loadServices();
   }, []);
+
+  // =============================================
+  // RECHERCHE ET FILTRAGE
+  // =============================================
 
   const filteredServices = useMemo(() => {
     const value = search.toLowerCase().trim();
@@ -169,11 +209,19 @@ export default function Services() {
     });
   }, [services, search]);
 
+  // =============================================
+  // TITRE DU SERVICE
+  // =============================================
+
   const getTitle = (service) =>
     service.title ||
     service.nom ||
     service.name ||
     "Service";
+
+  // =============================================
+  // CONTACT
+  // =============================================
 
   const handleContact = (service) => {
     const title = getTitle(service);
@@ -183,6 +231,10 @@ export default function Services() {
         `Demande d'informations : ${title}`
       )}`;
   };
+
+  // =============================================
+  // AFFICHAGE
+  // =============================================
 
   return (
     <main className="services-page">
@@ -215,12 +267,18 @@ export default function Services() {
 
           <div className="services-hero-buttons">
 
-            <a href="#services-catalogue" className="services-primary-button">
+            <a
+              href="#services-catalogue"
+              className="services-primary-button"
+            >
               Découvrir nos services
               <ArrowRight size={19} />
             </a>
 
-            <a href="/contact" className="services-secondary-button">
+            <a
+              href="/contact"
+              className="services-secondary-button"
+            >
               Nous contacter
             </a>
 
@@ -245,6 +303,7 @@ export default function Services() {
         <div className="services-hero-visual">
 
           <div className="services-visual-ring ring-one"></div>
+
           <div className="services-visual-ring ring-two"></div>
 
           <div className="services-visual-card">
@@ -340,7 +399,7 @@ export default function Services() {
 
         </div>
 
-        {/* Recherche */}
+        {/* RECHERCHE */}
 
         <div className="services-toolbar">
 
@@ -363,24 +422,41 @@ export default function Services() {
           {filteredServices.length} service(s) disponible(s)
         </div>
 
+        {/* CHARGEMENT */}
+
         {loading && (
           <div className="services-message">
+
             <div className="services-loader"></div>
+
             <p>Chargement des services...</p>
+
           </div>
         )}
 
+        {/* MESSAGE D'INFORMATION */}
+
         {!loading && error && (
-          <p className="services-notice">{error}</p>
+          <p className="services-notice">
+            {error}
+          </p>
         )}
+
+        {/* AUCUN SERVICE */}
 
         {!loading && filteredServices.length === 0 && (
           <div className="services-message">
+
             <Search size={40} />
+
             <h3>Aucun service trouvé</h3>
+
             <p>Essayez un autre mot-clé.</p>
+
           </div>
         )}
+
+        {/* LISTE DES SERVICES */}
 
         {!loading && filteredServices.length > 0 && (
 
@@ -556,9 +632,13 @@ export default function Services() {
         </p>
 
         <a href="/contact">
+
           <MessageCircle size={19} />
+
           Demander un devis
+
           <ArrowRight size={18} />
+
         </a>
 
       </section>
@@ -583,11 +663,13 @@ export default function Services() {
               type="button"
               className="service-modal-close"
               onClick={() => setSelectedService(null)}
+              aria-label="Fermer"
             >
               <X size={22} />
             </button>
 
             <div className="service-modal-icon">
+
               {React.createElement(
                 getServiceIcon(
                   selectedService.icon ||
@@ -595,6 +677,7 @@ export default function Services() {
                 ),
                 { size: 45 }
               )}
+
             </div>
 
             <span>NOTRE EXPERTISE</span>
@@ -611,8 +694,11 @@ export default function Services() {
               className="service-modal-contact"
               onClick={() => handleContact(selectedService)}
             >
+
               <MessageCircle size={18} />
+
               Demander des informations
+
             </button>
 
           </div>

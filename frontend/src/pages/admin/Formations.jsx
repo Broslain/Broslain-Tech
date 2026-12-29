@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -27,16 +26,16 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
+import { API_URL, API_ORIGIN } from "../../config/api";
+
 import "../admin/Formations.css";
 
 // =============================================
 // CONFIGURATION API
 // =============================================
 
-const SERVER_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000";
-
-const API_URL = `${SERVER_URL}/api/formations`;
+const FORMATIONS_API = `${API_URL}/formations`;
+const SERVER_URL = API_ORIGIN;
 
 const initialForm = {
   titre: "",
@@ -70,11 +69,11 @@ const formatPrice = (price) => {
 const getImageUrl = (image) => {
   if (!image) return "";
 
-  if (image.startsWith("http://") || image.startsWith("https://")) {
+  if (/^https?:\/\//i.test(image)) {
     return image;
   }
 
-  return `${SERVER_URL}${image.startsWith("/") ? "" : "/"}${image}`;
+  return `${SERVER_URL}/${image.replace(/^\/+/, "")}`;
 };
 
 const getToken = () => localStorage.getItem("token");
@@ -185,7 +184,7 @@ function Formations() {
       });
 
       const data = await apiRequest(
-        `${API_URL}?${params}`
+        `${FORMATIONS_API}?${params}`
       );
 
       setFormations(data.formations || []);
@@ -368,8 +367,8 @@ function Formations() {
       }
 
       const url = editingId
-        ? `${API_URL}/${editingId}`
-        : API_URL;
+        ? `${FORMATIONS_API}/${editingId}`
+        : FORMATIONS_API;
 
       const data = await apiRequest(url, {
         method: editingId ? "PUT" : "POST",
@@ -406,7 +405,7 @@ function Formations() {
       setLoading(true);
 
       const data = await apiRequest(
-        `${API_URL}/${id}`,
+        `${FORMATIONS_API}/${id}`,
         {
           method: "DELETE",
         }

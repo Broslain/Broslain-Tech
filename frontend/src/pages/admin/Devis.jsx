@@ -4,6 +4,8 @@ import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 import StatCard from "../../components/admin/StatCard";
 
+import { API_URL } from "../../config/api";
+
 import {
   FileText,
   CheckCircle,
@@ -27,8 +29,7 @@ import {
 
 import "./Devis.css";
 
-// IMPORTANT : correspond au routeur devis fourni
-const API_URL = "http://localhost:5000/api/devis";
+const DEVIS_API = `${API_URL}/devis`;
 
 const ITEMS_PER_PAGE = 8;
 
@@ -112,14 +113,13 @@ const Devis = () => {
     setError("");
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(DEVIS_API, {
         method: "GET",
         headers: getHeaders(),
       });
 
       const data = await handleResponse(response);
 
-      // Le contrôleur renvoie directement result.rows
       const liste = Array.isArray(data)
         ? data
         : data.devis || [];
@@ -280,7 +280,7 @@ const Devis = () => {
     setSending(true);
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(DEVIS_API, {
         method: "POST",
 
         headers: {
@@ -306,7 +306,6 @@ const Devis = () => {
 
       resetForm(formElement);
 
-      // Actualiser les demandes
       await fetchDevis();
 
     } catch (err) {
@@ -336,7 +335,7 @@ const Devis = () => {
 
     try {
       const response = await fetch(
-        `${API_URL}/${id}`,
+        `${DEVIS_API}/${id}`,
         {
           method: "PUT",
 
@@ -390,7 +389,7 @@ const Devis = () => {
 
     try {
       const response = await fetch(
-        `${API_URL}/${id}`,
+        `${DEVIS_API}/${id}`,
         {
           method: "DELETE",
           headers: getHeaders(),
@@ -423,7 +422,7 @@ const Devis = () => {
   const openDetails = async (item) => {
     try {
       const response = await fetch(
-        `${API_URL}/${item.id}`,
+        `${DEVIS_API}/${item.id}`,
         {
           method: "GET",
           headers: getHeaders(),
@@ -496,15 +495,11 @@ const Devis = () => {
   return (
     <div className="admin-layout">
 
-      {/* SIDEBAR */}
-
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         devisCount={stats.attente}
       />
-
-      {/* CONTENU PRINCIPAL */}
 
       <main className="admin-main">
 
@@ -517,8 +512,6 @@ const Devis = () => {
         />
 
         <div className="devis-page">
-
-          {/* BANNIÈRE */}
 
           <section className="devis-banner">
 
@@ -541,8 +534,6 @@ const Devis = () => {
 
           </section>
 
-          {/* ERREUR */}
-
           {error && (
             <div className="devis-error">
 
@@ -556,8 +547,6 @@ const Devis = () => {
 
             </div>
           )}
-
-          {/* STATISTIQUES */}
 
           <section className="devis-stats">
 
@@ -598,8 +587,6 @@ const Devis = () => {
             />
 
           </section>
-
-          {/* FORMULAIRE ET TABLEAU */}
 
           <section className="devis-content">
 

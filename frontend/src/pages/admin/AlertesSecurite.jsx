@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -23,10 +22,9 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
-import "./AlertesSecurite.css";
+import { API_ORIGIN as API_URL } from "../../config/api";
 
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
+import "./AlertesSecurite.css";
 
 export default function AlertesSecurite() {
     const [alerts, setAlerts] = useState([]);

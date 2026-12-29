@@ -18,10 +18,9 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
-import "./AdminProfil.css";
+import { API_ORIGIN as API_URL } from "../../config/api";
 
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
+import "./AdminProfil.css";
 
 const initialPasswordForm = {
     ancienMotDePasse: "",

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -34,13 +33,11 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import { API_ORIGIN as API_URL } from "../config/api";
+
 import "./Formations.css";
 
-const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000"
-).trim().replace(/\/+$/, "");
-
-const WHATSAPP_NUMBER = "235XXXXXXXX";
+const WHATSAPP_NUMBER = "23563122343";
 
 // ==================================================
 // OUTILS
@@ -198,13 +195,10 @@ export default function Formations() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/api/formations`,
-        {
-          method: "GET",
-          signal,
-        }
-      );
+      const response = await fetch(`${API_URL}/api/formations`, {
+        method: "GET",
+        signal,
+      });
 
       const data = await response.json();
 
@@ -338,8 +332,7 @@ export default function Formations() {
 
         setCertificatsObtenus(
           certificats.filter(
-            (item) =>
-              normalize(item.statut) === "genere"
+            (item) => normalize(item.statut) === "genere"
           ).length
         );
       } catch (err) {
@@ -368,10 +361,7 @@ export default function Formations() {
       .map((item) => item.categorie)
       .filter(Boolean);
 
-    return [
-      "Toutes catégories",
-      ...new Set(values),
-    ];
+    return ["Toutes catégories", ...new Set(values)];
   }, [formations]);
 
   const levels = useMemo(() => {
@@ -379,10 +369,7 @@ export default function Formations() {
       .map((item) => item.niveau)
       .filter(Boolean);
 
-    return [
-      "Tous niveaux",
-      ...new Set(values),
-    ];
+    return ["Tous niveaux", ...new Set(values)];
   }, [formations]);
 
   // ==================================================
@@ -445,9 +432,7 @@ export default function Formations() {
     totalLessons > 0
       ? Math.min(
           100,
-          Math.round(
-            (completedLessons / totalLessons) * 100
-          )
+          Math.round((completedLessons / totalLessons) * 100)
         )
       : 0;
 
@@ -494,20 +479,14 @@ export default function Formations() {
 
   return (
     <main className="formations-page">
-
-      {/* =========================================
-          HERO
-      ========================================= */}
+      {/* HERO */}
 
       <section className="academy-hero">
-
         <div className="academy-hero-bg-circle circle-a"></div>
         <div className="academy-hero-bg-circle circle-b"></div>
 
         <div className="academy-container academy-hero-grid">
-
           <div className="academy-hero-content">
-
             <span className="academy-eyebrow">
               <Sparkles size={16} />
               BROSLAIN TECH ACADEMY
@@ -525,7 +504,6 @@ export default function Formations() {
             </p>
 
             <div className="academy-hero-actions">
-
               <button
                 type="button"
                 className="academy-btn academy-btn-primary"
@@ -546,11 +524,9 @@ export default function Formations() {
               >
                 Nous contacter
               </button>
-
             </div>
 
             <div className="academy-hero-points">
-
               <span>
                 <CheckCircle size={17} />
                 Formations gratuites
@@ -565,18 +541,14 @@ export default function Formations() {
                 <CheckCircle size={17} />
                 Exercices pratiques
               </span>
-
             </div>
-
           </div>
 
           <div className="academy-hero-visual">
-
             <div className="academy-visual-decoration decoration-one"></div>
             <div className="academy-visual-decoration decoration-two"></div>
 
             <div className="academy-main-visual">
-
               <div className="academy-visual-top">
                 <span className="academy-live-dot"></span>
                 PLATEFORME D'APPRENTISSAGE
@@ -588,12 +560,9 @@ export default function Formations() {
 
               <h2>Learn. Practice. Succeed.</h2>
 
-              <p>
-                Votre avenir commence ici.
-              </p>
+              <p>Votre avenir commence ici.</p>
 
               <div className="academy-visual-features">
-
                 <span>
                   <Video size={17} />
                   Cours vidéo
@@ -608,9 +577,7 @@ export default function Formations() {
                   <Award size={17} />
                   Certificats
                 </span>
-
               </div>
-
             </div>
 
             <div className="academy-floating-card floating-top">
@@ -628,19 +595,13 @@ export default function Formations() {
                 <small>Valorisez vos compétences</small>
               </div>
             </div>
-
           </div>
-
         </div>
-
       </section>
 
-      {/* =========================================
-          STATISTIQUES
-      ========================================= */}
+      {/* STATISTIQUES */}
 
       <section className="academy-container academy-statistics">
-
         <div className="academy-stat-card">
           <div className="academy-stat-icon">
             <GraduationCap />
@@ -690,19 +651,13 @@ export default function Formations() {
             <span>Vos certificats délivrés</span>
           </div>
         </div>
-
       </section>
 
-      {/* =========================================
-          ESPACE APPRENANT
-      ========================================= */}
+      {/* ESPACE APPRENANT */}
 
       {user && (
-
         <section className="academy-container academy-learner">
-
           <div className="academy-learner-heading">
-
             <div>
               <span className="academy-section-label">
                 ESPACE PERSONNEL
@@ -717,15 +672,13 @@ export default function Formations() {
               </p>
             </div>
 
-            <div className="academy-user-avatar">
-              {initial}
-            </div>
-
+            <div className="academy-user-avatar">{initial}</div>
           </div>
 
           {dashboardError && (
             <div className="academy-dashboard-error">
               <span>{dashboardError}</span>
+
               <button
                 type="button"
                 onClick={() => window.location.reload()}
@@ -737,9 +690,7 @@ export default function Formations() {
           )}
 
           <div className="academy-learner-grid">
-
             <div className="academy-progress-card">
-
               <div className="academy-progress-header">
                 <div>
                   <span>MA PROGRESSION</span>
@@ -767,7 +718,6 @@ export default function Formations() {
                   </div>
 
                   <div className="academy-progress-details">
-
                     <span>
                       <CheckCircle size={16} />
                       {completedLessons} leçons terminées
@@ -777,15 +727,12 @@ export default function Formations() {
                       <PlayCircle size={16} />
                       {statistiques.lecons_en_cours} en cours
                     </span>
-
                   </div>
                 </>
               )}
-
             </div>
 
             <div className="academy-shortcuts">
-
               <h3>Accès rapides</h3>
 
               <button
@@ -823,21 +770,16 @@ export default function Formations() {
                 <span>Mes notes</span>
                 <ChevronRight />
               </button>
-
             </div>
 
             <div className="academy-profile-card">
-
-              <div className="academy-profile-avatar">
-                {initial}
-              </div>
+              <div className="academy-profile-avatar">{initial}</div>
 
               <h3>{fullName || "Mon compte"}</h3>
 
               <span>Apprenant Broslain Tech</span>
 
               <div className="academy-profile-actions">
-
                 <button
                   type="button"
                   onClick={() => navigate("/parametres")}
@@ -853,42 +795,29 @@ export default function Formations() {
                   <LogOut size={16} />
                   Déconnexion
                 </button>
-
               </div>
-
             </div>
-
           </div>
-
         </section>
-
       )}
 
-      {/* =========================================
-          AVANTAGES
-      ========================================= */}
+      {/* AVANTAGES */}
 
       <section className="academy-container academy-benefits">
-
         <div className="academy-section-heading">
-
           <span className="academy-section-label">
             POURQUOI BROSLain TECH ACADEMY ?
           </span>
 
-          <h2>
-            Apprenez avec les bons outils
-          </h2>
+          <h2>Apprenez avec les bons outils</h2>
 
           <p>
             Une expérience pensée pour développer vos compétences
             et progresser étape par étape.
           </p>
-
         </div>
 
         <div className="academy-benefits-grid">
-
           <article className="academy-benefit-card">
             <div className="academy-benefit-icon">
               <Gift />
@@ -966,43 +895,29 @@ export default function Formations() {
               satisfait aux conditions de réussite.
             </p>
           </article>
-
         </div>
-
       </section>
 
-      {/* =========================================
-          CATALOGUE
-      ========================================= */}
+      {/* CATALOGUE */}
 
-      <section
-        className="academy-catalogue"
-        id="catalogue"
-      >
-
+      <section className="academy-catalogue" id="catalogue">
         <div className="academy-container">
-
           <div className="academy-section-heading academy-catalogue-heading">
-
             <span className="academy-section-label">
               NOTRE CATALOGUE
             </span>
 
-            <h2>
-              Découvrez nos formations
-            </h2>
+            <h2>Découvrez nos formations</h2>
 
             <p>
               Choisissez une formation et commencez à développer
               vos compétences dès maintenant.
             </p>
-
           </div>
 
           {/* RECHERCHE */}
 
           <div className="academy-toolbar">
-
             <div className="academy-search">
               <Search size={20} />
 
@@ -1053,7 +968,6 @@ export default function Formations() {
               <option value="recent">Plus récentes</option>
               <option value="popularite">Ordre initial</option>
             </select>
-
           </div>
 
           <div className="academy-results-count">
@@ -1092,7 +1006,9 @@ export default function Formations() {
           {!loading && error && (
             <div className="academy-empty academy-error">
               <CircleHelp size={45} />
+
               <h3>Impossible de charger les formations</h3>
+
               <p>{error}</p>
 
               <button
@@ -1112,7 +1028,9 @@ export default function Formations() {
             filteredFormations.length === 0 && (
               <div className="academy-empty">
                 <BookOpen size={48} />
+
                 <h3>Aucune formation trouvée</h3>
+
                 <p>
                   Essayez de modifier votre recherche ou vos filtres.
                 </p>
@@ -1124,9 +1042,7 @@ export default function Formations() {
           {!loading &&
             !error &&
             filteredFormations.length > 0 && (
-
               <div className="academy-course-grid">
-
                 {filteredFormations.map((formation) => {
                   const image = getImageUrl(getImage(formation));
 
@@ -1135,9 +1051,7 @@ export default function Formations() {
                       className="academy-course-card"
                       key={formation.id}
                     >
-
                       <div className="academy-course-image">
-
                         {image ? (
                           <img
                             src={image}
@@ -1164,11 +1078,9 @@ export default function Formations() {
                         >
                           {formation.niveau || "Tous niveaux"}
                         </span>
-
                       </div>
 
                       <div className="academy-course-content">
-
                         <span className="academy-course-category">
                           {formation.categorie || "Informatique"}
                         </span>
@@ -1181,7 +1093,6 @@ export default function Formations() {
                         </p>
 
                         <div className="academy-course-meta">
-
                           <span>
                             <Clock size={16} />
                             {formation.duree || "Durée non précisée"}
@@ -1191,11 +1102,9 @@ export default function Formations() {
                             <BookOpen size={16} />
                             Formation en ligne
                           </span>
-
                         </div>
 
                         <div className="academy-course-footer">
-
                           <strong>Accès gratuit</strong>
 
                           <button
@@ -1205,48 +1114,33 @@ export default function Formations() {
                             Découvrir
                             <ArrowRight size={17} />
                           </button>
-
                         </div>
-
                       </div>
-
                     </article>
                   );
                 })}
-
               </div>
-
             )}
-
         </div>
-
       </section>
 
-      {/* =========================================
-          PARCOURS D'APPRENTISSAGE
-      ========================================= */}
+      {/* PARCOURS D'APPRENTISSAGE */}
 
       <section className="academy-container academy-process">
-
         <div className="academy-section-heading">
-
           <span className="academy-section-label">
             VOTRE PARCOURS
           </span>
 
-          <h2>
-            Comment apprendre sur notre plateforme ?
-          </h2>
+          <h2>Comment apprendre sur notre plateforme ?</h2>
 
           <p>
             Cinq étapes pour transformer votre apprentissage
             en réussite.
           </p>
-
         </div>
 
         <div className="academy-process-grid">
-
           <article className="academy-process-card">
             <span className="academy-process-number">01</span>
 
@@ -1316,19 +1210,13 @@ export default function Formations() {
               Effectuez la demande et les étapes de paiement et validation.
             </p>
           </article>
-
         </div>
-
       </section>
 
-      {/* =========================================
-          CERTIFICAT
-      ========================================= */}
+      {/* CERTIFICAT */}
 
       <section className="academy-certificate">
-
         <div className="academy-container academy-certificate-grid">
-
           <div>
             <span className="academy-section-label">
               VALORISEZ VOS COMPÉTENCES
@@ -1345,7 +1233,6 @@ export default function Formations() {
             </p>
 
             <div className="academy-certificate-points">
-
               <span>
                 <CheckCircle size={18} />
                 Formation gratuite
@@ -1360,7 +1247,6 @@ export default function Formations() {
                 <CheckCircle size={18} />
                 Certificat après paiement et validation
               </span>
-
             </div>
 
             <button
@@ -1373,9 +1259,7 @@ export default function Formations() {
           </div>
 
           <div className="academy-certificate-visual">
-
             <div className="academy-certificate-paper">
-
               <Award size={65} />
 
               <span>BROSLAIN TECH ACADEMY</span>
@@ -1389,48 +1273,34 @@ export default function Formations() {
               <strong>Votre nom ici</strong>
 
               <small>Après validation de votre parcours</small>
-
             </div>
-
           </div>
-
         </div>
-
       </section>
 
-      {/* =========================================
-          FAQ
-      ========================================= */}
+      {/* FAQ */}
 
       <section className="academy-container academy-faq">
-
         <div className="academy-section-heading">
-
           <span className="academy-section-label">
             BESOIN D'AIDE ?
           </span>
 
-          <h2>
-            Questions fréquentes
-          </h2>
+          <h2>Questions fréquentes</h2>
 
           <p>
             Retrouvez les réponses aux questions les plus courantes.
           </p>
-
         </div>
 
         <div className="academy-faq-list">
-
           {FAQS.map((faq, index) => (
-
             <article
               className={`academy-faq-item ${
                 activeFaq === index ? "active" : ""
               }`}
               key={index}
             >
-
               <button
                 type="button"
                 onClick={() =>
@@ -1450,23 +1320,15 @@ export default function Formations() {
                   {faq.answer}
                 </div>
               )}
-
             </article>
-
           ))}
-
         </div>
-
       </section>
 
-      {/* =========================================
-          BANNIÈRE FINALE
-      ========================================= */}
+      {/* BANNIÈRE FINALE */}
 
       <section className="academy-final-cta">
-
         <div className="academy-container academy-final-content">
-
           <div className="academy-final-icon">
             <GraduationCap size={60} />
           </div>
@@ -1483,7 +1345,6 @@ export default function Formations() {
           </p>
 
           <div className="academy-final-actions">
-
             <button
               type="button"
               onClick={() =>
@@ -1502,13 +1363,9 @@ export default function Formations() {
             >
               Contacter notre équipe
             </button>
-
           </div>
-
         </div>
-
       </section>
-
     </main>
   );
 }

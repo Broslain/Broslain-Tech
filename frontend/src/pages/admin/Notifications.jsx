@@ -23,9 +23,10 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
+import { API_ORIGIN as API_URL } from "../../config/api";
+
 import "./Notifications.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function Notifications() {
     const navigate = useNavigate();

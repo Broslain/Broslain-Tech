@@ -1,4 +1,3 @@
-
 import React, {
     useCallback,
     useEffect,
@@ -28,17 +27,9 @@ import {
     Loader2,
 } from "lucide-react";
 
+import { API_URL as API } from "../config/api";
+
 import "./MesCertificats.css";
-
-// ======================================================
-// CONFIGURATION API
-// ======================================================
-
-const API_URL = (
-    import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/$/, "");
-
-const API = `${API_URL}/api`;
 
 // ======================================================
 // MOYENS DE PAIEMENT
@@ -185,6 +176,7 @@ const obtenirStatutPaiement = (statut) => {
 // ======================================================
 
 function MesCertificats() {
+
     // --------------------------------------------------
     // ÉTATS
     // --------------------------------------------------
@@ -290,6 +282,7 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const chargerDonnees = useCallback(async (actualiser = false) => {
+
         if (actualiser) {
             setRefreshing(true);
         } else {
@@ -299,23 +292,33 @@ function MesCertificats() {
         setErreur("");
 
         try {
+
             await Promise.all([
                 chargerCertificats(),
                 chargerPaiements(),
                 chargerFormations(),
                 chargerParametresPaiement(),
             ]);
+
         } catch (error) {
-            console.error("Erreur chargement certificats :", error);
+
+            console.error(
+                "Erreur chargement certificats :",
+                error
+            );
 
             setErreur(
                 error.message ||
                 "Impossible de charger les données."
             );
+
         } finally {
+
             setLoading(false);
             setRefreshing(false);
+
         }
+
     }, [
         chargerCertificats,
         chargerPaiements,
@@ -332,6 +335,7 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const statistiques = useMemo(() => {
+
         return {
             total: certificats.length,
 
@@ -347,6 +351,7 @@ function MesCertificats() {
                 (c) => c.statut === "genere"
             ).length,
         };
+
     }, [certificats]);
 
     // --------------------------------------------------
@@ -354,7 +359,9 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const formationsDisponibles = useMemo(() => {
+
         return formations.filter((formation) => {
+
             const dejaDemande = certificats.some(
                 (certificat) =>
                     Number(certificat.formation_id) ===
@@ -365,7 +372,9 @@ function MesCertificats() {
                 !dejaDemande &&
                 formation.statut === "publie"
             );
+
         });
+
     }, [formations, certificats]);
 
     // --------------------------------------------------
@@ -373,7 +382,9 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const certificatsFiltres = useMemo(() => {
+
         return certificats.filter((certificat) => {
+
             const titre = (
                 certificat.formation_titre ||
                 certificat.titre ||
@@ -391,7 +402,9 @@ function MesCertificats() {
                 certificat.statut === filtreStatut;
 
             return correspondRecherche && correspondStatut;
+
         });
+
     }, [certificats, recherche, filtreStatut]);
 
     // --------------------------------------------------
@@ -399,11 +412,13 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const trouverPaiement = (certificatId) => {
+
         return paiements.find(
             (paiement) =>
                 Number(paiement.certificat_id) ===
                 Number(certificatId)
         );
+
     };
 
     // --------------------------------------------------
@@ -411,6 +426,7 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const demanderCertificat = async (formation) => {
+
         const confirmation = window.confirm(
             `Voulez-vous demander le certificat de la formation "${formation.titre || formation.nom}" ?`
         );
@@ -421,6 +437,7 @@ function MesCertificats() {
         setSucces("");
 
         try {
+
             await apiRequest(
                 `/certificats/demander/${formation.id}`,
                 {
@@ -433,9 +450,13 @@ function MesCertificats() {
             );
 
             await chargerDonnees(true);
+
         } catch (error) {
+
             setErreur(error.message);
+
         }
+
     };
 
     // --------------------------------------------------
@@ -443,10 +464,13 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const ouvrirPaiement = (certificat) => {
+
         if (certificat.statut !== "en_attente") {
+
             setErreur(
                 "Ce certificat n'est pas en attente de paiement."
             );
+
             return;
         }
 
@@ -457,6 +481,7 @@ function MesCertificats() {
         setModalPaiement(true);
         setErreur("");
         setSucces("");
+
     };
 
     // --------------------------------------------------
@@ -464,12 +489,14 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const fermerPaiement = () => {
+
         if (loadingPaiement) return;
 
         setModalPaiement(false);
         setSelectedCertificat(null);
         setReferenceTransaction("");
         setCopied(false);
+
     };
 
     // --------------------------------------------------
@@ -477,6 +504,7 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const destinationPaiement = useMemo(() => {
+
         const destinations = {
             airtel_money: coordonneesPaiement.airtel_money,
             moov_money: coordonneesPaiement.moov_money,
@@ -484,6 +512,7 @@ function MesCertificats() {
         };
 
         return destinations[moyenPaiement] || "";
+
     }, [coordonneesPaiement, moyenPaiement]);
 
     const libelleDestination =
@@ -496,14 +525,18 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const copierNumero = async () => {
+
         if (!destinationPaiement) {
+
             setErreur(
                 "Les coordonnées de ce moyen de paiement ne sont pas configurées."
             );
+
             return;
         }
 
         try {
+
             await navigator.clipboard.writeText(
                 destinationPaiement
             );
@@ -513,11 +546,15 @@ function MesCertificats() {
             setTimeout(() => {
                 setCopied(false);
             }, 2500);
+
         } catch (error) {
+
             setErreur(
                 "Impossible de copier les coordonnées."
             );
+
         }
+
     };
 
     // --------------------------------------------------
@@ -525,28 +562,35 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const soumettrePaiement = async (event) => {
+
         event.preventDefault();
 
         if (!selectedCertificat) return;
 
         if (!destinationPaiement) {
+
             setErreur(
                 "Les coordonnées de paiement ne sont pas disponibles. Contactez l'administration."
             );
+
             return;
         }
 
         if (!referenceTransaction.trim()) {
+
             setErreur(
                 "Veuillez saisir la référence de votre transaction."
             );
+
             return;
         }
 
         if (referenceTransaction.trim().length < 3) {
+
             setErreur(
                 "La référence de transaction est trop courte."
             );
+
             return;
         }
 
@@ -554,12 +598,15 @@ function MesCertificats() {
         setErreur("");
 
         try {
+
             await apiRequest(
                 `/paiements-certificats/${selectedCertificat.id}`,
                 {
                     method: "POST",
+
                     body: JSON.stringify({
                         moyen_paiement: moyenPaiement,
+
                         reference_transaction:
                             referenceTransaction.trim(),
                     }),
@@ -575,11 +622,17 @@ function MesCertificats() {
             );
 
             await chargerDonnees(true);
+
         } catch (error) {
+
             setErreur(error.message);
+
         } finally {
+
             setLoadingPaiement(false);
+
         }
+
     };
 
     // --------------------------------------------------
@@ -587,7 +640,9 @@ function MesCertificats() {
     // --------------------------------------------------
 
     const telechargerCertificat = async (certificat) => {
+
         try {
+
             setErreur("");
 
             const token = obtenirToken();
@@ -602,12 +657,14 @@ function MesCertificats() {
             );
 
             if (!response.ok) {
+
                 const data = await response.json().catch(() => ({}));
 
                 throw new Error(
                     data.message ||
                     "Impossible de télécharger le certificat."
                 );
+
             }
 
             const blob = await response.blob();
@@ -628,9 +685,13 @@ function MesCertificats() {
             lien.remove();
 
             window.URL.revokeObjectURL(url);
+
         } catch (error) {
+
             setErreur(error.message);
+
         }
+
     };
 
     // --------------------------------------------------
@@ -638,12 +699,19 @@ function MesCertificats() {
     // --------------------------------------------------
 
     if (loading) {
+
         return (
             <div className="mc-loading">
+
                 <Loader2 className="mc-loading-icon" />
-                <p>Chargement de vos certificats...</p>
+
+                <p>
+                    Chargement de vos certificats...
+                </p>
+
             </div>
         );
+
     }
 
     // --------------------------------------------------
@@ -651,12 +719,15 @@ function MesCertificats() {
     // --------------------------------------------------
 
     return (
+
         <main className="mc-page">
 
             {/* EN-TÊTE */}
 
             <section className="mc-header">
+
                 <div>
+
                     <span className="mc-header-tag">
                         <Award size={16} />
                         BROSLAIN TECH ACADEMY
@@ -668,6 +739,7 @@ function MesCertificats() {
                         Consultez vos demandes, suivez vos paiements
                         et téléchargez vos certificats.
                     </p>
+
                 </div>
 
                 <button
@@ -675,19 +747,24 @@ function MesCertificats() {
                     onClick={() => chargerDonnees(true)}
                     disabled={refreshing}
                 >
+
                     <RefreshCw
                         size={17}
                         className={refreshing ? "mc-spin" : ""}
                     />
 
                     Actualiser
+
                 </button>
+
             </section>
 
             {/* ALERTES */}
 
             {erreur && (
+
                 <div className="mc-alert mc-alert-error">
+
                     <AlertCircle size={19} />
 
                     <span>{erreur}</span>
@@ -695,11 +772,15 @@ function MesCertificats() {
                     <button onClick={() => setErreur("")}>
                         <X size={17} />
                     </button>
+
                 </div>
+
             )}
 
             {succes && (
+
                 <div className="mc-alert mc-alert-success">
+
                     <CheckCircle size={19} />
 
                     <span>{succes}</span>
@@ -707,7 +788,9 @@ function MesCertificats() {
                     <button onClick={() => setSucces("")}>
                         <X size={17} />
                     </button>
+
                 </div>
+
             )}
 
             {/* STATISTIQUES */}
@@ -715,6 +798,7 @@ function MesCertificats() {
             <section className="mc-stats-grid">
 
                 <div className="mc-stat-card">
+
                     <div className="mc-stat-icon mc-stat-blue">
                         <Award size={23} />
                     </div>
@@ -723,9 +807,11 @@ function MesCertificats() {
                         <span>Total des demandes</span>
                         <strong>{statistiques.total}</strong>
                     </div>
+
                 </div>
 
                 <div className="mc-stat-card">
+
                     <div className="mc-stat-icon mc-stat-orange">
                         <Clock size={23} />
                     </div>
@@ -734,9 +820,11 @@ function MesCertificats() {
                         <span>En attente</span>
                         <strong>{statistiques.enAttente}</strong>
                     </div>
+
                 </div>
 
                 <div className="mc-stat-card">
+
                     <div className="mc-stat-icon mc-stat-green">
                         <CheckCircle size={23} />
                     </div>
@@ -745,9 +833,11 @@ function MesCertificats() {
                         <span>Paiements confirmés</span>
                         <strong>{statistiques.payes}</strong>
                     </div>
+
                 </div>
 
                 <div className="mc-stat-card">
+
                     <div className="mc-stat-icon mc-stat-purple">
                         <FileText size={23} />
                     </div>
@@ -756,6 +846,7 @@ function MesCertificats() {
                         <span>Certificats disponibles</span>
                         <strong>{statistiques.disponibles}</strong>
                     </div>
+
                 </div>
 
             </section>
@@ -763,10 +854,13 @@ function MesCertificats() {
             {/* FORMATIONS DISPONIBLES */}
 
             {formationsDisponibles.length > 0 && (
+
                 <section className="mc-section">
 
                     <div className="mc-section-heading">
+
                         <div>
+
                             <span className="mc-section-label">
                                 FORMATIONS TERMINÉES
                             </span>
@@ -777,23 +871,28 @@ function MesCertificats() {
                                 Sélectionnez une formation pour demander
                                 votre certificat de réussite.
                             </p>
+
                         </div>
 
                         <BookOpen size={28} />
+
                     </div>
 
                     <div className="mc-formations-grid">
 
                         {formationsDisponibles.map((formation) => (
+
                             <article
                                 className="mc-formation-card"
                                 key={formation.id}
                             >
+
                                 <div className="mc-formation-icon">
                                     <BookOpen size={25} />
                                 </div>
 
                                 <div className="mc-formation-content">
+
                                     <h3>
                                         {formation.titre || formation.nom}
                                     </h3>
@@ -806,6 +905,7 @@ function MesCertificats() {
                                     <span className="mc-free-badge">
                                         FORMATION GRATUITE
                                     </span>
+
                                 </div>
 
                                 <button
@@ -814,15 +914,21 @@ function MesCertificats() {
                                         demanderCertificat(formation)
                                     }
                                 >
+
                                     Demander
+
                                     <ChevronRight size={17} />
+
                                 </button>
+
                             </article>
+
                         ))}
 
                     </div>
 
                 </section>
+
             )}
 
             {/* LISTE DES CERTIFICATS */}
@@ -830,7 +936,9 @@ function MesCertificats() {
             <section className="mc-section">
 
                 <div className="mc-section-heading">
+
                     <div>
+
                         <span className="mc-section-label">
                             ESPACE PERSONNEL
                         </span>
@@ -840,9 +948,11 @@ function MesCertificats() {
                         <p>
                             Retrouvez ici toutes vos demandes de certificats.
                         </p>
+
                     </div>
 
                     <Award size={28} />
+
                 </div>
 
                 {/* FILTRES */}
@@ -850,6 +960,7 @@ function MesCertificats() {
                 <div className="mc-toolbar">
 
                     <div className="mc-search">
+
                         <Search size={18} />
 
                         <input
@@ -860,6 +971,7 @@ function MesCertificats() {
                                 setRecherche(e.target.value)
                             }
                         />
+
                     </div>
 
                     <select
@@ -869,11 +981,27 @@ function MesCertificats() {
                             setFiltreStatut(e.target.value)
                         }
                     >
-                        <option value="tous">Tous les statuts</option>
-                        <option value="en_attente">En attente</option>
-                        <option value="paye">Paiement confirmé</option>
-                        <option value="genere">Disponible</option>
-                        <option value="annule">Annulé</option>
+
+                        <option value="tous">
+                            Tous les statuts
+                        </option>
+
+                        <option value="en_attente">
+                            En attente
+                        </option>
+
+                        <option value="paye">
+                            Paiement confirmé
+                        </option>
+
+                        <option value="genere">
+                            Disponible
+                        </option>
+
+                        <option value="annule">
+                            Annulé
+                        </option>
+
                     </select>
 
                 </div>
@@ -885,6 +1013,7 @@ function MesCertificats() {
                     <div className="mc-certificates-grid">
 
                         {certificatsFiltres.map((certificat) => {
+
                             const statut = obtenirStatutCertificat(
                                 certificat.statut
                             );
@@ -903,12 +1032,14 @@ function MesCertificats() {
                                 "Formation";
 
                             return (
+
                                 <article
                                     className="mc-certificate-card"
                                     key={certificat.id}
                                 >
 
                                     <div className="mc-certificate-top">
+
                                         <div className="mc-certificate-icon">
                                             <Award size={26} />
                                         </div>
@@ -916,9 +1047,13 @@ function MesCertificats() {
                                         <span
                                             className={`mc-status-badge ${statut.classe}`}
                                         >
+
                                             <IconStatut size={14} />
+
                                             {statut.label}
+
                                         </span>
+
                                     </div>
 
                                     <div className="mc-certificate-content">
@@ -926,28 +1061,45 @@ function MesCertificats() {
                                         <h3>{titre}</h3>
 
                                         <div className="mc-certificate-meta">
+
                                             <span>
+
                                                 <CalendarDays size={15} />
+
                                                 Demande :
+
                                                 {" "}
+
                                                 {formaterDate(
                                                     certificat.date_demande ||
                                                     certificat.created_at
                                                 )}
+
                                             </span>
 
                                             {certificat.numero_certificat && (
+
                                                 <span>
+
                                                     <FileText size={15} />
+
                                                     N° :
+
                                                     {" "}
+
                                                     {certificat.numero_certificat}
+
                                                 </span>
+
                                             )}
+
                                         </div>
 
                                         <div className="mc-certificate-price">
-                                            <span>Montant du certificat</span>
+
+                                            <span>
+                                                Montant du certificat
+                                            </span>
 
                                             <strong>
                                                 {formaterMontant(
@@ -956,15 +1108,20 @@ function MesCertificats() {
                                                     certificat.devise || "XAF"
                                                 )}
                                             </strong>
+
                                         </div>
 
                                         {/* INFORMATIONS PAIEMENT */}
 
                                         {paiement && (
+
                                             <div className="mc-payment-box">
 
                                                 <div className="mc-payment-row">
-                                                    <span>Moyen de paiement</span>
+
+                                                    <span>
+                                                        Moyen de paiement
+                                                    </span>
 
                                                     <strong>
                                                         {
@@ -975,30 +1132,42 @@ function MesCertificats() {
                                                             paiement.moyen_paiement
                                                         }
                                                     </strong>
+
                                                 </div>
 
                                                 <div className="mc-payment-row">
-                                                    <span>Référence</span>
+
+                                                    <span>
+                                                        Référence
+                                                    </span>
 
                                                     <strong>
                                                         {paiement.reference_transaction ||
                                                             "Non renseignée"}
                                                     </strong>
+
                                                 </div>
 
                                                 <div className="mc-payment-row">
-                                                    <span>État du paiement</span>
+
+                                                    <span>
+                                                        État du paiement
+                                                    </span>
 
                                                     <strong
                                                         className={`mc-payment-status mc-payment-${paiement.statut}`}
                                                     >
+
                                                         {obtenirStatutPaiement(
                                                             paiement.statut
                                                         )}
+
                                                     </strong>
+
                                                 </div>
 
                                             </div>
+
                                         )}
 
                                     </div>
@@ -1006,46 +1175,65 @@ function MesCertificats() {
                                     <div className="mc-certificate-actions">
 
                                         {certificat.statut === "en_attente" && (
+
                                             <button
                                                 className="mc-pay-btn"
                                                 onClick={() =>
                                                     ouvrirPaiement(certificat)
                                                 }
                                             >
+
                                                 <CreditCard size={17} />
+
                                                 Payer mon certificat
+
                                             </button>
+
                                         )}
 
                                         {certificat.statut === "paye" && (
+
                                             <div className="mc-processing">
+
                                                 <Clock size={17} />
+
                                                 Paiement confirmé. Certificat en préparation.
+
                                             </div>
+
                                         )}
 
                                         {certificat.statut === "genere" && (
+
                                             <button
                                                 className="mc-download-btn"
                                                 onClick={() =>
                                                     telechargerCertificat(certificat)
                                                 }
                                             >
+
                                                 <Download size={17} />
+
                                                 Télécharger mon certificat
+
                                             </button>
+
                                         )}
 
                                         {certificat.statut === "annule" && (
+
                                             <div className="mc-cancelled-message">
                                                 Cette demande a été annulée.
                                             </div>
+
                                         )}
 
                                     </div>
 
                                 </article>
+
                             );
+
                         })}
 
                     </div>
@@ -1053,6 +1241,7 @@ function MesCertificats() {
                 ) : (
 
                     <div className="mc-empty">
+
                         <div className="mc-empty-icon">
                             <Award size={35} />
                         </div>
@@ -1062,6 +1251,7 @@ function MesCertificats() {
                         <p>
                             Vos demandes de certificats apparaîtront ici.
                         </p>
+
                     </div>
 
                 )}
@@ -1075,9 +1265,11 @@ function MesCertificats() {
                 <div
                     className="mc-modal-overlay"
                     onMouseDown={(e) => {
+
                         if (e.target === e.currentTarget) {
                             fermerPaiement();
                         }
+
                     }}
                 >
 
@@ -1086,11 +1278,13 @@ function MesCertificats() {
                         <div className="mc-modal-header">
 
                             <div>
+
                                 <span className="mc-section-label">
                                     PAIEMENT DU CERTIFICAT
                                 </span>
 
                                 <h2>Finaliser mon paiement</h2>
+
                             </div>
 
                             <button
@@ -1112,7 +1306,10 @@ function MesCertificats() {
                             </div>
 
                             <div className="mc-summary-content">
-                                <span>Certificat de réussite</span>
+
+                                <span>
+                                    Certificat de réussite
+                                </span>
 
                                 <strong>
                                     {
@@ -1123,9 +1320,11 @@ function MesCertificats() {
                                         "Formation"
                                     }
                                 </strong>
+
                             </div>
 
                             <div className="mc-summary-price">
+
                                 <span>Montant</span>
 
                                 <strong>
@@ -1135,6 +1334,7 @@ function MesCertificats() {
                                         selectedCertificat.devise || "XAF"
                                     )}
                                 </strong>
+
                             </div>
 
                         </div>
@@ -1145,14 +1345,18 @@ function MesCertificats() {
 
                             <div className="mc-modal-section">
 
-                                <h3>1. Choisissez votre moyen de paiement</h3>
+                                <h3>
+                                    1. Choisissez votre moyen de paiement
+                                </h3>
 
                                 <div className="mc-payment-methods">
 
                                     {MOYENS_PAIEMENT.map((methode) => {
+
                                         const Icon = methode.icon;
 
                                         return (
+
                                             <button
                                                 type="button"
                                                 key={methode.id}
@@ -1162,11 +1366,14 @@ function MesCertificats() {
                                                         : ""
                                                 }`}
                                                 onClick={() => {
+
                                                     setMoyenPaiement(methode.id);
                                                     setCopied(false);
                                                     setErreur("");
+
                                                 }}
                                             >
+
                                                 <Icon
                                                     size={23}
                                                     style={{
@@ -1175,6 +1382,7 @@ function MesCertificats() {
                                                 />
 
                                                 <span>
+
                                                     <strong>
                                                         {methode.nom}
                                                     </strong>
@@ -1182,16 +1390,22 @@ function MesCertificats() {
                                                     <small>
                                                         {methode.description}
                                                     </small>
+
                                                 </span>
 
                                                 {moyenPaiement === methode.id && (
+
                                                     <CheckCircle
                                                         size={18}
                                                         className="mc-method-check"
                                                     />
+
                                                 )}
+
                                             </button>
+
                                         );
+
                                     })}
 
                                 </div>
@@ -1202,13 +1416,21 @@ function MesCertificats() {
 
                             <div className="mc-modal-section">
 
-                                <h3>2. Effectuez votre paiement</h3>
+                                <h3>
+                                    2. Effectuez votre paiement
+                                </h3>
 
                                 {loadingParametres ? (
 
                                     <div className="mc-coordinate-error">
-                                        <Loader2 className="mc-spin" size={18} />
+
+                                        <Loader2
+                                            className="mc-spin"
+                                            size={18}
+                                        />
+
                                         Chargement des coordonnées...
+
                                     </div>
 
                                 ) : destinationPaiement ? (
@@ -1216,11 +1438,13 @@ function MesCertificats() {
                                     <div className="mc-payment-coordinates">
 
                                         <div className="mc-coordinates-heading">
+
                                             <ShieldCheck size={19} />
 
                                             <span>
                                                 Coordonnées officielles de paiement
                                             </span>
+
                                         </div>
 
                                         <span className="mc-coordinate-label">
@@ -1238,26 +1462,35 @@ function MesCertificats() {
                                                 className="mc-copy-number"
                                                 onClick={copierNumero}
                                             >
+
                                                 {copied ? (
+
                                                     <>
                                                         <CheckCircle size={16} />
                                                         Copié
                                                     </>
+
                                                 ) : (
+
                                                     <>
                                                         <Copy size={16} />
                                                         Copier
                                                     </>
+
                                                 )}
+
                                             </button>
 
                                         </div>
 
                                         {moyenPaiement === "crypto" && (
+
                                             <div className="mc-crypto-warning">
+
                                                 <AlertCircle size={19} />
 
                                                 <div>
+
                                                     <strong>
                                                         Attention au réseau blockchain
                                                     </strong>
@@ -1272,8 +1505,11 @@ function MesCertificats() {
                                                         incompatible peut entraîner
                                                         une perte définitive des fonds.
                                                     </p>
+
                                                 </div>
+
                                             </div>
+
                                         )}
 
                                     </div>
@@ -1281,6 +1517,7 @@ function MesCertificats() {
                                 ) : (
 
                                     <div className="mc-coordinate-error">
+
                                         <AlertCircle size={19} />
 
                                         <span>
@@ -1288,6 +1525,7 @@ function MesCertificats() {
                                             ne sont pas configurées. Contactez
                                             l'administration.
                                         </span>
+
                                     </div>
 
                                 )}
@@ -1297,7 +1535,10 @@ function MesCertificats() {
                                     <Info size={19} />
 
                                     <div>
-                                        <strong>Instructions importantes</strong>
+
+                                        <strong>
+                                            Instructions importantes
+                                        </strong>
 
                                         <p>
                                             Effectuez le paiement en utilisant
@@ -1306,6 +1547,7 @@ function MesCertificats() {
                                             L'administration vérifiera votre paiement
                                             avant de valider votre certificat.
                                         </p>
+
                                     </div>
 
                                 </div>
@@ -1316,7 +1558,9 @@ function MesCertificats() {
 
                             <div className="mc-modal-section">
 
-                                <h3>3. Confirmez votre transaction</h3>
+                                <h3>
+                                    3. Confirmez votre transaction
+                                </h3>
 
                                 <label
                                     className="mc-reference-label"
@@ -1348,10 +1592,15 @@ function MesCertificats() {
                             {/* ERREUR MODAL */}
 
                             {erreur && (
+
                                 <div className="mc-alert mc-alert-error">
+
                                     <AlertCircle size={18} />
+
                                     <span>{erreur}</span>
+
                                 </div>
+
                             )}
 
                             {/* ACTIONS */}
@@ -1376,20 +1625,28 @@ function MesCertificats() {
                                         !destinationPaiement
                                     }
                                 >
+
                                     {loadingPaiement ? (
+
                                         <>
                                             <Loader2
                                                 size={18}
                                                 className="mc-spin"
                                             />
+
                                             Envoi en cours...
                                         </>
+
                                     ) : (
+
                                         <>
                                             <CheckCircle size={18} />
+
                                             Envoyer ma référence
                                         </>
+
                                     )}
+
                                 </button>
 
                             </div>
@@ -1403,7 +1660,9 @@ function MesCertificats() {
             )}
 
         </main>
+
     );
+
 }
 
 export default MesCertificats;

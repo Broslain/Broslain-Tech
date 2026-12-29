@@ -20,16 +20,18 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
-  Lock,
   Save,
 } from "lucide-react";
 
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
+import { API_URL, API_ORIGIN } from "../../config/api";
+
 import "./Admins.css";
 
-const API_URL = "http://localhost:5000/api/admin/administrateurs";
+// API des administrateurs
+const ADMIN_API = `${API_URL}/admin/administrateurs`;
 
 const initialForm = {
   nom: "",
@@ -107,7 +109,7 @@ function Admins() {
         statut: filterStatut,
       });
 
-      const response = await fetch(`${API_URL}?${params}`, {
+      const response = await fetch(`${ADMIN_API}?${params}`, {
         method: "GET",
         headers: getHeaders(),
       });
@@ -218,8 +220,8 @@ function Admins() {
       }
 
       const url = editingId
-        ? `${API_URL}/${editingId}`
-        : API_URL;
+        ? `${ADMIN_API}/${editingId}`
+        : ADMIN_API;
 
       const method = editingId ? "PUT" : "POST";
 
@@ -268,7 +270,7 @@ function Admins() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/${admin.id}`, {
+      const response = await fetch(`${ADMIN_API}/${admin.id}`, {
         headers: getHeaders(),
       });
 
@@ -304,13 +306,16 @@ function Admins() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/${admin.id}/statut`, {
-        method: "PATCH",
-        headers: getHeaders(),
-        body: JSON.stringify({
-          statut: nouveauStatut,
-        }),
-      });
+      const response = await fetch(
+        `${ADMIN_API}/${admin.id}/statut`,
+        {
+          method: "PATCH",
+          headers: getHeaders(),
+          body: JSON.stringify({
+            statut: nouveauStatut,
+          }),
+        }
+      );
 
       const data = await response.json();
 
@@ -340,7 +345,7 @@ function Admins() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/${admin.id}`, {
+      const response = await fetch(`${ADMIN_API}/${admin.id}`, {
         method: "DELETE",
         headers: getHeaders(),
       });
@@ -649,7 +654,10 @@ function Admins() {
                                 src={
                                   admin.photo.startsWith("http")
                                     ? admin.photo
-                                    : `http://localhost:5000/${admin.photo}`
+                                    : `${API_ORIGIN}/${admin.photo.replace(
+                                        /^\/+/,
+                                        ""
+                                      )}`
                                 }
                                 alt={admin.nom}
                               />

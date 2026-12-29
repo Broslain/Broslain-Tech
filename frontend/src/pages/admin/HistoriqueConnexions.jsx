@@ -1,4 +1,3 @@
-
 import React, {
     useCallback,
     useEffect,
@@ -27,10 +26,9 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
-import "./HistoriqueConnexions.css";
+import { API_ORIGIN as API_URL } from "../../config/api";
 
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
+import "./HistoriqueConnexions.css";
 
 const PAGE_SIZE = 50;
 

@@ -13,11 +13,11 @@ import {
   Headphones,
 } from "lucide-react";
 
+import { API_ORIGIN as API_URL } from "../config/api";
+
 import "./Contact.css";
 
-const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/$/, "");
+
 
 const Contact = () => {
   const [formData, setFormData] = useState({

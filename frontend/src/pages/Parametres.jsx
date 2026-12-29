@@ -21,19 +21,15 @@ import {
     RefreshCw
 } from "lucide-react";
 
+import { API_ORIGIN as API_URL } from "../config/api";
+
 import "./Parametres.css";
 
 // ======================================================
-// CONFIGURATION API
+// CONFIGURATION API CENTRALISÉE
 // ======================================================
 
-const API_URL = (
-    import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
-
-const API_BASE = API_URL.endsWith("/api")
-    ? API_URL
-    : `${API_URL}/api`;
+const API_BASE = `${API_URL}/api`;
 
 // ======================================================
 // COMPOSANT PRINCIPAL
@@ -553,7 +549,6 @@ function Parametres() {
             console.error("Erreur préférences :", err);
 
             showError("Impossible d'enregistrer vos préférences.");
-
         }
     };
 
@@ -617,12 +612,14 @@ function Parametres() {
         return (
             <div className="learner-settings">
                 <div className="settings-loading">
+
                     <LoaderCircle
                         size={35}
                         className="settings-spinner"
                     />
 
                     <p>Chargement de vos paramètres...</p>
+
                 </div>
             </div>
         );
@@ -636,9 +633,7 @@ function Parametres() {
 
         <div className="learner-settings">
 
-            {/* ==========================================
-                BANNIÈRE
-            ========================================== */}
+            {/* BANNIÈRE */}
 
             <div className="settings-banner">
 
@@ -649,6 +644,7 @@ function Parametres() {
                     </div>
 
                     <div>
+
                         <span className="settings-eyebrow">
                             ESPACE APPRENANT
                         </span>
@@ -659,6 +655,7 @@ function Parametres() {
                             Gérez votre profil, votre sécurité
                             et vos préférences personnelles.
                         </p>
+
                     </div>
 
                 </div>
@@ -669,9 +666,7 @@ function Parametres() {
 
             </div>
 
-            {/* ==========================================
-                NOTIFICATIONS DE SUCCÈS / ERREUR
-            ========================================== */}
+            {/* NOTIFICATIONS DE SUCCÈS / ERREUR */}
 
             {success && (
 
@@ -697,15 +692,11 @@ function Parametres() {
 
             )}
 
-            {/* ==========================================
-                CONTENU
-            ========================================== */}
+            {/* CONTENU */}
 
             <div className="settings-layout">
 
-                {/* ======================================
-                    MENU LATÉRAL
-                ====================================== */}
+                {/* MENU LATÉRAL */}
 
                 <aside className="settings-sidebar">
 
@@ -774,15 +765,11 @@ function Parametres() {
 
                 </aside>
 
-                {/* ======================================
-                    PANNEAU PRINCIPAL
-                ====================================== */}
+                {/* PANNEAU PRINCIPAL */}
 
                 <main className="settings-content">
 
-                    {/* ==================================
-                        PROFIL
-                    ================================== */}
+                    {/* PROFIL */}
 
                     {activeTab === "profil" && (
 
@@ -791,12 +778,14 @@ function Parametres() {
                             <div className="settings-panel-heading">
 
                                 <div>
+
                                     <h2>Informations personnelles</h2>
 
                                     <p>
                                         Modifiez les informations
                                         associées à votre compte.
                                     </p>
+
                                 </div>
 
                                 <UserRound size={27} />
@@ -924,9 +913,7 @@ function Parametres() {
 
                     )}
 
-                    {/* ==================================
-                        SÉCURITÉ
-                    ================================== */}
+                    {/* SÉCURITÉ */}
 
                     {activeTab === "securite" && (
 
@@ -935,12 +922,14 @@ function Parametres() {
                             <div className="settings-panel-heading">
 
                                 <div>
+
                                     <h2>Sécurité du compte</h2>
 
                                     <p>
                                         Protégez votre compte en utilisant
                                         un mot de passe sécurisé.
                                     </p>
+
                                 </div>
 
                                 <ShieldCheck size={27} />
@@ -1040,7 +1029,9 @@ function Parametres() {
 
                                     <div className="settings-field">
 
-                                        <label>Confirmer le nouveau mot de passe</label>
+                                        <label>
+                                            Confirmer le nouveau mot de passe
+                                        </label>
 
                                         <div className="settings-input-wrapper">
 
@@ -1122,9 +1113,7 @@ function Parametres() {
 
                     )}
 
-                    {/* ==================================
-                        NOTIFICATIONS
-                    ================================== */}
+                    {/* NOTIFICATIONS */}
 
                     {activeTab === "notifications" && (
 
@@ -1133,12 +1122,14 @@ function Parametres() {
                             <div className="notification-heading">
 
                                 <div>
+
                                     <h2>Préférences de notifications</h2>
 
                                     <p>
                                         Choisissez les informations que
                                         vous souhaitez recevoir.
                                     </p>
+
                                 </div>
 
                                 <Bell size={27} />
@@ -1275,9 +1266,7 @@ function Parametres() {
 
                     )}
 
-                    {/* ==================================
-                        PRÉFÉRENCES
-                    ================================== */}
+                    {/* PRÉFÉRENCES */}
 
                     {activeTab === "preferences" && (
 
@@ -1286,12 +1275,14 @@ function Parametres() {
                             <div className="settings-panel-heading">
 
                                 <div>
+
                                     <h2>Préférences générales</h2>
 
                                     <p>
                                         Personnalisez votre expérience
                                         sur Broslain Tech Academy.
                                     </p>
+
                                 </div>
 
                                 <Globe size={27} />
@@ -1394,7 +1385,6 @@ function Parametres() {
         </div>
 
     );
-
 }
 
 export default Parametres;

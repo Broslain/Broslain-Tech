@@ -20,9 +20,10 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+import { API_ORIGIN as API_URL } from "../../config/api";
+
 import "./Messages.css";
 
-const API_URL = "http://localhost:5000/api/contact";
 const ITEMS_PER_PAGE = 8;
 
 function Messages() {
@@ -105,7 +106,7 @@ function Messages() {
       params.set("limit", String(ITEMS_PER_PAGE));
 
       const response = await fetch(
-        `${API_URL}?${params.toString()}`,
+        `${API_URL}/api/contact?${params.toString()}`,
         {
           method: "GET",
           headers: getHeaders(),
@@ -148,7 +149,7 @@ function Messages() {
   // MODIFIER LE STATUT
   const updateStatus = async (id, newStatus) => {
     try {
-      const response = await fetch(`${API_URL}/${id}/statut`, {
+      const response = await fetch(`${API_URL}/api/contact/${id}/statut`, {
         method: "PATCH",
         headers: getHeaders(),
         body: JSON.stringify({ statut: newStatus }),
@@ -176,7 +177,7 @@ function Messages() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
+      const response = await fetch(`${API_URL}/api/contact/${id}`, {
         method: "DELETE",
         headers: getHeaders(),
       });
@@ -196,7 +197,7 @@ function Messages() {
   // AFFICHER LES DÉTAILS
   const openMessage = async (message) => {
     try {
-      const response = await fetch(`${API_URL}/${message.id}`, {
+      const response = await fetch(`${API_URL}/api/contact/${message.id}`, {
         method: "GET",
         headers: getHeaders(),
       });

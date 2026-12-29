@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -36,6 +35,8 @@ import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 import StatCard from "../../components/admin/StatCard";
 
+import { API_URL } from "../../config/api";
+
 import "./Dashboard.css";
 
 // =====================================================
@@ -62,20 +63,6 @@ const emptyData = {
 };
 
 const PIE_COLORS = ["#0866e9", "#0caf77", "#7029dc"];
-
-// =====================================================
-// URL DE L'API
-// =====================================================
-
-function getApiBaseUrl() {
-    const configuredUrl = (
-        import.meta.env.VITE_API_URL || "http://localhost:5000"
-    ).replace(/\/+$/, "");
-
-    return configuredUrl.endsWith("/api")
-        ? configuredUrl
-        : `${configuredUrl}/api`;
-}
 
 // =====================================================
 // FORMATAGE DES DATES
@@ -208,10 +195,8 @@ function Dashboard() {
         }
 
         try {
-            const apiBaseUrl = getApiBaseUrl();
-
             const response = await fetch(
-                `${apiBaseUrl}/admin/stats`,
+                `${API_URL}/admin/stats`,
                 {
                     method: "GET",
                     headers: {

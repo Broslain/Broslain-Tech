@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
+
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -17,10 +23,9 @@ import {
     TrendingUp,
 } from "lucide-react";
 
-import "./MesFormations.css";
+import { API_ORIGIN as API_URL } from "../config/api";
 
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
+import "./MesFormations.css";
 
 const getToken = () => localStorage.getItem("token");
 
@@ -33,6 +38,7 @@ const MesFormations = () => {
     const navigate = useNavigate();
 
     const [formations, setFormations] = useState([]);
+
     const [statistiques, setStatistiques] = useState({
         total_lecons: 0,
         lecons_commencees: 0,
@@ -60,6 +66,7 @@ const MesFormations = () => {
                     redirect: "/mes-formations",
                 },
             });
+
             return;
         }
 
@@ -114,6 +121,18 @@ const MesFormations = () => {
                 }
             );
 
+            if (statistiquesResponse.status === 401) {
+                localStorage.removeItem("token");
+
+                navigate("/connexion", {
+                    state: {
+                        redirect: "/mes-formations",
+                    },
+                });
+
+                return;
+            }
+
             if (!statistiquesResponse.ok) {
                 throw new Error(
                     "Impossible de récupérer les statistiques."
@@ -143,6 +162,7 @@ const MesFormations = () => {
                 if (!groupes[formationId]) {
                     groupes[formationId] = {
                         id: formationId,
+
                         titre:
                             lecon.formation_titre ||
                             lecon.formation_nom ||
@@ -182,12 +202,19 @@ const MesFormations = () => {
                         : 0;
 
                 const derniereLecon =
-                    [...formation.lecons]
-                        .sort(
-                            (a, b) =>
-                                new Date(b.updated_at || b.date_debut || 0) -
-                                new Date(a.updated_at || a.date_debut || 0)
-                        )[0];
+                    [...formation.lecons].sort(
+                        (a, b) =>
+                            new Date(
+                                b.updated_at ||
+                                b.date_debut ||
+                                0
+                            ) -
+                            new Date(
+                                a.updated_at ||
+                                a.date_debut ||
+                                0
+                            )
+                    )[0];
 
                 const prochaineLecon =
                     formation.lecons.find(
@@ -280,9 +307,14 @@ const MesFormations = () => {
     if (chargement) {
         return (
             <div className="mes-formations-loading">
-                <LoaderCircle size={42} className="spin" />
+                <LoaderCircle
+                    size={42}
+                    className="spin"
+                />
 
-                <p>Chargement de vos formations...</p>
+                <p>
+                    Chargement de vos formations...
+                </p>
             </div>
         );
     }
@@ -297,7 +329,9 @@ const MesFormations = () => {
 
                 <AlertCircle size={45} />
 
-                <h2>Impossible de charger vos formations</h2>
+                <h2>
+                    Impossible de charger vos formations
+                </h2>
 
                 <p>{erreur}</p>
 
@@ -472,11 +506,13 @@ const MesFormations = () => {
                 </div>
 
                 <div className="overview-progress-footer">
+
                     <span>Progression moyenne</span>
 
                     <strong>
                         {statistiques.progression_moyenne || 0}%
                     </strong>
+
                 </div>
 
             </section>
@@ -518,28 +554,36 @@ const MesFormations = () => {
                 <div className="formation-filters">
 
                     <button
-                        className={filtre === "toutes" ? "active" : ""}
+                        className={
+                            filtre === "toutes" ? "active" : ""
+                        }
                         onClick={() => setFiltre("toutes")}
                     >
                         Toutes
                     </button>
 
                     <button
-                        className={filtre === "en_cours" ? "active" : ""}
+                        className={
+                            filtre === "en_cours" ? "active" : ""
+                        }
                         onClick={() => setFiltre("en_cours")}
                     >
                         En cours
                     </button>
 
                     <button
-                        className={filtre === "terminee" ? "active" : ""}
+                        className={
+                            filtre === "terminee" ? "active" : ""
+                        }
                         onClick={() => setFiltre("terminee")}
                     >
                         Terminées
                     </button>
 
                     <button
-                        className={filtre === "non_commencee" ? "active" : ""}
+                        className={
+                            filtre === "non_commencee" ? "active" : ""
+                        }
                         onClick={() => setFiltre("non_commencee")}
                     >
                         Non commencées
@@ -569,7 +613,9 @@ const MesFormations = () => {
 
                         {formations.length === 0 && (
                             <button
-                                onClick={() => navigate("/formations")}
+                                onClick={() =>
+                                    navigate("/formations")
+                                }
                             >
                                 Découvrir les formations
                                 <ArrowRight size={18} />
@@ -627,7 +673,9 @@ const MesFormations = () => {
 
                                     <div className="formation-card-progress-header">
 
-                                        <span>Votre progression</span>
+                                        <span>
+                                            Votre progression
+                                        </span>
 
                                         <strong>
                                             {formation.progression}%
@@ -673,12 +721,14 @@ const MesFormations = () => {
 
                                 {formation.statut === "terminee" && (
                                     <div className="certificate-notice">
+
                                         <Award size={17} />
 
                                         <span>
                                             Formation achevée.
                                             Certificat payant après réussite.
                                         </span>
+
                                     </div>
                                 )}
 

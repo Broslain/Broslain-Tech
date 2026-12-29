@@ -13,11 +13,13 @@ import {
     Newspaper
 } from "lucide-react";
 
+import { API_ORIGIN as API_URL } from "../config/api";
+
 import "./Blog.css";
 
-const API_URL = "http://localhost:5000/api/articles/public";
-
-const SERVER_URL = "http://localhost:5000";
+// ======================================================
+// URL DES IMAGES
+// ======================================================
 
 function getImageUrl(image) {
     if (!image) return "";
@@ -30,8 +32,12 @@ function getImageUrl(image) {
         return image;
     }
 
-    return `${SERVER_URL}${image.startsWith("/") ? "" : "/"}${image}`;
+    return `${API_URL}${image.startsWith("/") ? "" : "/"}${image}`;
 }
+
+// ======================================================
+// FORMATAGE DES DATES
+// ======================================================
 
 function formatDate(date) {
     if (!date) return "Date inconnue";
@@ -49,6 +55,10 @@ function formatDate(date) {
     });
 }
 
+// ======================================================
+// COMPOSANT BLOG
+// ======================================================
+
 function Blog() {
     const [articles, setArticles] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -59,16 +69,18 @@ function Blog() {
 
     const [selectedArticle, setSelectedArticle] = useState(null);
 
-    // ========================================
+    // ==================================================
     // CHARGER LES ARTICLES PUBLICS
-    // ========================================
+    // ==================================================
 
     const fetchArticles = async () => {
         try {
             setLoading(true);
             setError("");
 
-            const response = await fetch(API_URL);
+            const response = await fetch(
+                `${API_URL}/api/articles/public`
+            );
 
             const data = await response.json();
 
@@ -86,7 +98,7 @@ function Blog() {
 
         } catch (err) {
             console.error("Erreur Blog :", err);
-            setError(err.message);
+            setError(err.message || "Impossible de charger les articles.");
 
         } finally {
             setLoading(false);
@@ -97,9 +109,9 @@ function Blog() {
         fetchArticles();
     }, []);
 
-    // ========================================
+    // ==================================================
     // CATÉGORIES DISPONIBLES
-    // ========================================
+    // ==================================================
 
     const categories = useMemo(() => {
         const values = articles
@@ -109,9 +121,9 @@ function Blog() {
         return ["Toutes", ...new Set(values)];
     }, [articles]);
 
-    // ========================================
+    // ==================================================
     // FILTRER LES ARTICLES
-    // ========================================
+    // ==================================================
 
     const filteredArticles = useMemo(() => {
         return articles.filter(article => {
@@ -140,9 +152,9 @@ function Blog() {
 
     const otherArticles = filteredArticles.slice(1);
 
-    // ========================================
+    // ==================================================
     // PARTAGER UN ARTICLE
-    // ========================================
+    // ==================================================
 
     const shareArticle = async (article) => {
         const url = `${window.location.origin}/blog`;
@@ -165,14 +177,18 @@ function Blog() {
         }
     };
 
-    // ========================================
+    // ==================================================
     // OUVRIR UN ARTICLE
-    // ========================================
+    // ==================================================
 
     const openArticle = (article) => {
         setSelectedArticle(article);
         document.body.style.overflow = "hidden";
     };
+
+    // ==================================================
+    // FERMER UN ARTICLE
+    // ==================================================
 
     const closeArticle = () => {
         setSelectedArticle(null);
@@ -185,9 +201,9 @@ function Blog() {
         };
     }, []);
 
-    // ========================================
+    // ==================================================
     // AFFICHAGE
-    // ========================================
+    // ==================================================
 
     return (
         <main className="public-blog">
@@ -309,11 +325,13 @@ function Blog() {
 
                 {error && (
                     <div className="blog-error">
+
                         <p>{error}</p>
 
                         <button onClick={fetchArticles}>
                             Réessayer
                         </button>
+
                     </div>
                 )}
 
@@ -321,35 +339,44 @@ function Blog() {
 
                 {loading && (
                     <div className="blog-loading">
-                        <RefreshCw className="blog-spinner" size={30} />
+
+                        <RefreshCw
+                            className="blog-spinner"
+                            size={30}
+                        />
+
                         <p>Chargement des articles...</p>
+
                     </div>
                 )}
 
                 {/* AUCUN ARTICLE */}
 
-                {!loading && !error && filteredArticles.length === 0 && (
-                    <div className="blog-empty">
+                {!loading &&
+                    !error &&
+                    filteredArticles.length === 0 && (
 
-                        <BookOpen size={45} />
+                        <div className="blog-empty">
 
-                        <h3>Aucun article trouvé</h3>
+                            <BookOpen size={45} />
 
-                        <p>
-                            Aucun article ne correspond à votre recherche.
-                        </p>
+                            <h3>Aucun article trouvé</h3>
 
-                        <button
-                            onClick={() => {
-                                setSearch("");
-                                setCategory("Toutes");
-                            }}
-                        >
-                            Réinitialiser les filtres
-                        </button>
+                            <p>
+                                Aucun article ne correspond à votre recherche.
+                            </p>
 
-                    </div>
-                )}
+                            <button
+                                onClick={() => {
+                                    setSearch("");
+                                    setCategory("Toutes");
+                                }}
+                            >
+                                Réinitialiser les filtres
+                            </button>
+
+                        </div>
+                    )}
 
                 {/* ARTICLE À LA UNE */}
 
@@ -360,14 +387,18 @@ function Blog() {
                         <div className="blog-featured-image">
 
                             {featuredArticle.image ? (
+
                                 <img
                                     src={getImageUrl(featuredArticle.image)}
                                     alt={featuredArticle.titre}
                                 />
+
                             ) : (
+
                                 <div className="blog-placeholder">
                                     <Newspaper size={65} />
                                 </div>
+
                             )}
 
                             <span className="blog-featured-badge">
@@ -449,15 +480,19 @@ function Blog() {
                                 <div className="blog-card-image">
 
                                     {article.image ? (
+
                                         <img
                                             src={getImageUrl(article.image)}
                                             alt={article.titre}
                                             loading="lazy"
                                         />
+
                                     ) : (
+
                                         <div className="blog-placeholder">
                                             <Newspaper size={45} />
                                         </div>
+
                                     )}
 
                                 </div>
@@ -527,6 +562,7 @@ function Blog() {
             <section className="blog-contact">
 
                 <div>
+
                     <span>RESTONS CONNECTÉS</span>
 
                     <h2>
@@ -536,6 +572,7 @@ function Blog() {
                     <p>
                         Notre équipe est disponible pour vous accompagner.
                     </p>
+
                 </div>
 
                 <a href="/contact">
@@ -567,11 +604,13 @@ function Blog() {
                         </button>
 
                         {selectedArticle.image && (
+
                             <img
                                 className="blog-modal-image"
                                 src={getImageUrl(selectedArticle.image)}
                                 alt={selectedArticle.titre}
                             />
+
                         )}
 
                         <div className="blog-modal-content">
@@ -600,9 +639,11 @@ function Blog() {
                             </div>
 
                             {selectedArticle.description && (
+
                                 <p className="blog-modal-description">
                                     {selectedArticle.description}
                                 </p>
+
                             )}
 
                             <div className="blog-modal-text">

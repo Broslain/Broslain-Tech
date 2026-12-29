@@ -33,13 +33,12 @@ import {
 
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
+import { API_URL } from "../../config/api";
 
 import "./ExercicesAdmin.css";
 
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
-
-const API = `${API_URL}/api`;
+// API_URL contient déjà /api dans la configuration centralisée.
+const API = API_URL;
 
 const getToken = () => localStorage.getItem("token");
 
@@ -75,7 +74,6 @@ const INITIAL_QUESTION = {
 };
 
 function ExercicesAdmin() {
-
     // ==================================================
     // ÉTATS GÉNÉRAUX
     // ==================================================
@@ -122,7 +120,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const showMessage = (message, type = "success") => {
-
         if (type === "error") {
             setError(message);
             setSuccess("");
@@ -142,7 +139,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const handleResponse = async (response) => {
-
         let data = {};
 
         try {
@@ -152,7 +148,6 @@ function ExercicesAdmin() {
         }
 
         if (response.status === 401) {
-
             localStorage.removeItem("token");
             localStorage.removeItem("user");
 
@@ -179,11 +174,9 @@ function ExercicesAdmin() {
     // ==================================================
 
     const fetchFormations = useCallback(async () => {
-
         setLoadingFormations(true);
 
         try {
-
             const response = await fetch(
                 `${API}/formations?limit=100`,
                 {
@@ -200,7 +193,6 @@ function ExercicesAdmin() {
             setFormations(list);
 
             setFormationId((previous) => {
-
                 if (
                     previous &&
                     list.some(
@@ -212,17 +204,11 @@ function ExercicesAdmin() {
 
                 return list.length ? String(list[0].id) : "";
             });
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         } finally {
-
             setLoadingFormations(false);
-
         }
-
     }, []);
 
     // ==================================================
@@ -230,7 +216,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const fetchChapitres = useCallback(async () => {
-
         if (!formationId) {
             setChapitres([]);
             setChapitreId("");
@@ -238,7 +223,6 @@ function ExercicesAdmin() {
         }
 
         try {
-
             const response = await fetch(
                 `${API}/chapitres?formation_id=${formationId}`,
                 {
@@ -253,7 +237,6 @@ function ExercicesAdmin() {
             setChapitres(list);
 
             setChapitreId((previous) => {
-
                 if (
                     previous &&
                     list.some(
@@ -265,13 +248,9 @@ function ExercicesAdmin() {
 
                 return "";
             });
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         }
-
     }, [formationId]);
 
     // ==================================================
@@ -279,14 +258,12 @@ function ExercicesAdmin() {
     // ==================================================
 
     const fetchLecons = useCallback(async () => {
-
         if (!chapitreId) {
             setLecons([]);
             return;
         }
 
         try {
-
             const response = await fetch(
                 `${API}/lecons?chapitre_id=${chapitreId}`,
                 {
@@ -297,13 +274,9 @@ function ExercicesAdmin() {
             const data = await handleResponse(response);
 
             setLecons(data.lecons || []);
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         }
-
     }, [chapitreId]);
 
     // ==================================================
@@ -311,7 +284,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const fetchExercices = useCallback(async () => {
-
         if (!formationId) {
             setExercices([]);
             return;
@@ -320,7 +292,6 @@ function ExercicesAdmin() {
         setLoading(true);
 
         try {
-
             const params = new URLSearchParams();
 
             params.set("formation_id", formationId);
@@ -339,17 +310,11 @@ function ExercicesAdmin() {
             const data = await handleResponse(response);
 
             setExercices(data.exercices || []);
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         } finally {
-
             setLoading(false);
-
         }
-
     }, [formationId, chapitreId]);
 
     useEffect(() => {
@@ -399,11 +364,9 @@ function ExercicesAdmin() {
     // ==================================================
 
     const filteredExercices = useMemo(() => {
-
         const value = search.toLowerCase();
 
         return exercices.filter((item) => {
-
             const matchesSearch =
                 (item.titre || "").toLowerCase().includes(value) ||
                 (item.description || "").toLowerCase().includes(value) ||
@@ -414,9 +377,7 @@ function ExercicesAdmin() {
                 item.statut === filterStatut;
 
             return matchesSearch && matchesStatus;
-
         });
-
     }, [exercices, search, filterStatut]);
 
     // ==================================================
@@ -424,11 +385,9 @@ function ExercicesAdmin() {
     // ==================================================
 
     const openExerciceModal = (exercice = null) => {
-
         setEditingExercice(exercice);
 
         if (exercice) {
-
             setExerciceForm({
                 chapitre_id: String(exercice.chapitre_id || ""),
                 lecon_id: exercice.lecon_id
@@ -444,9 +403,7 @@ function ExercicesAdmin() {
                 nombre_tentatives: exercice.nombre_tentatives ?? "0",
                 statut: exercice.statut || "brouillon"
             });
-
         } else {
-
             setExerciceForm({
                 ...INITIAL_EXERCICE,
                 chapitre_id: chapitreId,
@@ -454,14 +411,12 @@ function ExercicesAdmin() {
                 titre: "",
                 statut: "brouillon"
             });
-
         }
 
         setExerciceModal(true);
     };
 
     const saveExercice = async (e) => {
-
         e.preventDefault();
 
         if (!exerciceForm.chapitre_id) {
@@ -514,7 +469,6 @@ function ExercicesAdmin() {
         setSaving(true);
 
         try {
-
             const editing = Boolean(editingExercice);
 
             const url = editing
@@ -556,17 +510,11 @@ function ExercicesAdmin() {
                     ? "Exercice modifié avec succès."
                     : "Exercice créé avec succès."
             );
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         } finally {
-
             setSaving(false);
-
         }
-
     };
 
     // ==================================================
@@ -574,7 +522,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const deleteExercice = async (exercice) => {
-
         const confirmation = window.confirm(
             `Supprimer l'exercice "${exercice.titre}" ? Cette action est irréversible.`
         );
@@ -582,7 +529,6 @@ function ExercicesAdmin() {
         if (!confirmation) return;
 
         try {
-
             const response = await fetch(
                 `${API}/exercices/${exercice.id}`,
                 {
@@ -596,13 +542,9 @@ function ExercicesAdmin() {
             await fetchExercices();
 
             showMessage("Exercice supprimé avec succès.");
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         }
-
     };
 
     // ==================================================
@@ -610,7 +552,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const changeStatut = async (exercice) => {
-
         const publier = exercice.statut !== "publie";
 
         const action = publier ? "publier" : "brouillon";
@@ -624,7 +565,6 @@ function ExercicesAdmin() {
         if (!confirmation) return;
 
         try {
-
             const response = await fetch(
                 `${API}/exercices/${exercice.id}/${action}`,
                 {
@@ -642,13 +582,9 @@ function ExercicesAdmin() {
                     ? "Exercice publié avec succès."
                     : "Exercice remis en brouillon."
             );
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         }
-
     };
 
     // ==================================================
@@ -656,11 +592,9 @@ function ExercicesAdmin() {
     // ==================================================
 
     const toggleExercice = async (exercice) => {
-
         const alreadyExpanded = expandedExercices[exercice.id];
 
         if (alreadyExpanded) {
-
             setExpandedExercices((previous) => ({
                 ...previous,
                 [exercice.id]: false
@@ -670,7 +604,6 @@ function ExercicesAdmin() {
         }
 
         try {
-
             const response = await fetch(
                 `${API}/exercices/admin/${exercice.id}`,
                 {
@@ -695,13 +628,9 @@ function ExercicesAdmin() {
                 ...previous,
                 [exercice.id]: true
             }));
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         }
-
     };
 
     // ==================================================
@@ -709,12 +638,10 @@ function ExercicesAdmin() {
     // ==================================================
 
     const openQuestionModal = (exercice, question = null) => {
-
         setSelectedExercice(exercice);
         setEditingQuestion(question);
 
         if (question) {
-
             setQuestionForm({
                 enonce: question.enonce || "",
                 type_question: question.type_question || "qcm",
@@ -727,9 +654,7 @@ function ExercicesAdmin() {
                     est_correcte: Boolean(item.est_correcte)
                 }))
             });
-
         } else {
-
             setQuestionForm({
                 ...INITIAL_QUESTION,
                 ordre: (exercice.questions?.length || 0) + 1,
@@ -738,23 +663,19 @@ function ExercicesAdmin() {
                     { texte: "", est_correcte: false }
                 ]
             });
-
         }
 
         setQuestionModal(true);
     };
 
     const updateQuestionField = (field, value) => {
-
         setQuestionForm((previous) => ({
             ...previous,
             [field]: value
         }));
-
     };
 
     const addAnswerField = () => {
-
         setQuestionForm((previous) => ({
             ...previous,
             reponses: [
@@ -762,22 +683,18 @@ function ExercicesAdmin() {
                 { texte: "", est_correcte: false }
             ]
         }));
-
     };
 
     const removeAnswerField = (index) => {
-
         setQuestionForm((previous) => ({
             ...previous,
             reponses: previous.reponses.filter(
                 (_, i) => i !== index
             )
         }));
-
     };
 
     const updateAnswerField = (index, field, value) => {
-
         setQuestionForm((previous) => ({
             ...previous,
             reponses: previous.reponses.map((answer, i) =>
@@ -786,11 +703,9 @@ function ExercicesAdmin() {
                     : answer
             )
         }));
-
     };
 
     const markCorrectAnswer = (index) => {
-
         setQuestionForm((previous) => ({
             ...previous,
             reponses: previous.reponses.map((answer, i) => ({
@@ -798,7 +713,6 @@ function ExercicesAdmin() {
                 est_correcte: i === index
             }))
         }));
-
     };
 
     // ==================================================
@@ -806,7 +720,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const saveQuestion = async (e) => {
-
         e.preventDefault();
 
         if (!questionForm.enonce.trim()) {
@@ -859,11 +772,9 @@ function ExercicesAdmin() {
         setSaving(true);
 
         try {
-
             const editing = Boolean(editingQuestion);
 
             if (editing) {
-
                 const response = await fetch(
                     `${API}/exercices/questions/${editingQuestion.id}`,
                     {
@@ -888,9 +799,7 @@ function ExercicesAdmin() {
                     .map((item) => String(item.id));
 
                 for (const oldAnswer of oldAnswers) {
-
                     if (!currentIds.includes(String(oldAnswer.id))) {
-
                         const deleteResponse = await fetch(
                             `${API}/exercices/reponses/${oldAnswer.id}`,
                             {
@@ -900,13 +809,10 @@ function ExercicesAdmin() {
                         );
 
                         await handleResponse(deleteResponse);
-
                     }
-
                 }
 
                 for (let index = 0; index < answers.length; index++) {
-
                     const answer = answers[index];
 
                     const payload = {
@@ -926,11 +832,8 @@ function ExercicesAdmin() {
                     });
 
                     await handleResponse(response);
-
                 }
-
             } else {
-
                 const response = await fetch(
                     `${API}/exercices/${selectedExercice.id}/questions`,
                     {
@@ -948,7 +851,6 @@ function ExercicesAdmin() {
                 );
 
                 await handleResponse(response);
-
             }
 
             setQuestionModal(false);
@@ -960,17 +862,11 @@ function ExercicesAdmin() {
                     ? "Question modifiée avec succès."
                     : "Question ajoutée avec succès."
             );
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         } finally {
-
             setSaving(false);
-
         }
-
     };
 
     // ==================================================
@@ -978,7 +874,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const refreshExerciceDetails = async (id) => {
-
         const response = await fetch(
             `${API}/exercices/admin/${id}`,
             {
@@ -1004,7 +899,6 @@ function ExercicesAdmin() {
             ...previous,
             [id]: true
         }));
-
     };
 
     // ==================================================
@@ -1012,7 +906,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const deleteQuestion = async (question) => {
-
         const confirmation = window.confirm(
             "Supprimer définitivement cette question et ses réponses ?"
         );
@@ -1020,7 +913,6 @@ function ExercicesAdmin() {
         if (!confirmation) return;
 
         try {
-
             const response = await fetch(
                 `${API}/exercices/questions/${question.id}`,
                 {
@@ -1034,13 +926,9 @@ function ExercicesAdmin() {
             await refreshExerciceDetails(question.exercice_id);
 
             showMessage("Question supprimée avec succès.");
-
         } catch (err) {
-
             showMessage(err.message, "error");
-
         }
-
     };
 
     // ==================================================
@@ -1048,7 +936,6 @@ function ExercicesAdmin() {
     // ==================================================
 
     const getTypeLabel = (type) => {
-
         const labels = {
             qcm: "QCM",
             vrai_faux: "Vrai / Faux",
@@ -1057,7 +944,6 @@ function ExercicesAdmin() {
         };
 
         return labels[type] || type;
-
     };
 
     // ==================================================
@@ -1065,27 +951,22 @@ function ExercicesAdmin() {
     // ==================================================
 
     return (
-
         <div className="admin-layout exercices-admin-layout">
-
             <Sidebar
                 isOpen={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}
             />
 
             <main className="admin-main">
-
                 <AdminHeader
                     title="Gestion des exercices"
                     onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
                 />
 
                 <div className="exercices-page">
-
                     {/* BANNIÈRE */}
 
                     <section className="exercices-banner">
-
                         <div className="exercices-banner-icon">
                             <ClipboardList size={44} />
                         </div>
@@ -1102,7 +983,6 @@ function ExercicesAdmin() {
                             <FileQuestion size={60} />
                             <Trophy size={45} />
                         </div>
-
                     </section>
 
                     {/* ALERTES */}
@@ -1130,7 +1010,6 @@ function ExercicesAdmin() {
                     {/* SÉLECTION FORMATION */}
 
                     <section className="exercices-selector-card">
-
                         <div className="exercices-selector-heading">
                             <GraduationCap size={23} />
 
@@ -1143,7 +1022,6 @@ function ExercicesAdmin() {
                         </div>
 
                         <div className="exercices-select-grid">
-
                             <div>
                                 <label>Formation</label>
 
@@ -1192,15 +1070,12 @@ function ExercicesAdmin() {
                                     ))}
                                 </select>
                             </div>
-
                         </div>
-
                     </section>
 
                     {/* STATISTIQUES */}
 
                     <section className="exercices-stats">
-
                         <div className="exercice-stat-card stat-blue">
                             <div className="stat-icon">
                                 <ClipboardList size={25} />
@@ -1244,13 +1119,11 @@ function ExercicesAdmin() {
                                 <p>Questions</p>
                             </div>
                         </div>
-
                     </section>
 
                     {/* STATISTIQUE TENTATIVES */}
 
                     <section className="exercices-extra-stat">
-
                         <div>
                             <Target size={21} />
                             <span>
@@ -1272,13 +1145,11 @@ function ExercicesAdmin() {
                                 "Non sélectionnée"
                             }
                         </span>
-
                     </section>
 
                     {/* OUTILS */}
 
                     <section className="exercices-toolbar">
-
                         <div className="exercices-search">
                             <Search size={19} />
 
@@ -1320,15 +1191,12 @@ function ExercicesAdmin() {
                             <Plus size={18} />
                             Nouvel exercice
                         </button>
-
                     </section>
 
                     {/* LISTE */}
 
                     <section className="exercices-content-card">
-
                         <div className="exercices-content-header">
-
                             <div>
                                 <h2>
                                     <ClipboardList size={21} />
@@ -1339,18 +1207,14 @@ function ExercicesAdmin() {
                                     {filteredExercices.length} exercice(s) trouvé(s)
                                 </p>
                             </div>
-
                         </div>
 
                         {loading ? (
-
                             <div className="exercices-loading">
                                 <RefreshCw size={30} className="exercice-spin" />
                                 <p>Chargement des exercices...</p>
                             </div>
-
                         ) : filteredExercices.length === 0 ? (
-
                             <div className="exercices-empty">
                                 <ClipboardList size={55} />
 
@@ -1371,20 +1235,14 @@ function ExercicesAdmin() {
                                     </button>
                                 )}
                             </div>
-
                         ) : (
-
                             <div className="exercices-list">
-
                                 {filteredExercices.map((exercice, index) => (
-
                                     <article
                                         className="exercice-card"
                                         key={exercice.id}
                                     >
-
                                         <div className="exercice-card-header">
-
                                             <button
                                                 className="exercice-expand-button"
                                                 onClick={() => toggleExercice(exercice)}
@@ -1401,7 +1259,6 @@ function ExercicesAdmin() {
                                             </div>
 
                                             <div className="exercice-main-info">
-
                                                 <h3>{exercice.titre}</h3>
 
                                                 <p>
@@ -1410,7 +1267,6 @@ function ExercicesAdmin() {
                                                 </p>
 
                                                 <div className="exercice-meta">
-
                                                     <span>
                                                         <Layers size={14} />
                                                         {exercice.chapitre_titre}
@@ -1434,11 +1290,9 @@ function ExercicesAdmin() {
                                                             {exercice.duree_minutes} min
                                                         </span>
                                                     )}
-
                                                 </div>
 
                                                 <div className="exercice-badges">
-
                                                     <span className="exercice-type">
                                                         {getTypeLabel(exercice.type_exercice)}
                                                     </span>
@@ -1452,13 +1306,10 @@ function ExercicesAdmin() {
                                                             ? "Publié"
                                                             : "Brouillon"}
                                                     </span>
-
                                                 </div>
-
                                             </div>
 
                                             <div className="exercice-actions">
-
                                                 <button
                                                     className="action-question"
                                                     title="Ajouter une question"
@@ -1507,19 +1358,14 @@ function ExercicesAdmin() {
                                                 >
                                                     <Trash2 size={17} />
                                                 </button>
-
                                             </div>
-
                                         </div>
 
                                         {/* QUESTIONS */}
 
                                         {expandedExercices[exercice.id] && (
-
                                             <div className="exercice-questions">
-
                                                 <div className="questions-heading">
-
                                                     <h4>
                                                         <ListChecks size={19} />
                                                         Questions de l'exercice
@@ -1533,33 +1379,26 @@ function ExercicesAdmin() {
                                                         <Plus size={16} />
                                                         Ajouter une question
                                                     </button>
-
                                                 </div>
 
                                                 {exercice.questions?.length > 0 ? (
-
                                                     exercice.questions.map(
                                                         (question, questionIndex) => (
-
                                                             <div
                                                                 className="question-card"
                                                                 key={question.id}
                                                             >
-
                                                                 <div className="question-header">
-
                                                                     <div className="question-icon">
                                                                         <CircleHelp size={21} />
                                                                     </div>
 
                                                                     <div className="question-info">
-
                                                                         <h5>
                                                                             {questionIndex + 1}. {question.enonce}
                                                                         </h5>
 
                                                                         <div className="question-meta">
-
                                                                             <span>
                                                                                 {getTypeLabel(question.type_question)}
                                                                             </span>
@@ -1571,13 +1410,10 @@ function ExercicesAdmin() {
                                                                             <span>
                                                                                 {question.reponses?.length || 0} réponse(s)
                                                                             </span>
-
                                                                         </div>
-
                                                                     </div>
 
                                                                     <div className="question-actions">
-
                                                                         <button
                                                                             className="action-edit"
                                                                             title="Modifier"
@@ -1603,16 +1439,12 @@ function ExercicesAdmin() {
                                                                         >
                                                                             <Trash2 size={15} />
                                                                         </button>
-
                                                                     </div>
-
                                                                 </div>
 
                                                                 <div className="question-answers">
-
                                                                     {question.reponses?.map(
                                                                         (answer) => (
-
                                                                             <div
                                                                                 key={answer.id}
                                                                                 className={
@@ -1621,7 +1453,6 @@ function ExercicesAdmin() {
                                                                                         : "answer-item"
                                                                                 }
                                                                             >
-
                                                                                 {answer.est_correcte
                                                                                     ? <CircleCheck size={16} />
                                                                                     : <CircleX size={16} />
@@ -1632,12 +1463,9 @@ function ExercicesAdmin() {
                                                                                 {answer.est_correcte && (
                                                                                     <strong>Bonne réponse</strong>
                                                                                 )}
-
                                                                             </div>
-
                                                                         )
                                                                     )}
-
                                                                 </div>
 
                                                                 {question.explication && (
@@ -1646,39 +1474,25 @@ function ExercicesAdmin() {
                                                                         {question.explication}
                                                                     </div>
                                                                 )}
-
                                                             </div>
-
                                                         )
                                                     )
-
                                                 ) : (
-
                                                     <div className="questions-empty">
                                                         <FileQuestion size={28} />
                                                         <span>
                                                             Aucune question ajoutée.
                                                         </span>
                                                     </div>
-
                                                 )}
-
                                             </div>
-
                                         )}
-
                                     </article>
-
                                 ))}
-
                             </div>
-
                         )}
-
                     </section>
-
                 </div>
-
             </main>
 
             {/* ======================================
@@ -1686,7 +1500,6 @@ function ExercicesAdmin() {
             ====================================== */}
 
             {exerciceModal && (
-
                 <div
                     className="exercice-modal-overlay"
                     onClick={(e) => {
@@ -1695,11 +1508,8 @@ function ExercicesAdmin() {
                         }
                     }}
                 >
-
                     <div className="exercice-modal">
-
                         <div className="exercice-modal-header">
-
                             <div>
                                 <ClipboardList size={23} />
 
@@ -1713,13 +1523,10 @@ function ExercicesAdmin() {
                             <button onClick={() => setExerciceModal(false)}>
                                 <X size={21} />
                             </button>
-
                         </div>
 
                         <form onSubmit={saveExercice}>
-
                             <div className="exercice-modal-body">
-
                                 <label>Chapitre *</label>
 
                                 <select
@@ -1836,7 +1643,6 @@ function ExercicesAdmin() {
                                 </select>
 
                                 <div className="exercice-form-grid">
-
                                     <div>
                                         <label>Durée (minutes)</label>
 
@@ -1910,7 +1716,6 @@ function ExercicesAdmin() {
                                             0 = valeur non limitée/configurée selon le backend.
                                         </small>
                                     </div>
-
                                 </div>
 
                                 <label>Statut</label>
@@ -1927,11 +1732,9 @@ function ExercicesAdmin() {
                                     <option value="brouillon">Brouillon</option>
                                     <option value="publie">Publié</option>
                                 </select>
-
                             </div>
 
                             <div className="exercice-modal-footer">
-
                                 <button
                                     type="button"
                                     className="modal-cancel"
@@ -1948,15 +1751,10 @@ function ExercicesAdmin() {
                                     <Save size={17} />
                                     {saving ? "Enregistrement..." : "Enregistrer"}
                                 </button>
-
                             </div>
-
                         </form>
-
                     </div>
-
                 </div>
-
             )}
 
             {/* ======================================
@@ -1964,7 +1762,6 @@ function ExercicesAdmin() {
             ====================================== */}
 
             {questionModal && (
-
                 <div
                     className="exercice-modal-overlay"
                     onClick={(e) => {
@@ -1973,11 +1770,8 @@ function ExercicesAdmin() {
                         }
                     }}
                 >
-
                     <div className="exercice-modal question-modal">
-
                         <div className="exercice-modal-header">
-
                             <div>
                                 <FileQuestion size={23} />
 
@@ -1991,13 +1785,10 @@ function ExercicesAdmin() {
                             <button onClick={() => setQuestionModal(false)}>
                                 <X size={21} />
                             </button>
-
                         </div>
 
                         <form onSubmit={saveQuestion}>
-
                             <div className="exercice-modal-body">
-
                                 <div className="selected-exercice-info">
                                     <ClipboardList size={17} />
 
@@ -2022,7 +1813,6 @@ function ExercicesAdmin() {
                                 />
 
                                 <div className="exercice-form-grid">
-
                                     <div>
                                         <label>Type de question</label>
 
@@ -2075,13 +1865,10 @@ function ExercicesAdmin() {
                                             }
                                         />
                                     </div>
-
                                 </div>
 
                                 <div className="answers-editor">
-
                                     <div className="answers-editor-heading">
-
                                         <div>
                                             <h3>Réponses proposées</h3>
 
@@ -2099,17 +1886,14 @@ function ExercicesAdmin() {
                                                 Ajouter
                                             </button>
                                         )}
-
                                     </div>
 
                                     {questionForm.reponses.map(
                                         (answer, index) => (
-
                                             <div
                                                 className="answer-editor-row"
                                                 key={answer.id || index}
                                             >
-
                                                 <button
                                                     type="button"
                                                     className={
@@ -2153,9 +1937,7 @@ function ExercicesAdmin() {
                                                             <Trash2 size={17} />
                                                         </button>
                                                     )}
-
                                             </div>
-
                                         )
                                     )}
 
@@ -2163,7 +1945,6 @@ function ExercicesAdmin() {
                                         <CheckCircle size={16} />
                                         Une réponse cochée est considérée comme correcte.
                                     </div>
-
                                 </div>
 
                                 <label>Explication de la correction</label>
@@ -2179,11 +1960,9 @@ function ExercicesAdmin() {
                                     }
                                     placeholder="Expliquez pourquoi cette réponse est correcte..."
                                 />
-
                             </div>
 
                             <div className="exercice-modal-footer">
-
                                 <button
                                     type="button"
                                     className="modal-cancel"
@@ -2200,21 +1979,13 @@ function ExercicesAdmin() {
                                     <Save size={17} />
                                     {saving ? "Enregistrement..." : "Enregistrer la question"}
                                 </button>
-
                             </div>
-
                         </form>
-
                     </div>
-
                 </div>
-
             )}
-
         </div>
-
     );
-
 }
 
 export default ExercicesAdmin;

@@ -20,7 +20,6 @@ import {
   GraduationCap,
   ShoppingCart,
   X,
-  Mail,
   Phone,
   Calendar,
   ChevronLeft,
@@ -29,9 +28,17 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+import { API_URL, API_ORIGIN } from "../../config/api";
+
 import "./Users.css";
 
-const API_URL = "http://localhost:5000/api/admin/users";
+// =====================================
+// CONFIGURATION API
+// =====================================
+
+const USERS_API = `${API_URL}/admin/users`;
+
+const SERVER_URL = API_ORIGIN;
 
 const initialForm = {
   nom: "",
@@ -96,6 +103,24 @@ const UsersPage = () => {
   };
 
   // =====================================
+  // URL DES PHOTOS
+  // =====================================
+
+  const getPhotoUrl = (photo) => {
+    if (!photo) return "";
+
+    if (/^https?:\/\//i.test(photo)) {
+      return photo;
+    }
+
+    if (photo.startsWith("/")) {
+      return `${SERVER_URL}${photo}`;
+    }
+
+    return `${SERVER_URL}/uploads/${photo}`;
+  };
+
+  // =====================================
   // CHARGER LES UTILISATEURS
   // =====================================
 
@@ -113,7 +138,7 @@ const UsersPage = () => {
       });
 
       const response = await fetch(
-        `${API_URL}?${params.toString()}`,
+        `${USERS_API}?${params.toString()}`,
         {
           method: "GET",
           headers: getHeaders(),
@@ -235,8 +260,8 @@ const UsersPage = () => {
       const isEdit = modalMode === "edit";
 
       const url = isEdit
-        ? `${API_URL}/${selectedUser.id}`
-        : API_URL;
+        ? `${USERS_API}/${selectedUser.id}`
+        : USERS_API;
 
       const response = await fetch(url, {
         method: isEdit ? "PUT" : "POST",
@@ -286,7 +311,7 @@ const UsersPage = () => {
 
     try {
       const response = await fetch(
-        `${API_URL}/${user.id}/statut`,
+        `${USERS_API}/${user.id}/statut`,
         {
           method: "PATCH",
           headers: getHeaders(),
@@ -322,7 +347,7 @@ const UsersPage = () => {
 
     try {
       const response = await fetch(
-        `${API_URL}/${user.id}`,
+        `${USERS_API}/${user.id}`,
         {
           method: "DELETE",
           headers: getHeaders(),
@@ -618,11 +643,7 @@ const UsersPage = () => {
                         <div className="users-avatar">
                           {user.photo ? (
                             <img
-                              src={
-                                user.photo.startsWith("http")
-                                  ? user.photo
-                                  : `http://localhost:5000/uploads/${user.photo}`
-                              }
+                              src={getPhotoUrl(user.photo)}
                               alt={user.nom}
                             />
                           ) : (
@@ -780,11 +801,7 @@ const UsersPage = () => {
                 <div className="users-details-avatar">
                   {selectedUser.photo ? (
                     <img
-                      src={
-                        selectedUser.photo.startsWith("http")
-                          ? selectedUser.photo
-                          : `http://localhost:5000/uploads/${selectedUser.photo}`
-                      }
+                      src={getPhotoUrl(selectedUser.photo)}
                       alt={selectedUser.nom}
                     />
                   ) : (

@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -18,10 +17,9 @@ import {
     XCircle,
 } from "lucide-react";
 
-import "./PasserExamen.css";
+import { API_ORIGIN as API_URL } from "../../config/api";
 
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
+import "./PasserExamen.css";
 
 // ======================================================
 // OUTILS
@@ -512,8 +510,6 @@ const PasserExamen = () => {
                         </div>
                     </div>
 
-                    {/* CERTIFICAT DISPONIBLE APRÈS RÉUSSITE */}
-
                     {reussi ? (
                         <div className="examen-certificate-success">
                             <div className="certificate-success-icon">
@@ -553,8 +549,6 @@ const PasserExamen = () => {
                             </p>
                         </div>
                     )}
-
-                    {/* CORRECTIONS */}
 
                     <div className="examen-corrections">
                         <div className="corrections-heading">
@@ -766,8 +760,6 @@ const PasserExamen = () => {
         <div className="examen-page">
             <div className="examen-container">
 
-                {/* EN-TÊTE */}
-
                 <div className="examen-header">
                     <div className="examen-header-title">
                         <span>EXAMEN EN COURS</span>
@@ -786,8 +778,6 @@ const PasserExamen = () => {
                         </div>
                     )}
                 </div>
-
-                {/* PROGRESSION */}
 
                 <div className="examen-progress-card">
                     <div className="examen-progress-top">
@@ -811,16 +801,12 @@ const PasserExamen = () => {
                     </div>
                 </div>
 
-                {/* ERREURS */}
-
                 {erreur && (
                     <div className="examen-alert error">
                         <CircleAlert size={18} />
                         {erreur}
                     </div>
                 )}
-
-                {/* QUESTION */}
 
                 {question && (
                     <div className="examen-question-card">
@@ -910,8 +896,6 @@ const PasserExamen = () => {
                     </div>
                 )}
 
-                {/* NAVIGATION */}
-
                 <div className="examen-navigation">
                     <button
                         className="examen-btn-secondary"
@@ -940,8 +924,6 @@ const PasserExamen = () => {
                         </button>
                     )}
                 </div>
-
-                {/* NUMÉROS DES QUESTIONS */}
 
                 <div className="examen-question-numbers">
                     <h3>Navigation des questions</h3>
@@ -978,8 +960,6 @@ const PasserExamen = () => {
                     </div>
                 </div>
 
-                {/* TEMPS ÉCOULÉ */}
-
                 {tempsEcoule && (
                     <div className="examen-modal-overlay">
                         <div className="examen-confirm-modal">
@@ -1014,8 +994,6 @@ const PasserExamen = () => {
                         </div>
                     </div>
                 )}
-
-                {/* CONFIRMATION */}
 
                 {confirmation && (
                     <div className="examen-modal-overlay">

@@ -12,9 +12,9 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-import "./LoginAdmin.css";
+import { API_URL } from "../../config/api";
 
-const API_URL = "http://localhost:5000/api/auth/login";
+import "./LoginAdmin.css";
 
 function LoginAdmin() {
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ function LoginAdmin() {
     setLoading(true);
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

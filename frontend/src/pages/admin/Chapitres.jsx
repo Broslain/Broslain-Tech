@@ -26,13 +26,14 @@ import {
     File
 } from "lucide-react";
 
+import { API_URL, API_ORIGIN } from "../../config/api";
+
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
 import "./Chapitres.css";
 
-const API_URL = "http://localhost:5000/api";
-const UPLOAD_URL = "http://localhost:5000";
+const UPLOAD_URL = API_ORIGIN;
 
 const getToken = () => localStorage.getItem("token");
 
@@ -111,6 +112,20 @@ function Chapitres() {
             setError("");
             setSuccess("");
         }, 4000);
+    };
+
+    // =====================================
+    // URL DES FICHIERS
+    // =====================================
+
+    const getFileUrl = (path) => {
+        if (!path) return "";
+
+        if (/^https?:\/\//i.test(path)) {
+            return path;
+        }
+
+        return `${UPLOAD_URL}/${path.replace(/^\/+/, "")}`;
     };
 
     // =====================================
@@ -979,14 +994,7 @@ function Chapitres() {
                                                                     lesson.fichier_pdf && (
                                                                         <a
                                                                             className="lesson-pdf-link"
-                                                                            href={
-                                                                                lesson.fichier_pdf.startsWith("http")
-                                                                                    ? lesson.fichier_pdf
-                                                                                    : `${UPLOAD_URL}${lesson.fichier_pdf.startsWith("/")
-                                                                                        ? ""
-                                                                                        : "/"
-                                                                                    }${lesson.fichier_pdf}`
-                                                                            }
+                                                                            href={getFileUrl(lesson.fichier_pdf)}
                                                                             target="_blank"
                                                                             rel="noreferrer"
                                                                         >
@@ -1345,14 +1353,7 @@ function Chapitres() {
                                                 </div>
 
                                                 <a
-                                                    href={
-                                                        lessonForm.fichier_pdf.startsWith("http")
-                                                            ? lessonForm.fichier_pdf
-                                                            : `${UPLOAD_URL}${lessonForm.fichier_pdf.startsWith("/")
-                                                                ? ""
-                                                                : "/"
-                                                            }${lessonForm.fichier_pdf}`
-                                                    }
+                                                    href={getFileUrl(lessonForm.fichier_pdf)}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     title="Consulter le PDF"

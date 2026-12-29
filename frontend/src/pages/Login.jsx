@@ -10,9 +10,9 @@ import {
     AlertCircle
 } from "lucide-react";
 
-import "./Auth.css";
+import { API_URL } from "../config/api";
 
-const API_URL = "http://localhost:5000/api/auth/login";
+import "./Auth.css";
 
 function Login() {
 
@@ -22,9 +22,11 @@ function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
+
     const [message, setMessage] = useState(
         location.state?.message || ""
     );
+
     const [loading, setLoading] = useState(false);
 
     // ==========================================
@@ -46,21 +48,22 @@ function Login() {
 
         try {
 
-            const response = await fetch(API_URL, {
+            const response = await fetch(
+                `${API_URL}/auth/login`,
+                {
+                    method: "POST",
 
-                method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Accept: "application/json"
+                    },
 
-                headers: {
-                    "Content-Type": "application/json",
-                    Accept: "application/json"
-                },
-
-                body: JSON.stringify({
-                    email: email.trim().toLowerCase(),
-                    password
-                })
-
-            });
+                    body: JSON.stringify({
+                        email: email.trim().toLowerCase(),
+                        password
+                    })
+                }
+            );
 
             const data = await response.json().catch(() => ({}));
 

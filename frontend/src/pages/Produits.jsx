@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+
 import {
   Search,
   Package,
@@ -11,16 +12,22 @@ import {
   Zap,
 } from "lucide-react";
 
+import { API_ORIGIN as API_URL } from "../config/api";
+
 import "./Produits.css";
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000";
+// API centralisée
+const API_BASE = `${API_URL}/api`;
 
-// Remplacer par ton vrai numéro WhatsApp
-const WHATSAPP_NUMBER = "235XXXXXXXX";
+// Numéro WhatsApp de Broslain Tech
+const WHATSAPP_NUMBER = "23563122343";
 
-// Remplacer par ton adresse email
+// Adresse email
 const EMAIL = "contact@broslaintech.com";
+
+// =============================================
+// RÉCUPÉRATION DES PRODUITS
+// =============================================
 
 function getProductsFromResponse(data) {
   if (Array.isArray(data)) return data;
@@ -34,19 +41,23 @@ function getProductsFromResponse(data) {
   );
 }
 
+// =============================================
+// URL DES IMAGES
+// =============================================
+
 function getImageUrl(image) {
   if (!image) return "";
 
-  if (image.startsWith("http://") || image.startsWith("https://")) {
+  if (/^https?:\/\//i.test(image)) {
     return image;
   }
 
-  if (image.startsWith("/")) {
-    return `${API_URL}${image}`;
-  }
-
-  return `${API_URL}/${image}`;
+  return `${API_URL}/${image.replace(/^\/+/, "")}`;
 }
+
+// =============================================
+// FORMATAGE DES PRIX
+// =============================================
 
 function formatPrice(price) {
   if (price === null || price === undefined || price === "") {
@@ -55,30 +66,46 @@ function formatPrice(price) {
 
   const value = Number(price);
 
-  if (Number.isNaN(value)) return "Prix sur demande";
+  if (Number.isNaN(value)) {
+    return "Prix sur demande";
+  }
 
   return `${value.toLocaleString("fr-FR")} FCFA`;
 }
 
+// =============================================
+// COMPOSANT PRINCIPAL
+// =============================================
+
 export default function Produits() {
   const [products, setProducts] = useState([]);
+
   const [search, setSearch] = useState("");
+
   const [category, setCategory] = useState("Toutes");
+
   const [selectedProduct, setSelectedProduct] = useState(null);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
 
-  // Récupération des produits depuis le backend
+  // =============================================
+  // CHARGEMENT DES PRODUITS DEPUIS LE BACKEND
+  // =============================================
+
   useEffect(() => {
     const loadProducts = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/api/products`);
+        const response = await fetch(`${API_BASE}/products`);
 
         if (!response.ok) {
-          throw new Error("Erreur lors du chargement des produits.");
+          throw new Error(
+            "Erreur lors du chargement des produits."
+          );
         }
 
         const data = await response.json();
@@ -86,6 +113,7 @@ export default function Produits() {
         setProducts(getProductsFromResponse(data));
       } catch (err) {
         console.error("Erreur produits :", err);
+
         setError(
           "Impossible de charger les produits. Vérifiez votre connexion au serveur."
         );
@@ -97,7 +125,10 @@ export default function Produits() {
     loadProducts();
   }, []);
 
-  // Liste des catégories
+  // =============================================
+  // LISTE DES CATÉGORIES
+  // =============================================
+
   const categories = useMemo(() => {
     const values = products
       .map((product) => product.categorie || product.category)
@@ -106,16 +137,22 @@ export default function Produits() {
     return ["Toutes", ...new Set(values)];
   }, [products]);
 
-  // Recherche et filtrage
+  // =============================================
+  // RECHERCHE ET FILTRAGE
+  // =============================================
+
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
-      const name =
+      const name = String(
         product.nom ||
-        product.titre ||
-        product.name ||
-        "";
+          product.titre ||
+          product.name ||
+          ""
+      );
 
-      const description = product.description || "";
+      const description = String(
+        product.description || ""
+      );
 
       const productCategory =
         product.categorie ||
@@ -129,13 +166,17 @@ export default function Produits() {
         description.toLowerCase().includes(searchText);
 
       const categoryMatch =
-        category === "Toutes" || productCategory === category;
+        category === "Toutes" ||
+        productCategory === category;
 
       return searchMatch && categoryMatch;
     });
   }, [products, search, category]);
 
-  // Commande WhatsApp
+  // =============================================
+  // COMMANDE WHATSAPP
+  // =============================================
+
   const handleWhatsApp = (product) => {
     const name =
       product.nom ||
@@ -153,15 +194,22 @@ export default function Produits() {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  // Image du produit sélectionné
+  // =============================================
+  // IMAGE DU PRODUIT SÉLECTIONNÉ
+  // =============================================
+
   const selectedImage = selectedProduct
     ? getImageUrl(
         selectedProduct.image ||
-        selectedProduct.image_url ||
-        selectedProduct.photo ||
-        selectedProduct.imageUrl
+          selectedProduct.image_url ||
+          selectedProduct.photo ||
+          selectedProduct.imageUrl
       )
     : "";
+
+  // =============================================
+  // AFFICHAGE
+  // =============================================
 
   return (
     <main className="products-page">
@@ -199,6 +247,7 @@ export default function Produits() {
           </a>
 
           <div className="top-banner-features">
+
             <span>
               <ShieldCheck size={16} />
               Qualité
@@ -213,6 +262,7 @@ export default function Produits() {
               <Package size={16} />
               Fiabilité
             </span>
+
           </div>
 
         </div>
@@ -220,11 +270,14 @@ export default function Produits() {
         <div className="top-banner-decoration">
 
           <div className="banner-circle banner-circle-one"></div>
+
           <div className="banner-circle banner-circle-two"></div>
 
           <div className="banner-tech-card">
             <Monitor size={65} />
+
             <h3>Technology</h3>
+
             <p>Innovation & Solutions</p>
           </div>
 
@@ -258,6 +311,7 @@ export default function Produits() {
         <div className="products-toolbar">
 
           <div className="products-search">
+
             <Search size={19} />
 
             <input
@@ -266,6 +320,7 @@ export default function Produits() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+
           </div>
 
           <div className="products-filter">
@@ -274,11 +329,13 @@ export default function Produits() {
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
+
               {categories.map((item, index) => (
                 <option key={index} value={item}>
                   {item}
                 </option>
               ))}
+
             </select>
 
           </div>
@@ -293,8 +350,11 @@ export default function Produits() {
 
         {loading && (
           <div className="products-message">
+
             <div className="products-loader"></div>
+
             <p>Chargement des produits...</p>
+
           </div>
         )}
 
@@ -302,8 +362,11 @@ export default function Produits() {
 
         {!loading && error && (
           <div className="products-message products-error">
+
             <Package size={35} />
+
             <p>{error}</p>
+
           </div>
         )}
 
@@ -311,9 +374,13 @@ export default function Produits() {
 
         {!loading && !error && filteredProducts.length === 0 && (
           <div className="products-message">
+
             <Package size={40} />
+
             <h3>Aucun produit trouvé</h3>
+
             <p>Essayez une autre recherche.</p>
+
           </div>
         )}
 
@@ -333,9 +400,9 @@ export default function Produits() {
 
               const image = getImageUrl(
                 product.image ||
-                product.image_url ||
-                product.photo ||
-                product.imageUrl
+                  product.image_url ||
+                  product.photo ||
+                  product.imageUrl
               );
 
               const productCategory =
@@ -379,10 +446,15 @@ export default function Produits() {
 
                     <div
                       className="product-image-placeholder"
-                      style={{ display: image ? "none" : "flex" }}
+                      style={{
+                        display: image ? "none" : "flex",
+                      }}
                     >
+
                       <Package size={42} />
+
                       <span>Image indisponible</span>
+
                     </div>
 
                   </div>
@@ -399,7 +471,9 @@ export default function Produits() {
                     </p>
 
                     <div className="product-price">
-                      {formatPrice(product.prix ?? product.price)}
+                      {formatPrice(
+                        product.prix ?? product.price
+                      )}
                     </div>
 
                     {/* Boutons */}
@@ -419,8 +493,11 @@ export default function Produits() {
                         className="btn-whatsapp"
                         onClick={() => handleWhatsApp(product)}
                       >
+
                         <MessageCircle size={16} />
+
                         Commander
+
                       </button>
 
                     </div>
@@ -468,6 +545,7 @@ export default function Produits() {
               className="middle-banner-primary"
             >
               Voir le catalogue
+
               <ArrowRight size={18} />
             </a>
 
@@ -477,8 +555,11 @@ export default function Produits() {
               rel="noreferrer"
               className="middle-banner-secondary"
             >
+
               <MessageCircle size={18} />
+
               Nous contacter
+
             </a>
 
           </div>
@@ -524,8 +605,11 @@ export default function Produits() {
               rel="noreferrer"
               className="contact-whatsapp"
             >
+
               <MessageCircle size={18} />
+
               Nous contacter sur WhatsApp
+
             </a>
 
             <a
@@ -563,7 +647,9 @@ export default function Produits() {
               onClick={() => setSelectedProduct(null)}
               aria-label="Fermer"
             >
+
               <X size={22} />
+
             </button>
 
             {selectedImage ? (
@@ -581,8 +667,11 @@ export default function Produits() {
             ) : (
 
               <div className="product-modal-placeholder">
+
                 <Package size={55} />
+
                 <span>Image indisponible</span>
+
               </div>
 
             )}
@@ -617,8 +706,11 @@ export default function Produits() {
                 className="btn-whatsapp modal-order-button"
                 onClick={() => handleWhatsApp(selectedProduct)}
               >
+
                 <MessageCircle size={18} />
+
                 Commander ce produit
+
               </button>
 
             </div>

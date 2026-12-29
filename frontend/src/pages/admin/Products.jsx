@@ -22,10 +22,12 @@ import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 import StatCard from "../../components/admin/StatCard";
 
+import { API_URL, API_ORIGIN } from "../../config/api";
+
 import "./Products.css";
 
-const API_URL = "http://localhost:5000/api/products";
-const SERVER_URL = "http://localhost:5000";
+const SERVER_URL = API_ORIGIN;
+const PRODUCTS_API = `${API_URL}/products`;
 
 const CATEGORIES = [
   "Ordinateurs",
@@ -116,7 +118,7 @@ function Products() {
         stock,
       });
 
-      const response = await fetch(`${API_URL}?${params}`);
+      const response = await fetch(`${PRODUCTS_API}?${params}`);
 
       const data = await response.json();
 
@@ -251,7 +253,6 @@ function Products() {
 
     setImageFile(file);
 
-    // Création de l'aperçu local
     setImagePreview(URL.createObjectURL(file));
   };
 
@@ -262,7 +263,6 @@ function Products() {
   const cancelNewImage = () => {
     setImageFile(null);
 
-    // Restaurer l'image existante en modification
     if (selectedProduct?.image) {
       setImagePreview(
         getImageUrl(selectedProduct.image)
@@ -307,12 +307,11 @@ function Products() {
       }
 
       const url = selectedProduct
-        ? `${API_URL}/${selectedProduct.id}`
-        : API_URL;
+        ? `${PRODUCTS_API}/${selectedProduct.id}`
+        : PRODUCTS_API;
 
       const method = selectedProduct ? "PUT" : "POST";
 
-      // FormData permet d'envoyer les fichiers
       const formData = new FormData();
 
       formData.append("nom", form.nom.trim());
@@ -322,7 +321,6 @@ function Products() {
       formData.append("stock", Number(form.stock));
       formData.append("statut", form.statut);
 
-      // Ajouter l'image seulement si un nouveau fichier est sélectionné
       if (imageFile) {
         formData.append("image", imageFile);
       }
@@ -380,7 +378,7 @@ function Products() {
         throw new Error("Vous devez vous reconnecter.");
       }
 
-      const response = await fetch(`${API_URL}/${id}`, {
+      const response = await fetch(`${PRODUCTS_API}/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -468,8 +466,6 @@ function Products() {
 
         <div className="products-page">
 
-          {/* BANNIÈRE */}
-
           <section className="products-banner">
 
             <div className="banner-icon">
@@ -491,8 +487,6 @@ function Products() {
 
           </section>
 
-          {/* ERREUR */}
-
           {error && (
             <div className="products-error">
               {error}
@@ -502,8 +496,6 @@ function Products() {
               </button>
             </div>
           )}
-
-          {/* STATISTIQUES */}
 
           <section className="products-stats">
 
@@ -540,8 +532,6 @@ function Products() {
             />
 
           </section>
-
-          {/* BARRE DE FILTRES */}
 
           <section className="products-toolbar">
 
@@ -634,8 +624,6 @@ function Products() {
 
           </section>
 
-          {/* CARTES VISUELLES */}
-
           <section className="products-grid">
 
             {loading ? (
@@ -692,8 +680,6 @@ function Products() {
             )}
 
           </section>
-
-          {/* TABLEAU */}
 
           <section className="products-table-container">
 
@@ -846,8 +832,6 @@ function Products() {
 
             </div>
 
-            {/* PAGINATION */}
-
             <div className="products-pagination">
 
               <span>
@@ -896,10 +880,6 @@ function Products() {
 
       </main>
 
-      {/* =====================================
-          MODAL AJOUT / MODIFICATION
-      ===================================== */}
-
       {modalOpen && (
 
         <div
@@ -939,8 +919,6 @@ function Products() {
 
             <form onSubmit={handleSubmit}>
 
-              {/* NOM */}
-
               <label>Nom du produit *</label>
 
               <input
@@ -952,8 +930,6 @@ function Products() {
                 required
               />
 
-              {/* DESCRIPTION */}
-
               <label>Description</label>
 
               <textarea
@@ -962,8 +938,6 @@ function Products() {
                 onChange={handleChange}
                 placeholder="Description du produit"
               />
-
-              {/* CATÉGORIE */}
 
               <label>Catégorie *</label>
 
@@ -979,8 +953,6 @@ function Products() {
                   </option>
                 ))}
               </select>
-
-              {/* PRIX ET STOCK */}
 
               <div className="product-form-row">
 
@@ -1015,8 +987,6 @@ function Products() {
                 </div>
 
               </div>
-
-              {/* IMPORTATION DE L'IMAGE */}
 
               <label>Image du produit</label>
 
@@ -1092,8 +1062,6 @@ function Products() {
 
               </div>
 
-              {/* STATUT */}
-
               <label>Statut</label>
 
               <select
@@ -1104,8 +1072,6 @@ function Products() {
                 <option value="actif">Actif</option>
                 <option value="inactif">Inactif</option>
               </select>
-
-              {/* ENREGISTREMENT */}
 
               <button
                 type="submit"

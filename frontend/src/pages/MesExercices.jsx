@@ -1,4 +1,3 @@
-
 import React, {
     useCallback,
     useEffect,
@@ -7,6 +6,7 @@ import React, {
 } from "react";
 
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../config/api";
 
 import {
     Award,
@@ -34,15 +34,10 @@ import {
 import "./MesExercices.css";
 
 // ======================================================
-// CONFIGURATION
+// CONFIGURATION API
 // ======================================================
 
-const API_URL = (
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000"
-).replace(/\/$/, "");
-
-const API = `${API_URL}/api`;
+const API = API_URL;
 
 // ======================================================
 // OUTILS
@@ -63,13 +58,15 @@ const obtenirIdValide = (objet) => {
 const lireDonnees = async (url, options = {}) => {
     const token = lireToken();
 
+    const headers = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+    };
+
     const response = await fetch(url, {
         ...options,
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-            ...options.headers,
-        },
+        headers,
     });
 
     let data = {};

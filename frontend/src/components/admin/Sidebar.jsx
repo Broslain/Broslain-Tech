@@ -24,10 +24,10 @@ import {
 } from "lucide-react";
 
 import { useSettings } from "../../context/SettingsContext";
-
+ 
+import { API_ORIGIN as API_URL } from "../../config/api";
 import "./Sidebar.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function Sidebar({
     isOpen = false,

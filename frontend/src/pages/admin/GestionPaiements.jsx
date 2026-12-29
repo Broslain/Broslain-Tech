@@ -32,13 +32,15 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
+import { API_ORIGIN } from "../../config/api";
+
 import "./GestionPaiements.css";
 
-const API_URL = (
-    import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/$/, "");
+// ==================================================
+// CONFIGURATION API
+// ==================================================
 
-const API = `${API_URL}/api`;
+const API = `${API_ORIGIN}/api`;
 
 const getToken = () => localStorage.getItem("token");
 
@@ -1054,7 +1056,7 @@ function GestionPaiements() {
                             <div>
                                 <span>Moyen de paiement</span>
                                 <strong>
-                                    {MOYENS[selectedPaiement.moyen_paiement]}
+                                    {MOYENS[selectedPaiement.moyen_paiement] || selectedPaiement.moyen_paiement || "—"}
                                 </strong>
                             </div>
 
@@ -1098,7 +1100,7 @@ function GestionPaiements() {
                             <div>
                                 <span>Statut du paiement</span>
                                 <strong>
-                                    {STATUTS[selectedPaiement.statut]}
+                                    {STATUTS[selectedPaiement.statut] || selectedPaiement.statut || "—"}
                                 </strong>
                             </div>
 

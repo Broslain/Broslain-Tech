@@ -22,13 +22,15 @@ import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 import StatCard from "../../components/admin/StatCard";
 
+import { API_URL } from "../../config/api";
+
 import "./Administrateurs.css";
 
 // ======================================================
 // CONFIGURATION API
 // ======================================================
 
-const API_URL = "http://localhost:5000/api/admin/administrateurs";
+const ADMIN_API = `${API_URL}/admin/administrateurs`;
 
 const initialForm = {
     nom: "",
@@ -118,7 +120,6 @@ const extractAdministrateurs = (data) => {
         data?.data,
     ];
 
-    // Chercher d'abord une liste non vide.
     const listeNonVide = candidates.find(
         (item) => Array.isArray(item) && item.length > 0
     );
@@ -127,7 +128,6 @@ const extractAdministrateurs = (data) => {
         return listeNonVide;
     }
 
-    // Sinon retourner une liste vide.
     return [];
 };
 
@@ -192,7 +192,6 @@ function Administrateurs() {
                 );
             }
 
-            // Préparer les paramètres de recherche.
             const params = new URLSearchParams();
 
             params.append("page", String(pagination.page));
@@ -201,7 +200,7 @@ function Administrateurs() {
             params.append("statut", statutFiltre);
 
             const response = await fetch(
-                `${API_URL}?${params.toString()}`,
+                `${ADMIN_API}?${params.toString()}`,
                 {
                     method: "GET",
 
@@ -226,10 +225,6 @@ function Administrateurs() {
                 data
             );
 
-            // ------------------------------------------
-            // RÉCUPÉRER LA LISTE
-            // ------------------------------------------
-
             const liste = extractAdministrateurs(data);
 
             console.log(
@@ -240,7 +235,7 @@ function Administrateurs() {
             setAdministrateurs(liste);
 
             // ------------------------------------------
-            // RÉCUPÉRER LES STATISTIQUES
+            // STATISTIQUES
             // ------------------------------------------
 
             if (data.stats) {
@@ -265,7 +260,7 @@ function Administrateurs() {
             }
 
             // ------------------------------------------
-            // RÉCUPÉRER LA PAGINATION
+            // PAGINATION
             // ------------------------------------------
 
             if (data.pagination) {
@@ -305,7 +300,7 @@ function Administrateurs() {
     ]);
 
     // ==================================================
-    // CHARGEMENT INITIAL ET ACTUALISATION
+    // CHARGEMENT INITIAL
     // ==================================================
 
     useEffect(() => {
@@ -390,9 +385,7 @@ function Administrateurs() {
                 statut: form.statut,
             };
 
-            // ------------------------------------------
             // VALIDATION DU MOT DE PASSE
-            // ------------------------------------------
 
             if (!isEditing) {
 
@@ -405,14 +398,12 @@ function Administrateurs() {
                 payload.password = form.mot_de_passe;
             }
 
-            // ------------------------------------------
             // ENVOI API
-            // ------------------------------------------
 
             const data = await apiRequest(
                 isEditing
-                    ? `${API_URL}/${editingAdmin.id}`
-                    : API_URL,
+                    ? `${ADMIN_API}/${editingAdmin.id}`
+                    : ADMIN_API,
 
                 {
                     method: isEditing ? "PUT" : "POST",
@@ -426,9 +417,7 @@ function Administrateurs() {
                 "Opération effectuée avec succès."
             );
 
-            // ------------------------------------------
             // FERMER LE FORMULAIRE
-            // ------------------------------------------
 
             setShowForm(false);
 
@@ -436,9 +425,7 @@ function Administrateurs() {
 
             setForm(initialForm);
 
-            // ------------------------------------------
             // ACTUALISER LA LISTE
-            // ------------------------------------------
 
             await fetchAdministrateurs();
 
@@ -477,7 +464,7 @@ function Administrateurs() {
         try {
 
             const data = await apiRequest(
-                `${API_URL}/${admin.id}/statut`,
+                `${ADMIN_API}/${admin.id}/statut`,
 
                 {
                     method: "PATCH",
@@ -521,7 +508,7 @@ function Administrateurs() {
         try {
 
             const data = await apiRequest(
-                `${API_URL}/${admin.id}`,
+                `${ADMIN_API}/${admin.id}`,
 
                 {
                     method: "DELETE",
@@ -651,9 +638,7 @@ function Administrateurs() {
 
                 <div className="administrateurs-page">
 
-                    {/* ==================================
-                        BANNIÈRE
-                    ================================== */}
+                    {/* BANNIÈRE */}
 
                     <section className="admins-banner">
 
@@ -675,9 +660,7 @@ function Administrateurs() {
 
                     </section>
 
-                    {/* ==================================
-                        ERREUR
-                    ================================== */}
+                    {/* ERREUR */}
 
                     {error && (
 
@@ -693,9 +676,7 @@ function Administrateurs() {
 
                     )}
 
-                    {/* ==================================
-                        STATISTIQUES
-                    ================================== */}
+                    {/* STATISTIQUES */}
 
                     <section className="admins-stats">
 
@@ -733,9 +714,7 @@ function Administrateurs() {
 
                     </section>
 
-                    {/* ==================================
-                        FILTRES ET RECHERCHE
-                    ================================== */}
+                    {/* FILTRES ET RECHERCHE */}
 
                     <section className="admins-toolbar">
 
@@ -744,7 +723,6 @@ function Administrateurs() {
                             onClick={openCreate}
                         >
                             <Plus size={19} />
-
                             Ajouter un administrateur
                         </button>
 
@@ -819,9 +797,7 @@ function Administrateurs() {
 
                     </section>
 
-                    {/* ==================================
-                        TABLEAU DES ADMINISTRATEURS
-                    ================================== */}
+                    {/* TABLEAU */}
 
                     <section className="admins-table-container">
 
@@ -859,8 +835,6 @@ function Administrateurs() {
 
                                 <tbody>
 
-                                    {/* CHARGEMENT */}
-
                                     {loading ? (
 
                                         <tr>
@@ -871,8 +845,6 @@ function Administrateurs() {
 
                                     ) : administrateurs.length === 0 ? (
 
-                                        /* AUCUN ADMINISTRATEUR */
-
                                         <tr>
                                             <td colSpan="9" className="admins-empty">
                                                 Aucun administrateur trouvé.
@@ -881,8 +853,6 @@ function Administrateurs() {
 
                                     ) : (
 
-                                        /* LISTE DES ADMINISTRATEURS */
-
                                         administrateurs.map((admin, index) => (
 
                                             <tr key={admin.id}>
@@ -890,8 +860,6 @@ function Administrateurs() {
                                                 <td>
                                                     {(pagination.page - 1) * 10 + index + 1}
                                                 </td>
-
-                                                {/* PHOTO */}
 
                                                 <td>
 
@@ -916,27 +884,17 @@ function Administrateurs() {
 
                                                 </td>
 
-                                                {/* NOM */}
-
                                                 <td className="admin-name">
-
                                                     {admin.nom} {admin.prenom}
-
                                                 </td>
-
-                                                {/* EMAIL */}
 
                                                 <td>
                                                     {admin.email}
                                                 </td>
 
-                                                {/* TÉLÉPHONE */}
-
                                                 <td>
                                                     {admin.telephone || "Non renseigné"}
                                                 </td>
-
-                                                {/* RÔLE */}
 
                                                 <td>
 
@@ -950,8 +908,6 @@ function Administrateurs() {
 
                                                 </td>
 
-                                                {/* STATUT */}
-
                                                 <td>
 
                                                     <span
@@ -964,19 +920,13 @@ function Administrateurs() {
 
                                                 </td>
 
-                                                {/* DATE */}
-
                                                 <td>
                                                     {formatDate(admin.created_at)}
                                                 </td>
 
-                                                {/* ACTIONS */}
-
                                                 <td>
 
                                                     <div className="admin-actions">
-
-                                                        {/* VOIR */}
 
                                                         <button
                                                             className="action-view"
@@ -986,8 +936,6 @@ function Administrateurs() {
                                                             <Eye size={17} />
                                                         </button>
 
-                                                        {/* MODIFIER */}
-
                                                         <button
                                                             className="action-edit"
                                                             title="Modifier"
@@ -995,8 +943,6 @@ function Administrateurs() {
                                                         >
                                                             <Pencil size={17} />
                                                         </button>
-
-                                                        {/* ACTIVER / SUSPENDRE */}
 
                                                         <button
                                                             className={
@@ -1019,8 +965,6 @@ function Administrateurs() {
                                                             )}
 
                                                         </button>
-
-                                                        {/* SUPPRIMER */}
 
                                                         <button
                                                             className="action-delete"
@@ -1046,9 +990,7 @@ function Administrateurs() {
 
                         </div>
 
-                        {/* ==================================
-                            PAGINATION
-                        ================================== */}
+                        {/* PAGINATION */}
 
                         <div className="admins-pagination">
 
@@ -1098,9 +1040,7 @@ function Administrateurs() {
 
                     </section>
 
-                    {/* ==================================
-                        MODAL AJOUT / MODIFICATION
-                    ================================== */}
+                    {/* MODAL AJOUT / MODIFICATION */}
 
                     {showForm && (
 
@@ -1174,8 +1114,6 @@ function Administrateurs() {
                                         placeholder="+235..."
                                     />
 
-                                    {/* MOT DE PASSE À LA CRÉATION */}
-
                                     {!editingAdmin && (
 
                                         <>
@@ -1195,8 +1133,6 @@ function Administrateurs() {
                                         </>
 
                                     )}
-
-                                    {/* STATUT À LA MODIFICATION */}
 
                                     {editingAdmin && (
 
@@ -1228,8 +1164,6 @@ function Administrateurs() {
 
                                     )}
 
-                                    {/* BOUTONS */}
-
                                     <div className="admins-form-actions">
 
                                         <button
@@ -1257,9 +1191,7 @@ function Administrateurs() {
 
                     )}
 
-                    {/* ==================================
-                        MODAL DÉTAILS
-                    ================================== */}
+                    {/* MODAL DÉTAILS */}
 
                     {selectedAdmin && (
 

@@ -33,17 +33,15 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
+import { API_ORIGIN } from "../../config/api";
+
 import "./GestionCertificats.css";
 
 // =====================================================
 // CONFIGURATION API
 // =====================================================
 
-const API_URL = (
-    import.meta.env.VITE_API_URL || "http://localhost:5000"
-).trim().replace(/\/+$/, "");
-
-const API = `${API_URL}/api`;
+const API = `${API_ORIGIN}/api`;
 
 // =====================================================
 // MOYENS DE PAIEMENT
@@ -759,22 +757,16 @@ function GestionCertificats() {
 
         <div className="gc-admin-layout">
 
-            {/* =================================================
-                SIDEBAR
-            ================================================= */}
+            {/* SIDEBAR */}
 
             <Sidebar
                 isOpen={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}
             />
 
-            {/* =================================================
-                CONTENU PRINCIPAL
-            ================================================= */}
+            {/* CONTENU PRINCIPAL */}
 
             <main className="gc-main">
-
-                {/* HEADER ADMIN */}
 
                 <AdminHeader
                     title="Gestion des certificats"
@@ -786,9 +778,7 @@ function GestionCertificats() {
 
                 <div className="gc-page">
 
-                    {/* =================================================
-                        BANNIERE
-                    ================================================= */}
+                    {/* BANNIERE */}
 
                     <div className="gc-header">
 
@@ -821,9 +811,7 @@ function GestionCertificats() {
 
                     </div>
 
-                    {/* =================================================
-                        NOTIFICATIONS
-                    ================================================= */}
+                    {/* NOTIFICATIONS */}
 
                     {success && (
 
@@ -865,9 +853,7 @@ function GestionCertificats() {
 
                     )}
 
-                    {/* =================================================
-                        STATISTIQUES
-                    ================================================= */}
+                    {/* STATISTIQUES */}
 
                     <div className="gc-stats-grid">
 
@@ -925,9 +911,7 @@ function GestionCertificats() {
 
                     </div>
 
-                    {/* =================================================
-                        MONTANT ENCAISSE
-                    ================================================= */}
+                    {/* MONTANT ENCAISSE */}
 
                     <div className="gc-revenue-card">
 
@@ -952,9 +936,7 @@ function GestionCertificats() {
 
                     </div>
 
-                    {/* =================================================
-                        FILTRES
-                    ================================================= */}
+                    {/* FILTRES */}
 
                     <div className="gc-filters">
 
@@ -1047,9 +1029,7 @@ function GestionCertificats() {
 
                     </div>
 
-                    {/* =================================================
-                        TABLEAU DES PAIEMENTS
-                    ================================================= */}
+                    {/* TABLEAU DES PAIEMENTS */}
 
                     <div className="gc-table-container">
 
@@ -1336,9 +1316,7 @@ function GestionCertificats() {
 
                     </div>
 
-                    {/* =================================================
-                        MODALE DETAILS
-                    ================================================= */}
+                    {/* MODALE DETAILS */}
 
                     {selectedPaiement && (
 

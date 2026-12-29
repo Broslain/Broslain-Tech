@@ -19,9 +19,11 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
+import { API_ORIGIN as API_URL } from "../../config/api";
+
 import "./AdminSecurite.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 
 export default function AdminSecurite() {
     const navigate = useNavigate();

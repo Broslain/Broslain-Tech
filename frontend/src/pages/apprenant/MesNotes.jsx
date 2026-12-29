@@ -28,18 +28,9 @@ import {
     BarChart3,
 } from "lucide-react";
 
+import { API_URL as API } from "../../config/api";
+
 import "./MesNotes.css";
-
-// ======================================================
-// CONFIGURATION
-// ======================================================
-
-const API_URL = (
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000"
-).replace(/\/$/, "");
-
-const API = `${API_URL}/api`;
 
 // ======================================================
 // OUTILS
@@ -394,10 +385,6 @@ export default function MesNotes() {
     return (
         <div className="mn-page">
 
-            {/* =========================================
-                HERO
-            ========================================= */}
-
             <section className="mn-hero">
 
                 <div className="mn-hero-content">
@@ -454,10 +441,6 @@ export default function MesNotes() {
 
             </section>
 
-            {/* =========================================
-                ERREUR
-            ========================================= */}
-
             {erreur && (
                 <div className="mn-alert">
                     <AlertCircle size={20} />
@@ -474,10 +457,6 @@ export default function MesNotes() {
                     </button>
                 </div>
             )}
-
-            {/* =========================================
-                STATISTIQUES
-            ========================================= */}
 
             <section className="mn-stats-grid">
 
@@ -513,10 +492,6 @@ export default function MesNotes() {
                 })}
 
             </section>
-
-            {/* =========================================
-                RÉSUMÉ
-            ========================================= */}
 
             <section className="mn-summary">
 
@@ -611,10 +586,6 @@ export default function MesNotes() {
 
             </section>
 
-            {/* =========================================
-                HISTORIQUE
-            ========================================= */}
-
             <section className="mn-history">
 
                 <div className="mn-history-heading">
@@ -638,8 +609,6 @@ export default function MesNotes() {
                     </div>
 
                 </div>
-
-                {/* RECHERCHE ET FILTRES */}
 
                 <div className="mn-filters">
 
@@ -715,8 +684,6 @@ export default function MesNotes() {
                     </div>
 
                 </div>
-
-                {/* LISTE */}
 
                 {resultatsFiltres.length === 0 ? (
 
@@ -896,10 +863,6 @@ export default function MesNotes() {
                 )}
 
             </section>
-
-            {/* =========================================
-                CONSEIL
-            ========================================= */}
 
             <section className="mn-advice">
 

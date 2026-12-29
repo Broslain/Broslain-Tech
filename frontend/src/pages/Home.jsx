@@ -16,11 +16,9 @@ import {
   LoaderCircle
 } from "lucide-react";
 
-import "./Home.css";
+import { API_ORIGIN as API_URL } from "../config/api";
 
-const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
+import "./Home.css";
 
 // ======================================
 // IMAGES
@@ -29,7 +27,7 @@ const API_URL = (
 const getImageUrl = (image) => {
   if (!image) return "/images/product-placeholder.png";
 
-  if (image.startsWith("http://") || image.startsWith("https://")) {
+  if (/^https?:\/\//i.test(image)) {
     return image;
   }
 
@@ -83,10 +81,22 @@ const services = [
 // ======================================
 
 const steps = [
-  { title: "Écoute", desc: "Nous étudions vos besoins et vos objectifs." },
-  { title: "Conception", desc: "Nous préparons une solution et une maquette." },
-  { title: "Réalisation", desc: "Nous développons et testons votre projet." },
-  { title: "Accompagnement", desc: "Nous vous formons et assurons le suivi." }
+  {
+    title: "Écoute",
+    desc: "Nous étudions vos besoins et vos objectifs."
+  },
+  {
+    title: "Conception",
+    desc: "Nous préparons une solution et une maquette."
+  },
+  {
+    title: "Réalisation",
+    desc: "Nous développons et testons votre projet."
+  },
+  {
+    title: "Accompagnement",
+    desc: "Nous vous formons et assurons le suivi."
+  }
 ];
 
 // ======================================
@@ -124,28 +134,44 @@ function Home() {
   // ======================================
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchProducts = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/products`);
+        setLoadingProducts(true);
+        setErrorProducts("");
 
-        if (!response.ok) {
-          throw new Error("Impossible de charger les produits.");
-        }
+        const response = await fetch(
+          `${API_URL}/api/products`,
+          { signal: controller.signal }
+        );
 
         const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || "Impossible de charger les produits."
+          );
+        }
 
         setProducts(extractData(result).slice(0, 6));
 
       } catch (error) {
-        console.error("Erreur produits :", error);
-        setErrorProducts(error.message);
+        if (error.name !== "AbortError") {
+          console.error("Erreur produits :", error);
+          setErrorProducts(error.message);
+        }
 
       } finally {
-        setLoadingProducts(false);
+        if (!controller.signal.aborted) {
+          setLoadingProducts(false);
+        }
       }
     };
 
     fetchProducts();
+
+    return () => controller.abort();
   }, []);
 
   // ======================================
@@ -153,32 +179,61 @@ function Home() {
   // ======================================
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchFormations = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/formations`);
+        setLoadingFormations(true);
+        setErrorFormations("");
 
-        if (!response.ok) {
-          throw new Error("Impossible de charger les formations.");
-        }
+        const response = await fetch(
+          `${API_URL}/api/formations`,
+          { signal: controller.signal }
+        );
 
         const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || "Impossible de charger les formations."
+          );
+        }
 
         const data = extractData(result);
 
         console.log("Formations reçues :", data);
 
-        setFormations(data.slice(0, 6));
+        const publiees = data.filter((formation) => {
+          const statut = String(formation.statut || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+          return (
+            !statut ||
+            statut === "publie" ||
+            statut === "publiee"
+          );
+        });
+
+        setFormations(publiees.slice(0, 6));
 
       } catch (error) {
-        console.error("Erreur formations :", error);
-        setErrorFormations(error.message);
+        if (error.name !== "AbortError") {
+          console.error("Erreur formations :", error);
+          setErrorFormations(error.message);
+        }
 
       } finally {
-        setLoadingFormations(false);
+        if (!controller.signal.aborted) {
+          setLoadingFormations(false);
+        }
       }
     };
 
     fetchFormations();
+
+    return () => controller.abort();
   }, []);
 
   return (
@@ -550,8 +605,6 @@ function Home() {
                   key={formation.id || index}
                 >
 
-                  {/* IMAGE DE LA FORMATION */}
-
                   <div className="formation-image-container">
 
                     {image ? (
@@ -576,8 +629,6 @@ function Home() {
                     </span>
 
                   </div>
-
-                  {/* INFORMATIONS */}
 
                   <div className="product-info">
 

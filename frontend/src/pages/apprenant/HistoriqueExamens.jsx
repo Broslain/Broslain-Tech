@@ -23,14 +23,9 @@ import {
     Trophy,
 } from "lucide-react";
 
+import { API_ORIGIN as API_URL } from "../../config/api";
+
 import "./HistoriqueExamens.css";
-
-// ======================================================
-// CONFIGURATION
-// ======================================================
-
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 // ======================================================
 // FONCTIONS UTILITAIRES
@@ -106,6 +101,7 @@ const getStatusInfo = (tentative) => {
 // ======================================================
 
 function HistoriqueExamens() {
+
     // --------------------------------------------------
     // ÉTATS
     // --------------------------------------------------
@@ -131,17 +127,22 @@ function HistoriqueExamens() {
     // --------------------------------------------------
 
     const fetchHistorique = useCallback(async () => {
+
         if (!token) {
+
             setError(
                 "Votre session a expiré. Veuillez vous reconnecter."
             );
 
             setLoading(false);
+
             return;
         }
 
         try {
+
             setLoading(true);
+
             setError("");
 
             const response = await fetch(
@@ -172,6 +173,7 @@ function HistoriqueExamens() {
             );
 
         } catch (err) {
+
             console.error(
                 "ERREUR HISTORIQUE EXAMENS :",
                 err
@@ -183,8 +185,11 @@ function HistoriqueExamens() {
             );
 
         } finally {
+
             setLoading(false);
+
         }
+
     }, [token]);
 
     // --------------------------------------------------
@@ -200,6 +205,7 @@ function HistoriqueExamens() {
     // --------------------------------------------------
 
     const statistiques = useMemo(() => {
+
         const reussis = tentatives.filter(
             (tentative) => tentative.reussi === true
         );
@@ -232,6 +238,7 @@ function HistoriqueExamens() {
             echecs: echecs.length,
             moyenne,
         };
+
     }, [tentatives]);
 
     // --------------------------------------------------
@@ -239,7 +246,9 @@ function HistoriqueExamens() {
     // --------------------------------------------------
 
     const tentativesFiltrees = useMemo(() => {
+
         return tentatives.filter((tentative) => {
+
             const recherche = search
                 .toLowerCase()
                 .trim();
@@ -280,7 +289,9 @@ function HistoriqueExamens() {
                 correspondRecherche &&
                 correspondFiltre
             );
+
         });
+
     }, [tentatives, search, filter]);
 
     // --------------------------------------------------
@@ -288,8 +299,11 @@ function HistoriqueExamens() {
     // --------------------------------------------------
 
     if (loading) {
+
         return (
+
             <div className="he-loading">
+
                 <LoaderCircle
                     className="he-spinner"
                     size={42}
@@ -298,8 +312,11 @@ function HistoriqueExamens() {
                 <p>
                     Chargement de votre historique...
                 </p>
+
             </div>
+
         );
+
     }
 
     // ==================================================
@@ -307,6 +324,7 @@ function HistoriqueExamens() {
     // ==================================================
 
     return (
+
         <main className="he-page">
 
             <div className="he-container">
@@ -318,6 +336,7 @@ function HistoriqueExamens() {
                 <section className="he-banner">
 
                     <div>
+
                         <span className="he-banner-label">
                             BROSLAIN TECH ACADEMY
                         </span>
@@ -330,6 +349,7 @@ function HistoriqueExamens() {
                             Retrouvez vos examens, vos résultats
                             et votre progression.
                         </p>
+
                     </div>
 
                     <div className="he-banner-icon">
@@ -343,6 +363,7 @@ function HistoriqueExamens() {
                 ====================================== */}
 
                 {error && (
+
                     <div className="he-error">
 
                         <AlertCircle size={20} />
@@ -357,6 +378,7 @@ function HistoriqueExamens() {
                         </button>
 
                     </div>
+
                 )}
 
                 {/* ======================================
@@ -365,8 +387,6 @@ function HistoriqueExamens() {
 
                 <section className="he-stats">
 
-                    {/* TOTAL */}
-
                     <div className="he-stat-card">
 
                         <div className="he-stat-icon he-blue">
@@ -374,6 +394,7 @@ function HistoriqueExamens() {
                         </div>
 
                         <div>
+
                             <span>
                                 Examens passés
                             </span>
@@ -381,11 +402,10 @@ function HistoriqueExamens() {
                             <strong>
                                 {statistiques.total}
                             </strong>
+
                         </div>
 
                     </div>
-
-                    {/* RÉUSSITES */}
 
                     <div className="he-stat-card">
 
@@ -394,6 +414,7 @@ function HistoriqueExamens() {
                         </div>
 
                         <div>
+
                             <span>
                                 Examens réussis
                             </span>
@@ -401,11 +422,10 @@ function HistoriqueExamens() {
                             <strong>
                                 {statistiques.reussis}
                             </strong>
+
                         </div>
 
                     </div>
-
-                    {/* ÉCHECS */}
 
                     <div className="he-stat-card">
 
@@ -414,6 +434,7 @@ function HistoriqueExamens() {
                         </div>
 
                         <div>
+
                             <span>
                                 Examens non réussis
                             </span>
@@ -421,11 +442,10 @@ function HistoriqueExamens() {
                             <strong>
                                 {statistiques.echecs}
                             </strong>
+
                         </div>
 
                     </div>
-
-                    {/* MOYENNE */}
 
                     <div className="he-stat-card">
 
@@ -434,6 +454,7 @@ function HistoriqueExamens() {
                         </div>
 
                         <div>
+
                             <span>
                                 Moyenne générale
                             </span>
@@ -441,6 +462,7 @@ function HistoriqueExamens() {
                             <strong>
                                 {statistiques.moyenne.toFixed(1)}%
                             </strong>
+
                         </div>
 
                     </div>
@@ -453,11 +475,10 @@ function HistoriqueExamens() {
 
                 <section className="he-content">
 
-                    {/* EN-TÊTE */}
-
                     <div className="he-section-header">
 
                         <div>
+
                             <h2>
                                 Mes tentatives
                             </h2>
@@ -465,6 +486,7 @@ function HistoriqueExamens() {
                             <p>
                                 Consultez les résultats de vos examens.
                             </p>
+
                         </div>
 
                         <button
@@ -473,15 +495,12 @@ function HistoriqueExamens() {
                             type="button"
                         >
                             <RefreshCw size={18} />
-
                             Actualiser
                         </button>
 
                     </div>
 
-                    {/* ==================================
-                        RECHERCHE ET FILTRES
-                    ================================== */}
+                    {/* RECHERCHE ET FILTRES */}
 
                     <div className="he-toolbar">
 
@@ -507,6 +526,7 @@ function HistoriqueExamens() {
                             }
                             className="he-filter"
                         >
+
                             <option value="tous">
                                 Tous les examens
                             </option>
@@ -527,9 +547,7 @@ function HistoriqueExamens() {
 
                     </div>
 
-                    {/* ==================================
-                        LISTE DES EXAMENS
-                    ================================== */}
+                    {/* LISTE DES EXAMENS */}
 
                     {tentativesFiltrees.length === 0 ? (
 
@@ -567,6 +585,7 @@ function HistoriqueExamens() {
                             <table className="he-table">
 
                                 <thead>
+
                                     <tr>
                                         <th>Examen</th>
                                         <th>Formation</th>
@@ -575,6 +594,7 @@ function HistoriqueExamens() {
                                         <th>Résultat</th>
                                         <th>Date</th>
                                     </tr>
+
                                 </thead>
 
                                 <tbody>
@@ -591,15 +611,15 @@ function HistoriqueExamens() {
                                                 );
 
                                             return (
+
                                                 <tr
                                                     key={
                                                         tentative.tentative_id
                                                     }
                                                 >
 
-                                                    {/* EXAMEN */}
-
                                                     <td>
+
                                                         <div className="he-exam-name">
 
                                                             <div className="he-row-icon">
@@ -607,6 +627,7 @@ function HistoriqueExamens() {
                                                             </div>
 
                                                             <div>
+
                                                                 <strong>
                                                                     {tentative.exercice_titre ||
                                                                         "Examen sans titre"}
@@ -616,32 +637,33 @@ function HistoriqueExamens() {
                                                                     {tentative.chapitre_titre ||
                                                                         "Chapitre non renseigné"}
                                                                 </small>
+
                                                             </div>
 
                                                         </div>
+
                                                     </td>
 
-                                                    {/* FORMATION */}
-
                                                     <td>
+
                                                         <span className="he-formation">
                                                             {tentative.formation_titre ||
                                                                 "Formation"}
                                                         </span>
+
                                                     </td>
 
-                                                    {/* NUMÉRO */}
-
                                                     <td>
+
                                                         <span className="he-attempt">
                                                             N°{" "}
                                                             {tentative.numero_tentative || 1}
                                                         </span>
+
                                                     </td>
 
-                                                    {/* NOTE */}
-
                                                     <td>
+
                                                         <div className="he-score">
 
                                                             <strong>
@@ -655,23 +677,22 @@ function HistoriqueExamens() {
                                                             </span>
 
                                                         </div>
+
                                                     </td>
 
-                                                    {/* RÉSULTAT */}
-
                                                     <td>
+
                                                         <span
                                                             className={`he-status ${status.className}`}
                                                         >
                                                             {status.icon}
-
                                                             {status.label}
                                                         </span>
+
                                                     </td>
 
-                                                    {/* DATE */}
-
                                                     <td>
+
                                                         <div className="he-date">
 
                                                             <CalendarDays size={16} />
@@ -684,10 +705,13 @@ function HistoriqueExamens() {
                                                             </span>
 
                                                         </div>
+
                                                     </td>
 
                                                 </tr>
+
                                             );
+
                                         }
                                     )}
 
@@ -701,9 +725,7 @@ function HistoriqueExamens() {
 
                 </section>
 
-                {/* ======================================
-                    CONSEIL
-                ====================================== */}
+                {/* CONSEIL */}
 
                 <div className="he-tip">
 
@@ -727,7 +749,9 @@ function HistoriqueExamens() {
             </div>
 
         </main>
+
     );
+
 }
 
 export default HistoriqueExamens;

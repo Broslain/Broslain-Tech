@@ -19,22 +19,15 @@ import {
 
 import { useNavigate, useParams } from "react-router-dom";
 
+import { API_ORIGIN as API_URL } from "../config/api";
+
 import "./DetailFormation.css";
-
-// =============================================
-// CONFIGURATION API
-// =============================================
-
-const API_URL = (
-    import.meta.env.VITE_API_URL || "http://localhost:5000"
-).trim().replace(/\/+$/, "");
 
 // =============================================
 // UTILITAIRES
 // =============================================
 
 const getCertificatePrice = (price) => {
-
     const montant = Number(price ?? 5000);
 
     if (montant <= 0) {
@@ -45,7 +38,6 @@ const getCertificatePrice = (price) => {
 };
 
 const hasCertificate = (formation) => {
-
     return (
         formation?.certificat_actif === true ||
         formation?.certificat_actif === 1 ||
@@ -139,10 +131,7 @@ function DetailFormation() {
 
                 if (err.name !== "AbortError") {
 
-                    console.error(
-                        "Erreur formation :",
-                        err
-                    );
+                    console.error("Erreur formation :", err);
 
                     setError(err.message);
                 }
@@ -344,23 +333,23 @@ function DetailFormation() {
 
     const ouvrirLecon = (lecon) => {
 
-    if (!token) {
+        if (!token) {
 
-        navigate("/connexion", {
+            navigate("/connexion", {
+                state: {
+                    redirect: `/formations/${id}`,
+                },
+            });
+
+            return;
+        }
+
+        navigate(`/espace-apprentissage/${id}`, {
             state: {
-                redirect: `/formations/${id}`,
+                leconId: lecon.id,
             },
         });
-
-        return;
-    }
-
-    navigate(`/espace-apprentissage/${id}`, {
-        state: {
-            leconId: lecon.id,
-        },
-    });
-};
+    };
 
     // =========================================
     // DEMANDE DE CERTIFICAT

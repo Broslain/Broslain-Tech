@@ -24,10 +24,11 @@ import {
     ClipboardCheck,
     History,
     GraduationCap,
-    PlayCircle,
     Clock,
     Award,
 } from "lucide-react";
+
+import { API_ORIGIN as API_URL } from "../config/api";
 
 import "./EspaceApprentissage.css";
 
@@ -36,25 +37,9 @@ import CourseSidebar from "../components/formation/CourseSidebar";
 import ProgressionBar from "../components/formation/ProgressionBar";
 
 // ======================================================
-// CONFIGURATION
-// ======================================================
-
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
-
-// ======================================================
 // OUTILS DE LECTURE DES RÉPONSES API
 // ======================================================
 
-/**
- * Récupère un tableau même lorsque l'API renvoie :
- *
- * [...]
- * { chapitres: [...] }
- * { data: [...] }
- * { data: { chapitres: [...] } }
- * { success: true, data: { lecons: [...] } }
- */
 const extraireTableau = (payload, cles = []) => {
     if (Array.isArray(payload)) {
         return payload;
@@ -86,7 +71,6 @@ const extraireTableau = (payload, cles = []) => {
         }
     }
 
-    // Recherche complémentaire dans les propriétés imbriquées.
     for (const valeur of Object.values(payload)) {
         if (
             valeur &&
@@ -107,9 +91,10 @@ const extraireTableau = (payload, cles = []) => {
     return [];
 };
 
-/**
- * Normalise la progression d'une leçon.
- */
+// ======================================================
+// NORMALISER LA PROGRESSION
+// ======================================================
+
 const normaliserProgression = (item) => {
     const leconId = Number(
         item.lecon_id ??
@@ -150,6 +135,7 @@ const normaliserProgression = (item) => {
 // ======================================================
 
 function EspaceApprentissage() {
+
     const { id } = useParams();
 
     const navigate = useNavigate();
@@ -199,7 +185,9 @@ function EspaceApprentissage() {
 
     const headers = useMemo(() => ({
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        ...(token
+            ? { Authorization: `Bearer ${token}` }
+            : {}),
     }), [token]);
 
     // ==================================================
@@ -210,6 +198,7 @@ function EspaceApprentissage() {
         url,
         options = {}
     ) => {
+
         const response = await fetch(
             `${API_URL}${url}`,
             {
@@ -232,32 +221,184 @@ function EspaceApprentissage() {
         }
 
         return data;
+
     }, [headers]);
+
+    // ==================================================
+    // CHARGER LA PROGRESSION
+    // ==================================================
+
+    const chargerProgression = useCallback(async () => {
+
+        try {
+
+            const data = await requeteAPI(
+                `/api/progression?formation_id=${id}`
+            );
+
+            const listeProgression = extraireTableau(
+                data,
+                [
+                    "progression",
+                    "lecons",
+                    "data",
+                    "resultats",
+                ]
+            );
+
+            const nouvelleProgression = {};
+
+            listeProgression.forEach((item) => {
+
+                const progression =
+                    normaliserProgression(item);
+
+                if (
+                    Number.isSafeInteger(
+                        progression.lecon_id
+                    ) &&
+                    progression.lecon_id > 0
+                ) {
+                    nouvelleProgression[
+                        progression.lecon_id
+                    ] = progression;
+                }
+            });
+
+            setProgressions(nouvelleProgression);
+
+            return nouvelleProgression;
+
+        } catch (error) {
+
+            console.error(
+                "Erreur chargement progression :",
+                error
+            );
+
+            setProgressions({});
+
+            return {};
+        }
+
+    }, [id, requeteAPI]);
+
+    // ==================================================
+    // CHARGER LES EXAMENS
+    // ==================================================
+
+    const chargerExamens = useCallback(async (
+        listeChapitres
+    ) => {
+
+        setChargementExamens(true);
+
+        setErreurExamens("");
+
+        try {
+
+            const resultats = await Promise.all(
+
+                listeChapitres.map(async (chapitre) => {
+
+                    try {
+
+                        const data = await requeteAPI(
+                            `/api/exercices?chapitre_id=${chapitre.id}`
+                        );
+
+                        return extraireTableau(
+                            data,
+                            [
+                                "exercices",
+                                "data",
+                                "resultats",
+                            ]
+                        );
+
+                    } catch (error) {
+
+                        console.error(
+                            `Erreur examens chapitre ${chapitre.id}:`,
+                            error
+                        );
+
+                        return [];
+                    }
+                })
+            );
+
+            const exercicesUniques = new Map();
+
+            resultats.flat().forEach((exercice) => {
+
+                if (exercice?.id) {
+
+                    exercicesUniques.set(
+                        Number(exercice.id),
+                        exercice
+                    );
+                }
+            });
+
+            setExercices(
+                Array.from(exercicesUniques.values())
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Erreur chargement examens :",
+                error
+            );
+
+            setErreurExamens(
+                "Impossible de charger les examens."
+            );
+
+        } finally {
+
+            setChargementExamens(false);
+
+            setExamensCharges(true);
+        }
+
+    }, [requeteAPI]);
 
     // ==================================================
     // CHARGER LES INFORMATIONS DE LA FORMATION
     // ==================================================
 
     const chargerFormation = useCallback(async () => {
+
         if (!token) {
+
             setErreur(
                 "Votre session a expiré. Veuillez vous reconnecter."
             );
 
             setLoading(false);
+
             return;
         }
 
         if (!id) {
-            setErreur("Identifiant de formation introuvable.");
+
+            setErreur(
+                "Identifiant de formation introuvable."
+            );
+
             setLoading(false);
+
             return;
         }
 
         setLoading(true);
+
         setErreur("");
 
         try {
+
             // ------------------------------------------
             // 1. CHARGER LA FORMATION
             // ------------------------------------------
@@ -301,8 +442,11 @@ function EspaceApprentissage() {
             // ------------------------------------------
 
             const chapitresComplets = await Promise.all(
+
                 listeChapitres.map(async (chapitre) => {
+
                     try {
+
                         const leconsData = await requeteAPI(
                             `/api/lecons?chapitre_id=${chapitre.id}`
                         );
@@ -328,6 +472,7 @@ function EspaceApprentissage() {
                         };
 
                     } catch (error) {
+
                         console.error(
                             `Erreur chargement leçons du chapitre ${chapitre.id}:`,
                             error
@@ -349,6 +494,7 @@ function EspaceApprentissage() {
 
             const toutesLesLecons =
                 chapitresComplets.flatMap((chapitre) =>
+
                     (chapitre.lecons || []).map((lecon) => ({
                         ...lecon,
 
@@ -367,7 +513,8 @@ function EspaceApprentissage() {
             // 5. CHARGER LA PROGRESSION POSTGRESQL
             // ------------------------------------------
 
-            await chargerProgression();
+            const progressionChargee =
+                await chargerProgression();
 
             // ------------------------------------------
             // 6. CHARGER LES EXAMENS
@@ -391,8 +538,9 @@ function EspaceApprentissage() {
 
             const premiereLeconNonTerminee =
                 toutesLesLecons.find((lecon) => {
+
                     const progression =
-                        progressions[Number(lecon.id)];
+                        progressionChargee[Number(lecon.id)];
 
                     return progression?.statut !== "terminee";
                 });
@@ -407,6 +555,7 @@ function EspaceApprentissage() {
             );
 
         } catch (error) {
+
             console.error(
                 "Erreur chargement formation :",
                 error
@@ -418,144 +567,25 @@ function EspaceApprentissage() {
             );
 
         } finally {
+
             setLoading(false);
         }
+
     }, [
         id,
         token,
         requeteAPI,
         location.state,
+        chargerProgression,
+        chargerExamens,
     ]);
-
-    // ==================================================
-    // CHARGER LA PROGRESSION
-    // ==================================================
-
-    const chargerProgression = useCallback(async () => {
-        try {
-            const data = await requeteAPI(
-                `/api/progression?formation_id=${id}`
-            );
-
-            const listeProgression = extraireTableau(
-                data,
-                [
-                    "progression",
-                    "lecons",
-                    "data",
-                    "resultats",
-                ]
-            );
-
-            const nouvelleProgression = {};
-
-            listeProgression.forEach((item) => {
-                const progression =
-                    normaliserProgression(item);
-
-                if (
-                    Number.isSafeInteger(
-                        progression.lecon_id
-                    ) &&
-                    progression.lecon_id > 0
-                ) {
-                    nouvelleProgression[
-                        progression.lecon_id
-                    ] = progression;
-                }
-            });
-
-            setProgressions(nouvelleProgression);
-
-            return nouvelleProgression;
-
-        } catch (error) {
-            console.error(
-                "Erreur chargement progression :",
-                error
-            );
-
-            setProgressions({});
-
-            return {};
-        }
-    }, [id, requeteAPI]);
-
-    // ==================================================
-    // CHARGER LES EXAMENS
-    // ==================================================
-
-    const chargerExamens = useCallback(async (
-        listeChapitres
-    ) => {
-        setChargementExamens(true);
-        setErreurExamens("");
-
-        try {
-            const resultats = await Promise.all(
-                listeChapitres.map(async (chapitre) => {
-                    try {
-                        const data = await requeteAPI(
-                            `/api/exercices?chapitre_id=${chapitre.id}`
-                        );
-
-                        return extraireTableau(
-                            data,
-                            [
-                                "exercices",
-                                "data",
-                                "resultats",
-                            ]
-                        );
-
-                    } catch (error) {
-                        console.error(
-                            `Erreur examens chapitre ${chapitre.id}:`,
-                            error
-                        );
-
-                        return [];
-                    }
-                })
-            );
-
-            // Éviter les doublons.
-            const exercicesUniques = new Map();
-
-            resultats.flat().forEach((exercice) => {
-                if (exercice?.id) {
-                    exercicesUniques.set(
-                        Number(exercice.id),
-                        exercice
-                    );
-                }
-            });
-
-            setExercices(
-                Array.from(exercicesUniques.values())
-            );
-
-        } catch (error) {
-            console.error(
-                "Erreur chargement examens :",
-                error
-            );
-
-            setErreurExamens(
-                "Impossible de charger les examens."
-            );
-
-        } finally {
-            setChargementExamens(false);
-            setExamensCharges(true);
-        }
-    }, [requeteAPI]);
 
     // ==================================================
     // CHARGEMENT INITIAL
     // ==================================================
 
     useEffect(() => {
+
         chargerFormation();
 
     }, [chargerFormation]);
@@ -567,13 +597,16 @@ function EspaceApprentissage() {
     const totalLecons = lecons.length;
 
     const leconsTerminees = lecons.filter((lecon) => {
+
         return (
             progressions[Number(lecon.id)]?.statut ===
             "terminee"
         );
+
     }).length;
 
     const leconsCommencees = lecons.filter((lecon) => {
+
         const progression =
             progressions[Number(lecon.id)];
 
@@ -582,6 +615,7 @@ function EspaceApprentissage() {
             progression.progression > 0 &&
             progression.statut !== "terminee"
         );
+
     }).length;
 
     const pourcentage = totalLecons > 0
@@ -599,6 +633,7 @@ function EspaceApprentissage() {
     // ==================================================
 
     const selectionnerLecon = (lecon) => {
+
         if (!lecon) return;
 
         setLeconActive(lecon);
@@ -606,6 +641,8 @@ function EspaceApprentissage() {
         setSidebarOpen(false);
 
         setMessage("");
+
+        setErreur("");
 
         window.scrollTo({
             top: 0,
@@ -618,15 +655,17 @@ function EspaceApprentissage() {
     // ==================================================
 
     const terminerLecon = async () => {
-        if (!leconActive) return;
 
-        if (validationEnCours) return;
+        if (!leconActive || validationEnCours) return;
 
         setValidationEnCours(true);
+
         setMessage("");
+
         setErreur("");
 
         try {
+
             // ------------------------------------------
             // VÉRIFICATION DU VISIONNAGE VIDÉO
             // ------------------------------------------
@@ -636,11 +675,13 @@ function EspaceApprentissage() {
             ).toLowerCase();
 
             if (typeContenu === "video") {
+
                 const visionnageData = await requeteAPI(
                     `/api/progression/visionnage/${leconActive.id}`
                 );
 
                 if (!visionnageData.valide) {
+
                     throw new Error(
                         visionnageData.message ||
                         "Vous devez terminer le visionnage de cette vidéo avant de valider la leçon."
@@ -682,10 +723,10 @@ function EspaceApprentissage() {
                 "Félicitations ! Votre leçon a été terminée et enregistrée."
             );
 
-            // Recharger les données depuis PostgreSQL.
             await chargerProgression();
 
         } catch (error) {
+
             console.error(
                 "Erreur validation leçon :",
                 error
@@ -694,6 +735,7 @@ function EspaceApprentissage() {
             setErreur(error.message);
 
         } finally {
+
             setValidationEnCours(false);
         }
     };
@@ -703,6 +745,7 @@ function EspaceApprentissage() {
     // ==================================================
 
     const allerLeconPrecedente = () => {
+
         if (!leconActive) return;
 
         const index = lecons.findIndex(
@@ -721,6 +764,7 @@ function EspaceApprentissage() {
     // ==================================================
 
     const allerLeconSuivante = () => {
+
         if (!leconActive) return;
 
         const index = lecons.findIndex(
@@ -739,7 +783,9 @@ function EspaceApprentissage() {
     // ==================================================
 
     const passerExamen = (exercice) => {
+
         if (!toutesLeconsTerminees) {
+
             setErreur(
                 "Vous devez terminer toutes les leçons avant de passer l'examen."
             );
@@ -757,8 +803,10 @@ function EspaceApprentissage() {
     // ==================================================
 
     if (loading) {
+
         return (
             <div className="espace-loading">
+
                 <RefreshCw
                     size={35}
                     className="loading-icon"
@@ -767,6 +815,7 @@ function EspaceApprentissage() {
                 <p>
                     Chargement de votre formation...
                 </p>
+
             </div>
         );
     }
@@ -776,11 +825,15 @@ function EspaceApprentissage() {
     // ==================================================
 
     if (erreur && !formation) {
+
         return (
             <div className="espace-erreur">
+
                 <AlertCircle size={40} />
 
-                <h2>Impossible de charger la formation</h2>
+                <h2>
+                    Impossible de charger la formation
+                </h2>
 
                 <p>{erreur}</p>
 
@@ -797,6 +850,7 @@ function EspaceApprentissage() {
                     <RefreshCw size={18} />
                     Réessayer
                 </button>
+
             </div>
         );
     }
@@ -822,11 +876,10 @@ function EspaceApprentissage() {
     // ==================================================
 
     return (
+
         <div className="espace-apprentissage">
 
-            {/* ==========================================
-                EN-TÊTE
-            ========================================== */}
+            {/* EN-TÊTE */}
 
             <header className="apprentissage-header">
 
@@ -839,6 +892,7 @@ function EspaceApprentissage() {
                 </button>
 
                 <div className="formation-titre-header">
+
                     <GraduationCap size={23} />
 
                     <div>
@@ -852,6 +906,7 @@ function EspaceApprentissage() {
                             Espace d'apprentissage
                         </span>
                     </div>
+
                 </div>
 
                 <button
@@ -865,15 +920,11 @@ function EspaceApprentissage() {
 
             </header>
 
-            {/* ==========================================
-                CONTENU PRINCIPAL
-            ========================================== */}
+            {/* CONTENU PRINCIPAL */}
 
             <div className="apprentissage-container">
 
-                {/* ======================================
-                    COLONNE PRINCIPALE
-                ====================================== */}
+                {/* COLONNE PRINCIPALE */}
 
                 <main className="apprentissage-main">
 
@@ -884,6 +935,7 @@ function EspaceApprentissage() {
                         <div className="progression-titre">
 
                             <div>
+
                                 <h2>
                                     <BookOpen size={21} />
                                     Progression de la formation
@@ -893,6 +945,7 @@ function EspaceApprentissage() {
                                     Suivez votre avancement
                                     dans cette formation.
                                 </p>
+
                             </div>
 
                             <strong>
@@ -941,17 +994,21 @@ function EspaceApprentissage() {
                     {/* MESSAGES */}
 
                     {erreur && (
+
                         <div className="apprentissage-message erreur">
                             <AlertCircle size={19} />
                             {erreur}
                         </div>
+
                     )}
 
                     {message && (
+
                         <div className="apprentissage-message succes">
                             <CheckCircle size={19} />
                             {message}
                         </div>
+
                     )}
 
                     {/* LEÇONS */}
@@ -963,6 +1020,7 @@ function EspaceApprentissage() {
                             <div className="lecon-entete">
 
                                 <div>
+
                                     <span className="lecon-chapitre">
                                         {leconActive.chapitre_titre ||
                                             "Chapitre"}
@@ -972,13 +1030,16 @@ function EspaceApprentissage() {
                                         {leconActive.titre ||
                                             "Leçon sans titre"}
                                     </h2>
+
                                 </div>
 
                                 {leconEstTerminee && (
+
                                     <span className="badge-terminee">
                                         <CheckCircle size={16} />
                                         Terminée
                                     </span>
+
                                 )}
 
                             </div>
@@ -999,11 +1060,13 @@ function EspaceApprentissage() {
                             <div className="lecon-informations">
 
                                 {leconActive.duree_minutes && (
+
                                     <span>
                                         <Clock size={17} />
                                         {leconActive.duree_minutes}
                                         {" "}minutes
                                     </span>
+
                                 )}
 
                                 <span>
@@ -1035,6 +1098,7 @@ function EspaceApprentissage() {
                                         disabled={validationEnCours}
                                     >
                                         {validationEnCours ? (
+
                                             <>
                                                 <RefreshCw
                                                     size={18}
@@ -1042,11 +1106,14 @@ function EspaceApprentissage() {
                                                 />
                                                 Enregistrement...
                                             </>
+
                                         ) : (
+
                                             <>
                                                 <CheckCircle size={18} />
                                                 Terminer cette leçon
                                             </>
+
                                         )}
                                     </button>
 
@@ -1104,15 +1171,14 @@ function EspaceApprentissage() {
 
                     )}
 
-                    {/* ==================================
-                        EXAMENS
-                    ================================== */}
+                    {/* EXAMENS */}
 
                     <section className="examens-section">
 
                         <div className="examens-entete">
 
                             <div>
+
                                 <h2>
                                     <ClipboardCheck size={22} />
                                     Examens et évaluations
@@ -1122,6 +1188,7 @@ function EspaceApprentissage() {
                                     Évaluez vos connaissances
                                     à la fin de votre formation.
                                 </p>
+
                             </div>
 
                             <span className="examens-compteur">
@@ -1139,6 +1206,7 @@ function EspaceApprentissage() {
                                 <Lock size={28} />
 
                                 <div>
+
                                     <h3>
                                         Examens verrouillés
                                     </h3>
@@ -1153,6 +1221,7 @@ function EspaceApprentissage() {
                                         {leconsTerminees} / {totalLecons}
                                         {" "}leçon(s) terminée(s)
                                     </strong>
+
                                 </div>
 
                             </div>
@@ -1162,23 +1231,29 @@ function EspaceApprentissage() {
                         {/* CHARGEMENT */}
 
                         {chargementExamens && (
+
                             <div className="examens-loading">
+
                                 <RefreshCw
                                     size={21}
                                     className="loading-icon"
                                 />
 
                                 Chargement des examens...
+
                             </div>
+
                         )}
 
                         {/* ERREUR EXAMENS */}
 
                         {erreurExamens && (
+
                             <div className="examens-erreur">
                                 <AlertCircle size={18} />
                                 {erreurExamens}
                             </div>
+
                         )}
 
                         {/* LISTE DES EXAMENS */}
@@ -1215,17 +1290,21 @@ function EspaceApprentissage() {
                                                 <div className="examen-details">
 
                                                     {exercice.duree_minutes && (
+
                                                         <span>
                                                             <Clock size={15} />
                                                             {exercice.duree_minutes}
                                                             {" "}min
                                                         </span>
+
                                                     )}
 
                                                     {exercice.type_exercice && (
+
                                                         <span>
                                                             {exercice.type_exercice}
                                                         </span>
+
                                                     )}
 
                                                 </div>
@@ -1241,17 +1320,23 @@ function EspaceApprentissage() {
                                                     passerExamen(exercice)
                                                 }
                                             >
+
                                                 {toutesLeconsTerminees ? (
+
                                                     <>
                                                         Passer l'examen
                                                         <ChevronRight size={17} />
                                                     </>
+
                                                 ) : (
+
                                                     <>
                                                         <Lock size={16} />
                                                         Verrouillé
                                                     </>
+
                                                 )}
+
                                             </button>
 
                                         </article>
@@ -1288,9 +1373,7 @@ function EspaceApprentissage() {
 
                     </section>
 
-                    {/* ==================================
-                        HISTORIQUE
-                    ================================== */}
+                    {/* HISTORIQUE */}
 
                     <section className="historique-section">
 
@@ -1301,6 +1384,7 @@ function EspaceApprentissage() {
                             </div>
 
                             <div>
+
                                 <h3>
                                     Historique des examens
                                 </h3>
@@ -1309,6 +1393,7 @@ function EspaceApprentissage() {
                                     Consultez vos examens passés,
                                     vos notes et vos résultats.
                                 </p>
+
                             </div>
 
                         </div>
@@ -1324,9 +1409,7 @@ function EspaceApprentissage() {
 
                     </section>
 
-                    {/* ==================================
-                        CERTIFICAT
-                    ================================== */}
+                    {/* FORMATION TERMINÉE */}
 
                     {toutesLeconsTerminees && (
 
@@ -1335,6 +1418,7 @@ function EspaceApprentissage() {
                             <Award size={30} />
 
                             <div>
+
                                 <h3>
                                     Toutes les leçons sont terminées !
                                 </h3>
@@ -1343,6 +1427,7 @@ function EspaceApprentissage() {
                                     Vous pouvez maintenant accéder
                                     aux examens disponibles.
                                 </p>
+
                             </div>
 
                         </section>
@@ -1351,9 +1436,7 @@ function EspaceApprentissage() {
 
                 </main>
 
-                {/* ======================================
-                    BARRE LATÉRALE
-                ====================================== */}
+                {/* BARRE LATÉRALE */}
 
                 <aside
                     className={`apprentissage-sidebar ${

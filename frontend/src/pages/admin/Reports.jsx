@@ -32,9 +32,11 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
+import { API_URL } from "../../config/api";
+
 import "./Reports.css";
 
-const API_URL = "http://localhost:5000/api/admin/reports";
+const REPORTS_API = `${API_URL}/admin/reports`;
 
 const COLORS = [
   "#0866e9",
@@ -80,7 +82,7 @@ function Reports() {
         throw new Error("Votre session a expiré. Reconnectez-vous.");
       }
 
-      const response = await fetch(`${API_URL}/stats`, {
+      const response = await fetch(`${REPORTS_API}/stats`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -207,8 +209,6 @@ function Reports() {
 
         <div className="reports-page">
 
-          {/* BANNIÈRE */}
-
           <section className="reports-banner">
 
             <div className="reports-banner-icon">
@@ -244,8 +244,6 @@ function Reports() {
 
           </section>
 
-          {/* ERREUR */}
-
           {error && (
             <div className="reports-error">
               <AlertCircle size={20} />
@@ -255,8 +253,6 @@ function Reports() {
               </button>
             </div>
           )}
-
-          {/* STATISTIQUES */}
 
           <section className="reports-stats">
 
@@ -291,11 +287,7 @@ function Reports() {
 
           </section>
 
-          {/* GRAPHIQUES */}
-
           <section className="reports-charts">
-
-            {/* ÉVOLUTION */}
 
             <div className="report-panel">
 
@@ -374,8 +366,6 @@ function Reports() {
 
             </div>
 
-            {/* RÉPARTITION */}
-
             <div className="report-panel">
 
               <div className="report-panel-header">
@@ -440,8 +430,6 @@ function Reports() {
 
           </section>
 
-          {/* RAPPORTS DISPONIBLES */}
-
           <section className="reports-bottom">
 
             <div className="report-panel report-download-panel">
@@ -479,8 +467,6 @@ function Reports() {
               </div>
 
             </div>
-
-            {/* RÉSUMÉ */}
 
             <div className="report-panel">
 

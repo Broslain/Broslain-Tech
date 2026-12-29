@@ -1,6 +1,8 @@
 import { useState } from "react";
 import "./DemanderDevis.css";
 
+import { API_URL } from "../config/api";
+
 function DemanderDevis() {
   // État du formulaire
   const [form, setForm] = useState({
@@ -11,6 +13,8 @@ function DemanderDevis() {
     service: "",
     description: ""
   });
+
+  
 
   const [fichier, setFichier] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -109,8 +113,8 @@ function DemanderDevis() {
     try {
       // Envoi des données au Backend en JSON
       const response = await fetch(
-        "http://localhost:5000/api/devis",
-        {
+    `${API_URL}/devis`,
+    {
           method: "POST",
           headers: {
             "Content-Type": "application/json"

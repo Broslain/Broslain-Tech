@@ -18,14 +18,16 @@ import {
     Trash,
 } from "lucide-react";
 
+import { API_ORIGIN } from "../../config/api";
+
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 import StatCard from "../../components/admin/StatCard";
 
 import "./Articles.css";
 
-const API_URL = "http://localhost:5000/api/admin/articles";
-const SERVER_URL = "http://localhost:5000";
+const API_URL = `${API_ORIGIN}/api/admin/articles`;
+const SERVER_URL = API_ORIGIN;
 
 const initialForm = {
     titre: "",
@@ -224,6 +226,7 @@ function Articles() {
     const removeImage = () => {
         setImageFile(null);
         setImagePreview("");
+
         setForm((prev) => ({
             ...prev,
             image: "",
@@ -265,6 +268,7 @@ function Articles() {
         });
 
         setImageFile(null);
+
         setImagePreview(
             article.image ? getImageUrl(article.image) : ""
         );
