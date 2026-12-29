@@ -14,7 +14,6 @@ function DemanderDevis() {
     description: ""
   });
 
-  
 
   const [fichier, setFichier] = useState(null);
   const [loading, setLoading] = useState(false);

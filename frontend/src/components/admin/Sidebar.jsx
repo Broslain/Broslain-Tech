@@ -26,8 +26,8 @@ import {
 import { useSettings } from "../../context/SettingsContext";
  
 import { API_ORIGIN as API_URL } from "../../config/api";
-import "./Sidebar.css";
 
+import "./Sidebar.css";
 
 function Sidebar({
     isOpen = false,

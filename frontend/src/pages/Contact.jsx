@@ -37,10 +37,10 @@ const Contact = () => {
 
   // Informations de contact à personnaliser
   const CONTACT = {
-    telephone: "+235 XX XX XX XX",
+    telephone: "+235 63 12 23 43",
     email: "contact@broslaintech.com",
     adresse: "N'Djamena, Tchad",
-    whatsapp: "235XXXXXXXX",
+    whatsapp: "235 63 12 23 43",
   };
 
   const handleChange = (e) => {
@@ -359,7 +359,7 @@ const Contact = () => {
                       id="telephone"
                       type="tel"
                       name="telephone"
-                      placeholder="+235 ..."
+                      placeholder="+235 XX XX XX XX"
                       value={formData.telephone}
                       onChange={handleChange}
                       maxLength={30}

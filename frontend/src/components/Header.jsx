@@ -19,7 +19,7 @@ export default function Header() {
         <header>
             <div className="topbar">
                 <span>✉ contact@broslaintech.com</span>
-                <span>☎ +235 66 00 00 00</span>
+                <span>☎ +235 63 12 23 43</span>
                 <span>📍 N'Djamena, Tchad</span>
 
                 <div className="socials">
