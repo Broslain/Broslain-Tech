@@ -1,6 +1,8 @@
+﻿
 const jwt = require("jsonwebtoken");
-const crypto = require("crypto");
 require("dotenv").config();
+
+const db = require("../config/database");
 
 const {
     isSessionValid
@@ -12,21 +14,23 @@ const {
 
 const authenticateToken = async (req, res, next) => {
     try {
-        console.log("\n========== AUTHENTIFICATION ==========");
 
-        // 1. Vérifier la présence du token
+        // 1. VÃ©rifier la prÃ©sence du token
+
         const authHeader = req.headers.authorization;
 
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            console.log("ERREUR : Token absent.");
-
+        if (
+            !authHeader ||
+            typeof authHeader !== "string" ||
+            !/^Bearer\s+/i.test(authHeader)
+        ) {
             return res.status(401).json({
                 success: false,
                 message: "Authentification requise."
             });
         }
 
-        const token = authHeader.substring(7).trim();
+        const token = authHeader.replace(/^Bearer\s+/i, "").trim();
 
         if (!token) {
             return res.status(401).json({
@@ -35,94 +39,193 @@ const authenticateToken = async (req, res, next) => {
             });
         }
 
-        // 2. Vérifier la configuration JWT
-        if (!process.env.JWT_SECRET) {
-            console.error("ERREUR : JWT_SECRET absent du fichier .env");
+
+        // 2. VÃ©rifier la configuration JWT
+
+        const jwtSecret = process.env.JWT_SECRET;
+
+        if (
+            !jwtSecret ||
+            typeof jwtSecret !== "string" ||
+            jwtSecret.length < 32
+        ) {
+            console.error(
+                "JWT_SECRET absent ou trop court."
+            );
 
             return res.status(500).json({
                 success: false,
-                message: "Configuration de sécurité incorrecte."
+                message: "Configuration de sÃ©curitÃ© incorrecte."
             });
         }
 
-        // 3. Comparer l'empreinte de la clé JWT
-        const fingerprint = crypto
-            .createHash("sha256")
-            .update(process.env.JWT_SECRET)
-            .digest("hex")
-            .substring(0, 12);
 
-        console.log("VERIFY SECRET FINGERPRINT :", fingerprint);
+        // 3. VÃ©rifier la signature et l'expiration JWT
 
-        // 4. Vérifier le JWT
         let decoded;
 
         try {
+
             decoded = jwt.verify(
                 token,
-                process.env.JWT_SECRET,
+                jwtSecret,
                 {
-                    algorithms: ["HS256"]
+                    algorithms: ["HS256"],
+                    clockTolerance: 0
                 }
             );
 
-            console.log("JWT VALIDE");
-            console.log("Utilisateur :", decoded.id);
-            console.log("Rôle :", decoded.role);
-            console.log("Session :", decoded.jti);
-
         } catch (jwtError) {
-            console.error("ÉCHEC JWT");
-            console.error("Type :", jwtError.name);
-            console.error("Message :", jwtError.message);
 
             return res.status(401).json({
                 success: false,
-                message: "Échec de vérification du token JWT."
+                message: "Token invalide ou expirÃ©."
             });
         }
 
-        // 5. Vérifier les informations du token
-        if (!decoded.id || !decoded.jti || !decoded.role) {
-            console.log("ERREUR : Informations JWT manquantes.");
 
+        // 4. VÃ©rifier la structure du JWT
+
+        if (
+            !decoded ||
+            typeof decoded !== "object" ||
+            Array.isArray(decoded)
+        ) {
             return res.status(401).json({
                 success: false,
                 message: "Token utilisateur invalide."
             });
         }
 
-        // 6. Vérifier la session dans PostgreSQL
-        console.log("Vérification de la session PostgreSQL...");
+        const userId = Number(decoded.id);
+
+        if (
+            !Number.isSafeInteger(userId) ||
+            userId <= 0
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Identifiant utilisateur invalide."
+            });
+        }
+
+        if (
+            typeof decoded.jti !== "string" ||
+            decoded.jti.trim().length === 0 ||
+            decoded.jti.length > 100
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Identifiant de session invalide."
+            });
+        }
+
+        if (
+            !Number.isInteger(decoded.iat) ||
+            !Number.isInteger(decoded.exp) ||
+            decoded.exp <= decoded.iat
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Dates du token invalides."
+            });
+        }
+
+
+        // 5. VÃ©rifier la session PostgreSQL
 
         const validSession = await isSessionValid(
-            decoded.id,
+            userId,
             decoded.jti
         );
 
         if (!validSession) {
-            console.log("SESSION INVALIDE OU EXPIRÉE");
 
             return res.status(401).json({
                 success: false,
-                message: "Cette session a expiré ou a été révoquée."
+                message: "Cette session a expirÃ© ou a Ã©tÃ© rÃ©voquÃ©e."
             });
         }
 
-        // 7. Enregistrer l'utilisateur dans req.user
+
+        // 6. VÃ©rifier que le compte existe toujours
+
+        const userResult = await db.query(
+            `
+            SELECT
+                id,
+                role,
+                statut
+            FROM users
+            WHERE id = $1
+            LIMIT 1
+            `,
+            [userId]
+        );
+
+        if (userResult.rows.length === 0) {
+
+            return res.status(401).json({
+                success: false,
+                message: "Ce compte n'existe plus."
+            });
+        }
+
+        const user = userResult.rows[0];
+
+
+        // 7. VÃ©rifier le statut du compte
+
+        const statut = String(user.statut || "")
+            .toLowerCase()
+            .trim();
+
+        if (statut !== "actif") {
+
+            return res.status(403).json({
+                success: false,
+                message: "Votre compte est inactif ou bloquÃ©."
+            });
+        }
+
+
+        // 8. RÃ©cupÃ©rer le rÃ´le actuel depuis PostgreSQL
+
+        const role = String(user.role || "")
+            .toLowerCase()
+            .trim();
+
+        if (
+            !["admin", "administrateur", "user"].includes(role)
+        ) {
+
+            return res.status(403).json({
+                success: false,
+                message: "RÃ´le utilisateur invalide."
+            });
+        }
+
+
+        // 9. Enregistrer les informations actualisÃ©es
+
         req.user = {
-            id: decoded.id,
-            role: decoded.role,
+            id: user.id,
+            role,
+            statut,
             sessionId: decoded.jti
         };
 
-        console.log("AUTHENTIFICATION RÉUSSIE");
-        console.log("=====================================\n");
+
+        // 10. Continuer vers la route protÃ©gÃ©e
 
         return next();
 
     } catch (error) {
-        console.error("ERREUR AUTHENTIFICATION :", error);
+
+        console.error(
+            "Erreur authentification :",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
@@ -139,6 +242,7 @@ const authenticateToken = async (req, res, next) => {
 const requireAdmin = (req, res, next) => {
 
     if (!req.user) {
+
         return res.status(401).json({
             success: false,
             message: "Authentification requise."
@@ -150,9 +254,10 @@ const requireAdmin = (req, res, next) => {
         .trim();
 
     if (!["admin", "administrateur"].includes(role)) {
+
         return res.status(403).json({
             success: false,
-            message: "Accès réservé aux administrateurs."
+            message: "AccÃ¨s rÃ©servÃ© aux administrateurs."
         });
     }
 

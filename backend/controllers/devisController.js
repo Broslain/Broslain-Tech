@@ -5,6 +5,87 @@ const {
 } = require("../services/notificationService");
 
 // ======================================================
+// CONFIGURATION ET VALIDATION
+// ======================================================
+
+const LIMITES = Object.freeze({
+    nom: 150,
+    email: 150,
+    telephone: 30,
+    entreprise: 150,
+    service: 150,
+    description: 5000
+});
+
+const STATUTS_AUTORISES = Object.freeze([
+    "en_attente",
+    "accepte",
+    "refuse",
+    "termine"
+]);
+
+const MAX_ID = 2147483647;
+
+const estObjetValide = (objet) =>
+    objet !== null &&
+    typeof objet === "object" &&
+    !Array.isArray(objet);
+
+const estTexteValide = (valeur, longueurMax) =>
+    typeof valeur === "string" &&
+    valeur.trim().length > 0 &&
+    valeur.trim().length <= longueurMax;
+
+const validerIdentifiant = (id) => {
+    const valeur = String(id ?? "");
+
+    if (!/^[1-9]\d*$/.test(valeur)) {
+        return false;
+    }
+
+    const nombre = Number(valeur);
+
+    return (
+        Number.isSafeInteger(nombre) &&
+        nombre <= MAX_ID
+    );
+};
+
+const emailValide = (email) => {
+    if (typeof email !== "string") {
+        return false;
+    }
+
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+};
+
+const telephoneValide = (telephone) => {
+    if (typeof telephone !== "string") {
+        return false;
+    }
+
+    const valeur = telephone.trim();
+
+    return (
+        valeur.length >= 6 &&
+        valeur.length <= LIMITES.telephone &&
+        /^[0-9+\s().-]+$/.test(valeur)
+    );
+};
+
+const normaliserStatut = (statut) => {
+    if (typeof statut !== "string") {
+        return null;
+    }
+
+    const valeur = statut.trim();
+
+    return STATUTS_AUTORISES.includes(valeur)
+        ? valeur
+        : null;
+};
+
+// ======================================================
 // NOTIFICATION ADMIN
 // ======================================================
 
@@ -26,6 +107,13 @@ const notifierAdmin = async (notification) => {
 
 exports.createDevis = async (req, res) => {
     try {
+        if (!estObjetValide(req.body)) {
+            return res.status(400).json({
+                success: false,
+                message: "Données envoyées invalides."
+            });
+        }
+
         const {
             nom,
             email,
@@ -35,18 +123,62 @@ exports.createDevis = async (req, res) => {
             description
         } = req.body;
 
+        // Champs obligatoires
+
         if (
-            !nom?.trim() ||
-            !email?.trim() ||
-            !telephone?.trim() ||
-            !service?.trim() ||
-            !description?.trim()
+            !estTexteValide(nom, LIMITES.nom) ||
+            !estTexteValide(email, LIMITES.email) ||
+            !estTexteValide(telephone, LIMITES.telephone) ||
+            !estTexteValide(service, LIMITES.service) ||
+            !estTexteValide(description, LIMITES.description)
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Veuillez remplir les champs obligatoires."
+                message: "Veuillez remplir correctement les champs obligatoires."
             });
         }
+
+        // Validation email
+
+        if (!emailValide(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Adresse e-mail invalide."
+            });
+        }
+
+        // Validation téléphone
+
+        if (!telephoneValide(telephone)) {
+            return res.status(400).json({
+                success: false,
+                message: "Numéro de téléphone invalide."
+            });
+        }
+
+        // Validation entreprise facultative
+
+        if (
+            entreprise !== undefined &&
+            entreprise !== null &&
+            entreprise !== "" &&
+            !estTexteValide(entreprise, LIMITES.entreprise)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Nom de l'entreprise invalide."
+            });
+        }
+
+        const nomNettoye = nom.trim();
+        const emailNettoye = email.trim().toLowerCase();
+        const telephoneNettoye = telephone.trim();
+        const entrepriseNettoyee =
+            typeof entreprise === "string" && entreprise.trim()
+                ? entreprise.trim()
+                : null;
+        const serviceNettoye = service.trim();
+        const descriptionNettoyee = description.trim();
 
         const result = await db.query(
             `
@@ -59,24 +191,22 @@ exports.createDevis = async (req, res) => {
                 description,
                 statut
             )
-
             VALUES ($1, $2, $3, $4, $5, $6, 'en_attente')
-
             RETURNING *
             `,
             [
-                nom.trim(),
-                email.trim().toLowerCase(),
-                telephone.trim(),
-                entreprise?.trim() || null,
-                service.trim(),
-                description.trim()
+                nomNettoye,
+                emailNettoye,
+                telephoneNettoye,
+                entrepriseNettoyee,
+                serviceNettoye,
+                descriptionNettoyee
             ]
         );
 
         const devis = result.rows[0];
 
-        // NOTIFICATION AUTOMATIQUE ADMIN
+        // Notification automatique administrateur
 
         await notifierAdmin({
             type: "devis",
@@ -96,11 +226,14 @@ exports.createDevis = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("ERREUR CRÉATION DEVIS :", error);
+        console.error(
+            "ERREUR CRÉATION DEVIS :",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
-            message: "Erreur création devis."
+            message: "Une erreur est survenue lors de la création du devis."
         });
     }
 };
@@ -126,11 +259,14 @@ exports.getDevis = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("ERREUR RÉCUPÉRATION DEVIS :", error);
+        console.error(
+            "ERREUR RÉCUPÉRATION DEVIS :",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
-            message: "Erreur récupération devis."
+            message: "Erreur lors de la récupération des devis."
         });
     }
 };
@@ -142,13 +278,22 @@ exports.getDevis = async (req, res) => {
 
 exports.getDevisById = async (req, res) => {
     try {
+        const { id } = req.params;
+
+        if (!validerIdentifiant(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Identifiant de devis invalide."
+            });
+        }
+
         const result = await db.query(
             `
             SELECT *
             FROM devis
             WHERE id = $1
             `,
-            [req.params.id]
+            [Number(id)]
         );
 
         if (!result.rowCount) {
@@ -164,32 +309,44 @@ exports.getDevisById = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("ERREUR DÉTAIL DEVIS :", error);
+        console.error(
+            "ERREUR DÉTAIL DEVIS :",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
-            message: "Erreur récupération devis."
+            message: "Erreur lors de la récupération du devis."
         });
     }
 };
 
 // ======================================================
 // 4. MODIFIER LE STATUT D'UN DEVIS
-// PATCH /api/devis/:id
+// PUT /api/devis/:id
 // ======================================================
 
 exports.updateDevis = async (req, res) => {
     try {
-        const { statut } = req.body;
+        const { id } = req.params;
 
-        const statutsAutorises = [
-            "en_attente",
-            "accepte",
-            "refuse",
-            "termine"
-        ];
+        if (!validerIdentifiant(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Identifiant de devis invalide."
+            });
+        }
 
-        if (!statutsAutorises.includes(statut)) {
+        if (!estObjetValide(req.body)) {
+            return res.status(400).json({
+                success: false,
+                message: "Données envoyées invalides."
+            });
+        }
+
+        const statut = normaliserStatut(req.body.statut);
+
+        if (!statut) {
             return res.status(400).json({
                 success: false,
                 message: "Statut invalide."
@@ -203,7 +360,10 @@ exports.updateDevis = async (req, res) => {
             WHERE id = $2
             RETURNING *
             `,
-            [statut, req.params.id]
+            [
+                statut,
+                Number(id)
+            ]
         );
 
         if (!result.rowCount) {
@@ -220,11 +380,14 @@ exports.updateDevis = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("ERREUR MODIFICATION DEVIS :", error);
+        console.error(
+            "ERREUR MODIFICATION DEVIS :",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
-            message: "Erreur modification devis."
+            message: "Erreur lors de la modification du devis."
         });
     }
 };
@@ -236,13 +399,22 @@ exports.updateDevis = async (req, res) => {
 
 exports.deleteDevis = async (req, res) => {
     try {
+        const { id } = req.params;
+
+        if (!validerIdentifiant(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Identifiant de devis invalide."
+            });
+        }
+
         const result = await db.query(
             `
             DELETE FROM devis
             WHERE id = $1
             RETURNING id
             `,
-            [req.params.id]
+            [Number(id)]
         );
 
         if (!result.rowCount) {
@@ -258,11 +430,14 @@ exports.deleteDevis = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("ERREUR SUPPRESSION DEVIS :", error);
+        console.error(
+            "ERREUR SUPPRESSION DEVIS :",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
-            message: "Erreur suppression devis."
+            message: "Erreur lors de la suppression du devis."
         });
     }
 };

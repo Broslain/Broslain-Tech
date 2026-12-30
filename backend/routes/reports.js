@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -8,33 +9,62 @@ const {
   requireAdmin,
 } = require("../middleware/authMiddleware");
 
+// ======================================
+// AUTHENTIFICATION ET AUTORISATION
+// ======================================
+
 router.use(authenticateToken, requireAdmin);
+
+// ======================================
+// LISTE BLANCHE DES TABLES AUTORISÉES
+// ======================================
+
+const TABLES_AUTORISEES = Object.freeze({
+  users: "users",
+  products: "products",
+  formations: "formations",
+  contacts: "contacts",
+  devis: "devis",
+});
+
+// ======================================
+// VALIDATION DU NOM DE TABLE
+// ======================================
+
+function getAuthorizedTable(table) {
+  if (
+    typeof table !== "string" ||
+    !Object.prototype.hasOwnProperty.call(TABLES_AUTORISEES, table)
+  ) {
+    return null;
+  }
+
+  return TABLES_AUTORISEES[table];
+}
 
 // ======================================
 // OUTIL : COMPTER LES ENREGISTREMENTS
 // ======================================
 
 async function countTable(table) {
-  const tablesAutorisees = [
-    "users",
-    "products",
-    "formations",
-    "contacts",
-    "devis",
-  ];
+  const authorizedTable = getAuthorizedTable(table);
 
-  if (!tablesAutorisees.includes(table)) {
+  if (!authorizedTable) {
     return 0;
   }
 
   try {
     const result = await db.query(
-      `SELECT COUNT(*) AS total FROM ${table}`
+      `SELECT COUNT(*) AS total FROM "${authorizedTable}"`
     );
 
-    return Number(result.rows[0].total);
+    return Number(result.rows[0]?.total || 0);
   } catch (error) {
-    console.error(`Erreur comptage ${table}:`, error.message);
+    console.error(
+      `Erreur comptage ${authorizedTable}:`,
+      error.message
+    );
+
     return 0;
   }
 }
@@ -44,24 +74,21 @@ async function countTable(table) {
 // ======================================
 
 async function monthlyStats(table) {
-  const tablesAutorisees = [
-    "users",
-    "products",
-    "formations",
-    "contacts",
-    "devis",
-  ];
+  const authorizedTable = getAuthorizedTable(table);
 
-  if (!tablesAutorisees.includes(table)) {
+  if (!authorizedTable) {
     return [];
   }
 
   try {
     const result = await db.query(`
       SELECT
-        TO_CHAR(DATE_TRUNC('month', created_at), 'YYYY-MM') AS mois,
+        TO_CHAR(
+          DATE_TRUNC('month', created_at),
+          'YYYY-MM'
+        ) AS mois,
         COUNT(*) AS total
-      FROM ${table}
+      FROM "${authorizedTable}"
       WHERE created_at >= NOW() - INTERVAL '12 months'
       GROUP BY DATE_TRUNC('month', created_at)
       ORDER BY DATE_TRUNC('month', created_at)
@@ -72,7 +99,11 @@ async function monthlyStats(table) {
       total: Number(row.total),
     }));
   } catch (error) {
-    console.error(`Erreur statistiques ${table}:`, error.message);
+    console.error(
+      `Erreur statistiques ${authorizedTable}:`,
+      error.message
+    );
+
     return [];
   }
 }
@@ -170,7 +201,7 @@ router.get("/stats", async (req, res) => {
       repartition,
     });
   } catch (error) {
-    console.error("Erreur statistiques:", error);
+    console.error("Erreur statistiques:", error.message);
 
     return res.status(500).json({
       success: false,

@@ -1,3 +1,4 @@
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
@@ -38,9 +39,8 @@ const {
     recordLoginHistory
 } = require("../services/loginHistoryService");
 
-
 // ======================================================
-// FONCTION : ENREGISTRER UNE CONNEXION
+// ENREGISTRER UNE CONNEXION
 // ======================================================
 
 const saveLoginHistory = async (
@@ -62,7 +62,6 @@ const saveLoginHistory = async (
             req.get("user-agent") ||
             "Inconnu";
 
-        // Enregistrer l'événement dans l'historique
         await recordLoginHistory({
             userId,
             email,
@@ -72,7 +71,6 @@ const saveLoginHistory = async (
             motif
         });
 
-        // Analyser automatiquement l'événement
         await analyzeLoginEvent({
             userId,
             email,
@@ -87,7 +85,6 @@ const saveLoginHistory = async (
         );
     }
 };
-
 
 // ======================================================
 // INSCRIPTION PUBLIQUE
@@ -196,7 +193,6 @@ exports.register = async (req, res) => {
     }
 };
 
-
 // ======================================================
 // FONCTION COMMUNE DE CONNEXION
 // ======================================================
@@ -204,10 +200,6 @@ exports.register = async (req, res) => {
 const authenticateUser = async (req, res, adminOnly = false) => {
     try {
         const { email, password } = req.body;
-
-        // --------------------------------------------------
-        // 1. VÉRIFICATION DES CHAMPS
-        // --------------------------------------------------
 
         if (
             typeof email !== "string" ||
@@ -223,10 +215,6 @@ const authenticateUser = async (req, res, adminOnly = false) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        // --------------------------------------------------
-        // 2. VÉRIFICATION JWT
-        // --------------------------------------------------
-
         if (!process.env.JWT_SECRET) {
             console.error("JWT_SECRET absent du fichier .env");
 
@@ -236,18 +224,10 @@ const authenticateUser = async (req, res, adminOnly = false) => {
             });
         }
 
-        // --------------------------------------------------
-        // 3. ADRESSE IP
-        // --------------------------------------------------
-
         const ip =
             req.ip ||
             req.socket?.remoteAddress ||
             "unknown";
-
-        // --------------------------------------------------
-        // 4. VÉRIFIER LES TENTATIVES
-        // --------------------------------------------------
 
         const attemptCheck = await checkLoginAttempts(
             normalizedEmail,
@@ -255,7 +235,6 @@ const authenticateUser = async (req, res, adminOnly = false) => {
         );
 
         if (attemptCheck.blocked) {
-
             await saveLoginHistory(req, {
                 email: normalizedEmail,
                 statut: "echouee",
@@ -281,10 +260,6 @@ const authenticateUser = async (req, res, adminOnly = false) => {
             });
         }
 
-        // --------------------------------------------------
-        // 5. RECHERCHER L'UTILISATEUR
-        // --------------------------------------------------
-
         const result = await db.query(
             `
             SELECT
@@ -303,16 +278,8 @@ const authenticateUser = async (req, res, adminOnly = false) => {
             [normalizedEmail]
         );
 
-        // --------------------------------------------------
-        // 6. UTILISATEUR INEXISTANT
-        // --------------------------------------------------
-
         if (result.rows.length === 0) {
-
-            await recordFailedLogin(
-                normalizedEmail,
-                ip
-            );
+            await recordFailedLogin(normalizedEmail, ip);
 
             await saveLoginHistory(req, {
                 email: normalizedEmail,
@@ -328,21 +295,13 @@ const authenticateUser = async (req, res, adminOnly = false) => {
 
         const user = result.rows[0];
 
-        // --------------------------------------------------
-        // 7. VÉRIFIER LE MOT DE PASSE
-        // --------------------------------------------------
-
         const validPassword = await bcrypt.compare(
             password,
             user.password
         );
 
         if (!validPassword) {
-
-            await recordFailedLogin(
-                normalizedEmail,
-                ip
-            );
+            await recordFailedLogin(normalizedEmail, ip);
 
             await saveLoginHistory(req, {
                 userId: user.id,
@@ -357,16 +316,11 @@ const authenticateUser = async (req, res, adminOnly = false) => {
             });
         }
 
-        // --------------------------------------------------
-        // 8. VÉRIFIER LE RÔLE
-        // --------------------------------------------------
-
         const role = String(user.role || "")
             .trim()
             .toLowerCase();
 
         if (!["admin", "user"].includes(role)) {
-
             await saveLoginHistory(req, {
                 userId: user.id,
                 email: normalizedEmail,
@@ -380,12 +334,7 @@ const authenticateUser = async (req, res, adminOnly = false) => {
             });
         }
 
-        // --------------------------------------------------
-        // 9. CONNEXION ADMINISTRATEUR UNIQUEMENT
-        // --------------------------------------------------
-
         if (adminOnly && role !== "admin") {
-
             await saveLoginHistory(req, {
                 userId: user.id,
                 email: normalizedEmail,
@@ -399,14 +348,9 @@ const authenticateUser = async (req, res, adminOnly = false) => {
             });
         }
 
-        // --------------------------------------------------
-        // 10. VÉRIFIER LE STATUT DU COMPTE
-        // --------------------------------------------------
-
         if (
             String(user.statut || "").toLowerCase().trim() !== "actif"
         ) {
-
             await saveLoginHistory(req, {
                 userId: user.id,
                 email: normalizedEmail,
@@ -420,21 +364,9 @@ const authenticateUser = async (req, res, adminOnly = false) => {
             });
         }
 
-        // --------------------------------------------------
-        // 11. DURÉE DE SESSION
-        // --------------------------------------------------
-
         const sessionDuration = await getSessionDuration();
 
-        // --------------------------------------------------
-        // 12. IDENTIFIANT UNIQUE DE SESSION
-        // --------------------------------------------------
-
         const tokenId = crypto.randomUUID();
-
-        // --------------------------------------------------
-        // 13. GÉNÉRER LE TOKEN JWT
-        // --------------------------------------------------
 
         const token = jwt.sign(
             {
@@ -453,28 +385,23 @@ const authenticateUser = async (req, res, adminOnly = false) => {
             Date.now() + sessionDuration * 60 * 1000
         );
 
-        // --------------------------------------------------
-        // 14. ENREGISTRER LA SESSION
-        // --------------------------------------------------
-
+        // Créer la session en base de données.
         await createSession(
             user.id,
             tokenId,
             expiresAt
         );
 
-        // --------------------------------------------------
-        // 15. RÉINITIALISER LES TENTATIVES
-        // --------------------------------------------------
-
-        await resetLoginAttempts(
-            normalizedEmail,
-            ip
-        );
-
-        // --------------------------------------------------
-        // 16. ENREGISTRER LA CONNEXION RÉUSSIE
-        // --------------------------------------------------
+        // Réinitialiser les tentatives sans compromettre
+        // une connexion dont la session est déjà créée.
+        try {
+            await resetLoginAttempts(normalizedEmail, ip);
+        } catch (resetError) {
+            console.error(
+                "Session créée, mais impossible de réinitialiser les tentatives :",
+                resetError.message
+            );
+        }
 
         await saveLoginHistory(req, {
             userId: user.id,
@@ -484,10 +411,6 @@ const authenticateUser = async (req, res, adminOnly = false) => {
                 ? "Connexion administrateur réussie."
                 : "Connexion réussie."
         });
-
-        // --------------------------------------------------
-        // 17. RETOURNER LES INFORMATIONS
-        // --------------------------------------------------
 
         return res.status(200).json({
             success: true,
@@ -515,7 +438,6 @@ const authenticateUser = async (req, res, adminOnly = false) => {
     }
 };
 
-
 // ======================================================
 // CONNEXION PUBLIQUE
 // ======================================================
@@ -524,7 +446,6 @@ exports.login = async (req, res) => {
     return authenticateUser(req, res, false);
 };
 
-
 // ======================================================
 // CONNEXION ADMINISTRATEUR
 // ======================================================
@@ -532,7 +453,6 @@ exports.login = async (req, res) => {
 exports.loginAdmin = async (req, res) => {
     return authenticateUser(req, res, true);
 };
-
 
 // ======================================================
 // DÉCONNEXION SESSION ACTUELLE
@@ -564,7 +484,6 @@ exports.logout = async (req, res) => {
     }
 };
 
-
 // ======================================================
 // DÉCONNEXION DE TOUS LES APPAREILS
 // ======================================================
@@ -594,7 +513,6 @@ exports.logoutAll = async (req, res) => {
         });
     }
 };
-
 
 // ======================================================
 // RÉCUPÉRER LES SESSIONS DE L'UTILISATEUR
@@ -629,7 +547,6 @@ exports.getMySessions = async (req, res) => {
         });
     }
 };
-
 
 // ======================================================
 // DÉCONNECTER UN APPAREIL PARTICULIER
@@ -739,7 +656,6 @@ exports.getMyProfile = async (req, res) => {
     }
 };
 
-
 // ======================================================
 // MODIFIER LES INFORMATIONS PERSONNELLES
 // ======================================================
@@ -762,7 +678,6 @@ exports.updateMyProfile = async (req, res) => {
             });
         }
 
-        // Vérification des champs obligatoires
         if (
             typeof nom !== "string" ||
             !nom.trim() ||
@@ -799,7 +714,6 @@ exports.updateMyProfile = async (req, res) => {
             });
         }
 
-        // Vérifier si l'adresse appartient déjà à un autre compte
         const existingEmail = await db.query(
             `
             SELECT id
@@ -818,7 +732,6 @@ exports.updateMyProfile = async (req, res) => {
             });
         }
 
-        // Mettre à jour le profil
         const result = await db.query(
             `
             UPDATE users
@@ -877,12 +790,13 @@ exports.updateMyProfile = async (req, res) => {
     }
 };
 
-
 // ======================================================
 // MODIFIER LE MOT DE PASSE
 // ======================================================
 
 exports.changeMyPassword = async (req, res) => {
+    let client;
+
     try {
         const userId = req.user?.id;
 
@@ -927,32 +841,10 @@ exports.changeMyPassword = async (req, res) => {
             });
         }
 
-        const result = await db.query(
-            `
-            SELECT password
-            FROM users
-            WHERE id = $1
-            LIMIT 1
-            `,
-            [userId]
-        );
-
-        if (result.rows.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Utilisateur introuvable."
-            });
-        }
-
-        const validPassword = await bcrypt.compare(
-            ancienMotDePasse,
-            result.rows[0].password
-        );
-
-        if (!validPassword) {
+        if (ancienMotDePasse === nouveauMotDePasse) {
             return res.status(400).json({
                 success: false,
-                message: "Votre ancien mot de passe est incorrect."
+                message: "Le nouveau mot de passe doit être différent de l'ancien."
             });
         }
 
@@ -961,22 +853,91 @@ exports.changeMyPassword = async (req, res) => {
             12
         );
 
-        await db.query(
-            `
-            UPDATE users
-            SET password = $1
-            WHERE id = $2
-            `,
-            [hashedPassword, userId]
-        );
+        client = await db.connect();
 
-        return res.status(200).json({
-            success: true,
-            message: "Votre mot de passe a été modifié avec succès."
-        });
+        try {
+            await client.query("BEGIN");
+
+            const result = await client.query(
+                `
+                SELECT password
+                FROM users
+                WHERE id = $1
+                FOR UPDATE
+                `,
+                [userId]
+            );
+
+            if (result.rows.length === 0) {
+                await client.query("ROLLBACK");
+
+                return res.status(404).json({
+                    success: false,
+                    message: "Utilisateur introuvable."
+                });
+            }
+
+            const validPassword = await bcrypt.compare(
+                ancienMotDePasse,
+                result.rows[0].password
+            );
+
+            if (!validPassword) {
+                await client.query("ROLLBACK");
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Votre ancien mot de passe est incorrect."
+                });
+            }
+
+            await client.query(
+                `
+                UPDATE users
+                SET password = $1
+                WHERE id = $2
+                `,
+                [hashedPassword, userId]
+            );
+
+            await client.query(
+                `
+                UPDATE user_sessions
+                SET revoked = TRUE
+                WHERE user_id = $1
+                AND revoked = FALSE
+                `,
+                [userId]
+            );
+
+            await client.query("COMMIT");
+
+            return res.status(200).json({
+                success: true,
+                message: "Votre mot de passe a été modifié. Toutes vos sessions ont été déconnectées. Veuillez vous reconnecter."
+            });
+
+        } catch (transactionError) {
+            try {
+                await client.query("ROLLBACK");
+            } catch (rollbackError) {
+                console.error(
+                    "Erreur annulation transaction mot de passe :",
+                    rollbackError.message
+                );
+            }
+
+            throw transactionError;
+
+        } finally {
+            client.release();
+        }
 
     } catch (error) {
-        console.error("ERREUR MODIFICATION MOT DE PASSE :", error);
+        console.error(
+            "ERREUR MODIFICATION MOT DE PASSE :",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
@@ -984,7 +945,6 @@ exports.changeMyPassword = async (req, res) => {
         });
     }
 };
-
 
 // ======================================================
 // RÉCUPÉRER LES PRÉFÉRENCES DE NOTIFICATIONS
@@ -1029,7 +989,6 @@ exports.getNotificationSettings = async (req, res) => {
     }
 };
 
-
 // ======================================================
 // MODIFIER LES PRÉFÉRENCES DE NOTIFICATIONS
 // ======================================================
@@ -1052,7 +1011,6 @@ exports.updateNotificationSettings = async (req, res) => {
 
         for (const field of allowedFields) {
             if (req.body[field] !== undefined) {
-
                 if (typeof req.body[field] !== "boolean") {
                     return res.status(400).json({
                         success: false,

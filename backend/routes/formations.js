@@ -4,102 +4,56 @@ const router = express.Router();
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const jwt = require("jsonwebtoken");
 
 const formationController = require("../controllers/formationController");
+
+const {
+    authenticateToken,
+    requireAdmin
+} = require("../middleware/authMiddleware");
 
 const {
     getFormations,
     getFormationById,
     createFormation,
     updateFormation,
-    deleteFormation,
+    deleteFormation
 } = formationController;
 
-// =============================================
-// AUTHENTIFICATION ADMINISTRATEUR
-// =============================================
-
-const authenticateAdmin = (req, res, next) => {
-    try {
-        const authorization = req.headers.authorization;
-
-        if (!authorization || !authorization.startsWith("Bearer ")) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentification requise.",
-            });
-        }
-
-        const token = authorization.split(" ")[1];
-
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
-
-        const user = decoded.user || decoded;
-
-        const role = user.role || user.type;
-
-        if (!["admin", "administrateur"].includes(role)) {
-            return res.status(403).json({
-                success: false,
-                message: "Accès réservé aux administrateurs.",
-            });
-        }
-
-        req.user = user;
-
-        next();
-
-    } catch (error) {
-        return res.status(401).json({
-            success: false,
-            message: "Session expirée ou token invalide.",
-        });
-    }
-};
 
 // =============================================
-// AUTHENTIFICATION FACULTATIVE
+// AUTHENTIFICATION FACULTATIVE SÉCURISÉE
 // =============================================
 
-const optionalAdminAuth = (req, res, next) => {
+const optionalAuth = (req, res, next) => {
 
+    // Par défaut, l'accès est public.
     req.publicAccess = true;
 
-    try {
-        const authorization = req.headers.authorization;
+    const authorization = req.headers.authorization;
 
-        if (
-            authorization &&
-            authorization.startsWith("Bearer ") &&
-            process.env.JWT_SECRET
-        ) {
-            const token = authorization.split(" ")[1];
-
-            const decoded = jwt.verify(
-                token,
-                process.env.JWT_SECRET
-            );
-
-            const user = decoded.user || decoded;
-
-            const role = user.role || user.type;
-
-            if (["admin", "administrateur"].includes(role)) {
-                req.user = user;
-                req.publicAccess = false;
-            }
-        }
-
-    } catch (error) {
-        req.publicAccess = true;
+    // Aucun token : consultation publique.
+    if (!authorization) {
+        return next();
     }
 
-    next();
+    // Un token est fourni : vérifier réellement
+    // sa signature, sa session et le statut du compte.
+    return authenticateToken(req, res, () => {
+
+        const role = req.user?.role;
+
+        // Seul un administrateur authentifié
+        // bénéficie de l'accès administrateur.
+        req.publicAccess = ![
+            "admin",
+            "administrateur"
+        ].includes(role);
+
+        next();
+    });
 };
+
 
 // =============================================
 // DOSSIER IMAGES
@@ -111,46 +65,59 @@ if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }
 
+
 // =============================================
-// MULTER
+// CONFIGURATION MULTER
 // =============================================
 
 const storage = multer.diskStorage({
+
     destination: (req, file, cb) => {
         cb(null, uploadDir);
     },
 
     filename: (req, file, cb) => {
-        const extension = path.extname(file.originalname).toLowerCase();
+
+        const extension = path
+            .extname(file.originalname)
+            .toLowerCase();
 
         const filename =
             `formation-${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
 
         cb(null, filename);
-    },
+    }
+
 });
 
+
 const upload = multer({
+
     storage,
 
     limits: {
-        fileSize: 5 * 1024 * 1024,
+        fileSize: 5 * 1024 * 1024
     },
 
     fileFilter: (req, file, cb) => {
+
         const allowed = [
             "image/jpeg",
             "image/png",
-            "image/webp",
+            "image/webp"
         ];
 
         if (allowed.includes(file.mimetype)) {
             return cb(null, true);
         }
 
-        cb(new Error("Format accepté : JPG, PNG ou WEBP."));
-    },
+        return cb(
+            new Error("Format accepté : JPG, PNG ou WEBP.")
+        );
+    }
+
 });
+
 
 // =============================================
 // GESTION DES ERREURS UPLOAD
@@ -165,57 +132,91 @@ const handleUpload = (req, res, next) => {
             if (error.code === "LIMIT_FILE_SIZE") {
                 return res.status(400).json({
                     success: false,
-                    message: "L'image ne doit pas dépasser 5 Mo.",
+                    message: "L'image ne doit pas dépasser 5 Mo."
                 });
             }
 
             return res.status(400).json({
                 success: false,
-                message: error.message,
+                message: error.message
             });
         }
 
         if (error) {
             return res.status(400).json({
                 success: false,
-                message: error.message,
+                message: error.message
             });
         }
 
         next();
     });
+
 };
 
-// =============================================
-// ROUTES PUBLIQUES ET CONSULTATION ADMIN
-// =============================================
-
-router.get("/", optionalAdminAuth, getFormations);
-
-router.get("/:id", optionalAdminAuth, getFormationById);
 
 // =============================================
-// ROUTES ADMINISTRATEUR
+// ROUTES PUBLIQUES
 // =============================================
+
+// Liste des formations
+// Les visiteurs voient uniquement les formations publiées.
+// Les administrateurs authentifiés peuvent accéder à leur vue admin.
+
+router.get(
+    "/",
+    optionalAuth,
+    getFormations
+);
+
+
+// Détails d'une formation
+
+router.get(
+    "/:id",
+    optionalAuth,
+    getFormationById
+);
+
+
+// =============================================
+// ROUTES ADMINISTRATEUR UNIQUEMENT
+// =============================================
+
+// Créer une formation
 
 router.post(
     "/",
-    authenticateAdmin,
+    authenticateToken,
+    requireAdmin,
     handleUpload,
     createFormation
 );
 
+
+// Modifier une formation
+
 router.put(
     "/:id",
-    authenticateAdmin,
+    authenticateToken,
+    requireAdmin,
     handleUpload,
     updateFormation
 );
 
+
+// Supprimer une formation
+
 router.delete(
     "/:id",
-    authenticateAdmin,
+    authenticateToken,
+    requireAdmin,
     deleteFormation
 );
+
+
+// =============================================
+// EXPORT
+// =============================================
 
 module.exports = router;

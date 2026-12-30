@@ -1,14 +1,26 @@
-
 require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
+
 const path = require("path");
 const fs = require("fs");
 
 const app = express();
 
 const db = require("./config/database");
+
+// ======================================
+// CONFIGURATION GÉNÉRALE
+// ======================================
+
+// À activer uniquement si le backend est derrière
+// un reverse proxy de confiance (ex : Render, Nginx).
+if (process.env.TRUST_PROXY === "1") {
+    app.set("trust proxy", 1);
+}
 
 // ======================================
 // IMPORTATION DES ROUTES
@@ -38,6 +50,24 @@ const settingsRoutes = require("./routes/settingsRoutes");
 const settingsPublicRoutes = require("./routes/settingsPublicRoutes");
 
 // ======================================
+// PROTECTION HELMET
+// ======================================
+
+app.use(
+    helmet({
+        // Permet le chargement des images publiques
+        // depuis le frontend situé sur une autre origine.
+        crossOriginResourcePolicy: {
+            policy: "cross-origin"
+        },
+
+        // API JSON : on évite d'imposer une CSP
+        // susceptible de perturber les ressources du frontend.
+        contentSecurityPolicy: false
+    })
+);
+
+// ======================================
 // CONFIGURATION CORS
 // ======================================
 
@@ -49,7 +79,9 @@ const allowedOrigins = [
 app.use(
     cors({
         origin: function (origin, callback) {
-            // Autoriser les requêtes sans origine (ex: Postman)
+
+            // Autoriser les requêtes sans origine
+            // (Postman, applications serveur, etc.).
             if (!origin || allowedOrigins.includes(origin)) {
                 return callback(null, true);
             }
@@ -78,10 +110,90 @@ app.use(
 );
 
 // ======================================
+// LIMITATION GLOBALE DES REQUÊTES API
+// ======================================
+
+const apiLimiter = rateLimit({
+
+    windowMs: 15 * 60 * 1000,
+
+    limit: 1000,
+
+    standardHeaders: "draft-8",
+
+    legacyHeaders: false,
+
+    skip: (req) => {
+        return (
+            req.method === "OPTIONS" ||
+            req.path === "/health"
+        );
+    },
+
+    message: {
+        success: false,
+        message: "Trop de requêtes. Veuillez réessayer plus tard."
+    }
+});
+
+// ======================================
+// LIMITATION DES CONNEXIONS
+// ======================================
+
+const loginLimiter = rateLimit({
+
+    windowMs: 15 * 60 * 1000,
+
+    limit: 15,
+
+    standardHeaders: "draft-8",
+
+    legacyHeaders: false,
+
+    skipSuccessfulRequests: true,
+
+    message: {
+        success: false,
+        message: "Trop de tentatives de connexion. Réessayez dans 15 minutes."
+    }
+});
+
+// ======================================
+// LIMITATION DES INSCRIPTIONS
+// ======================================
+
+const registerLimiter = rateLimit({
+
+    windowMs: 60 * 60 * 1000,
+
+    limit: 5,
+
+    standardHeaders: "draft-8",
+
+    legacyHeaders: false,
+
+    message: {
+        success: false,
+        message: "Trop de demandes d'inscription. Réessayez dans une heure."
+    }
+});
+
+// Appliquer les protections avant les routes.
+app.use("/api", apiLimiter);
+
+app.use("/api/auth/login", loginLimiter);
+
+app.use("/api/auth/admin/login", loginLimiter);
+
+app.use("/api/auth/register", registerLimiter);
+
+// ======================================
 // MIDDLEWARES
 // ======================================
 
-app.use(express.json({ limit: "50mb" }));
+app.use(express.json({
+    limit: "50mb"
+}));
 
 app.use(
     express.urlencoded({
@@ -96,15 +208,38 @@ app.use(
 
 const uploadPath = path.join(__dirname, "uploads");
 
-// Créer le dossier s'il n'existe pas
+// Créer le dossier s'il n'existe pas.
 if (!fs.existsSync(uploadPath)) {
-    fs.mkdirSync(uploadPath, { recursive: true });
+    fs.mkdirSync(uploadPath, {
+        recursive: true
+    });
 }
 
-// Afficher le chemin réel au démarrage
 console.log("Dossier des images :", uploadPath);
 
-// Servir les images et autres fichiers uploadés
+// ======================================
+// SÉCURISATION DES PDF DES LEÇONS
+// ======================================
+
+// Les PDF doivent être consultés par la route sécurisée :
+// GET /api/lecons/:id/pdf
+
+app.use("/uploads/lecons", (req, res) => {
+
+    res.setHeader("Cache-Control", "no-store");
+
+    res.setHeader("X-Content-Type-Options", "nosniff");
+
+    return res.status(403).json({
+        success: false,
+        message: "Accès direct aux PDF interdit. Utilisez la route sécurisée."
+    });
+});
+
+// ======================================
+// FICHIERS UPLOADÉS PUBLICS
+// ======================================
+
 app.use(
     "/uploads",
     express.static(uploadPath)
@@ -155,7 +290,10 @@ app.use("/api/lecons", leconRoutes);
 app.use("/api/certificats", certificatRoutes);
 
 // Paiements des certificats
-app.use("/api/paiements-certificats", paiementCertificatRoutes);
+app.use(
+    "/api/paiements-certificats",
+    paiementCertificatRoutes
+);
 
 // ======================================
 // ROUTES ADMINISTRATEUR
@@ -193,6 +331,7 @@ app.use(
 // ======================================
 
 app.get("/", (req, res) => {
+
     res.json({
         success: true,
         message: "Bienvenue sur l'API Broslain Tech Academy"
@@ -204,7 +343,9 @@ app.get("/", (req, res) => {
 // ======================================
 
 app.get("/api/health", async (req, res) => {
+
     try {
+
         await db.query("SELECT NOW()");
 
         res.json({
@@ -214,7 +355,11 @@ app.get("/api/health", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Erreur PostgreSQL :", error.message);
+
+        console.error(
+            "Erreur PostgreSQL :",
+            error.message
+        );
 
         res.status(500).json({
             success: false,
@@ -228,10 +373,10 @@ app.get("/api/health", async (req, res) => {
 // ======================================
 
 app.use((req, res) => {
+
     res.status(404).json({
         success: false,
-        message: "Route introuvable",
-        route: req.originalUrl
+        message: "Route introuvable"
     });
 });
 
@@ -240,11 +385,46 @@ app.use((req, res) => {
 // ======================================
 
 app.use((error, req, res, next) => {
-    console.error("Erreur serveur :", error.message);
 
-    res.status(error.status || 500).json({
+    console.error(
+        "Erreur serveur :",
+        error.message
+    );
+
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    // Erreur CORS
+    if (error.message === "Origine non autorisée par CORS") {
+        return res.status(403).json({
+            success: false,
+            message: "Origine non autorisée."
+        });
+    }
+
+    // Erreur JSON mal formé
+    if (
+        error instanceof SyntaxError &&
+        error.status === 400 &&
+        "body" in error
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Le contenu JSON envoyé est invalide."
+        });
+    }
+
+    // Erreur interne : ne pas exposer les détails techniques.
+    const status = error.status >= 400 && error.status < 500
+        ? error.status
+        : 500;
+
+    res.status(status).json({
         success: false,
-        message: error.message || "Une erreur interne est survenue."
+        message: status === 500
+            ? "Une erreur interne est survenue."
+            : error.message
     });
 });
 
@@ -255,8 +435,13 @@ app.use((error, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
+
     console.log("---------------------------------------");
     console.log("Broslain Tech Academy API");
+    console.log("Protection Helmet : activée");
+    console.log("Rate Limiting : activé");
+    console.log("Protection CORS : activée");
+    console.log("Protection PDF : activée");
     console.log(`Port du serveur : ${PORT}`);
     console.log(`Dossier images : ${uploadPath}`);
     console.log("---------------------------------------");

@@ -1,5 +1,8 @@
 const db = require("../config/database");
 
+const path = require("path");
+const fs = require("fs");
+
 const TYPES = ["video", "pdf", "texte", "lien"];
 const STATUTS = ["publie", "brouillon"];
 
@@ -540,6 +543,157 @@ exports.deleteLecon = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Impossible de supprimer la leçon."
+        });
+    }
+};
+
+// ============================================
+// TÉLÉCHARGEMENT PDF SÉCURISÉ
+// ============================================
+
+exports.downloadLeconPdf = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!isValidId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Identifiant de leçon invalide."
+            });
+        }
+
+        const admin = isAdmin(req);
+
+        const result = await db.query(
+            `
+            SELECT
+                l.id,
+                l.titre,
+                l.type_contenu,
+                l.fichier_pdf,
+                l.statut AS lecon_statut,
+                c.statut AS chapitre_statut,
+                f.statut AS formation_statut
+
+            FROM lecons l
+
+            INNER JOIN chapitres c
+                ON c.id = l.chapitre_id
+
+            INNER JOIN formations f
+                ON f.id = c.formation_id
+
+            WHERE l.id = $1
+
+            ${admin ? "" : `
+                AND l.statut = 'publie'
+                AND c.statut = 'publie'
+                AND f.statut = 'publie'
+            `}
+            `,
+            [id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Leçon introuvable ou non accessible."
+            });
+        }
+
+        const lecon = result.rows[0];
+
+        if (
+            lecon.type_contenu !== "pdf" ||
+            !lecon.fichier_pdf
+        ) {
+            return res.status(404).json({
+                success: false,
+                message: "Aucun document PDF disponible."
+            });
+        }
+
+        const nomFichier = path.basename(
+            lecon.fichier_pdf
+        );
+
+        const dossierPDF = path.resolve(
+            __dirname,
+            "../uploads/lecons"
+        );
+
+        const cheminFichier = path.resolve(
+            dossierPDF,
+            nomFichier
+        );
+
+        if (
+            !cheminFichier.startsWith(
+                dossierPDF + path.sep
+            )
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Accès au fichier refusé."
+            });
+        }
+
+        if (
+            !fs.existsSync(cheminFichier) ||
+            !fs.statSync(cheminFichier).isFile()
+        ) {
+            return res.status(404).json({
+                success: false,
+                message: "Document PDF introuvable."
+            });
+        }
+
+        res.setHeader(
+            "Content-Type",
+            "application/pdf"
+        );
+
+        res.setHeader(
+            "Content-Disposition",
+            `inline; filename="${nomFichier}"`
+        );
+
+        res.setHeader(
+            "X-Content-Type-Options",
+            "nosniff"
+        );
+
+        res.setHeader(
+            "Cache-Control",
+            "private, no-store"
+        );
+
+        return res.sendFile(
+            cheminFichier,
+            (error) => {
+                if (error && !res.headersSent) {
+                    console.error(
+                        "ERREUR ENVOI PDF :",
+                        error
+                    );
+
+                    res.status(500).json({
+                        success: false,
+                        message: "Impossible de transmettre le PDF."
+                    });
+                }
+            }
+        );
+
+    } catch (error) {
+        console.error(
+            "ERREUR TÉLÉCHARGEMENT PDF :",
+            error
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Erreur lors du téléchargement du PDF."
         });
     }
 };

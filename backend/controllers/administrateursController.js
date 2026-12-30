@@ -1,10 +1,159 @@
 const db = require("../config/database");
 const bcrypt = require("bcryptjs");
 
+// ======================================================
+// CONFIGURATION
+// ======================================================
+
 const STATUTS_VALIDES = ["actif", "attente", "bloque"];
 
+const BCRYPT_ROUNDS = 12;
+
+// Verrou PostgreSQL partagé par les opérations administrateur
+const ADMIN_LOCK_ID = 741852963;
+
+// ======================================================
+// VALIDATION
+// ======================================================
+
 const verifierId = (id) => {
-    return Number.isInteger(Number(id)) && Number(id) > 0;
+    const numero = Number(id);
+
+    return Number.isSafeInteger(numero) && numero > 0;
+};
+
+const normaliserEmail = (email) => {
+    if (typeof email !== "string") return null;
+
+    const valeur = email.trim().toLowerCase();
+
+    if (
+        valeur.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeur)
+    ) {
+        return null;
+    }
+
+    return valeur;
+};
+
+const validerNom = (nom) => {
+    return (
+        typeof nom === "string" &&
+        nom.trim().length >= 1 &&
+        nom.trim().length <= 100
+    );
+};
+
+const validerStatut = (statut) => {
+    return STATUTS_VALIDES.includes(statut);
+};
+
+// ======================================================
+// TRANSACTION AVEC VERROU ADMINISTRATEUR
+// ======================================================
+
+const executerTransactionAdmin = async (callback) => {
+    const client = await db.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        // Empêche plusieurs opérations sensibles simultanées
+        await client.query(
+            "SELECT pg_advisory_xact_lock($1)",
+            [ADMIN_LOCK_ID]
+        );
+
+        const resultat = await callback(client);
+
+        await client.query("COMMIT");
+
+        return resultat;
+
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+
+    } finally {
+        client.release();
+    }
+};
+
+// ======================================================
+// VÉRIFIER LE NOMBRE D'ADMINISTRATEURS ACTIFS
+// ======================================================
+
+const compterAdministrateursActifs = async (client) => {
+    const result = await client.query(`
+        SELECT COUNT(*) AS total
+        FROM users
+        WHERE LOWER(role) = 'admin'
+        AND statut = 'actif'
+    `);
+
+    return Number(result.rows[0].total);
+};
+
+// ======================================================
+// VÉRIFIER QU'IL RESTERA UN ADMINISTRATEUR ACTIF
+// ======================================================
+
+const protegerDernierAdministrateur = async (client) => {
+    const total = await compterAdministrateursActifs(client);
+
+    if (total <= 1) {
+        const error = new Error(
+            "Impossible : vous devez conserver au moins un administrateur actif."
+        );
+
+        error.status = 409;
+
+        throw error;
+    }
+};
+
+// ======================================================
+// RÉVOQUER LES SESSIONS D'UN ADMINISTRATEUR
+// ======================================================
+
+const revoquerSessionsAdmin = async (client, userId) => {
+    await client.query(
+        `
+        UPDATE user_sessions
+        SET revoked = TRUE
+        WHERE user_id = $1
+        AND revoked = FALSE
+        `,
+        [userId]
+    );
+};
+
+// ======================================================
+// GESTION DES ERREURS
+// ======================================================
+
+const gererErreur = (res, error, operation) => {
+    console.error(`Erreur ${operation} :`, error);
+
+    if (error.status) {
+        return res.status(error.status).json({
+            success: false,
+            message: error.message
+        });
+    }
+
+    if (error.code === "23505") {
+        return res.status(409).json({
+            success: false,
+            message: "Cette adresse email est déjà utilisée."
+        });
+    }
+
+    return res.status(500).json({
+        success: false,
+        message: "Une erreur interne est survenue."
+    });
 };
 
 // ======================================================
@@ -13,14 +162,32 @@ const verifierId = (id) => {
 
 const getAdministrateurs = async (req, res) => {
     try {
-        const page = Math.max(parseInt(req.query.page) || 1, 1);
-        const limit = Math.min(Math.max(parseInt(req.query.limit) || 8, 1), 100);
+        const page = Math.max(
+            parseInt(req.query.page, 10) || 1,
+            1
+        );
+
+        const limit = Math.min(
+            Math.max(parseInt(req.query.limit, 10) || 8, 1),
+            100
+        );
+
         const offset = (page - 1) * limit;
 
-        const recherche = (req.query.recherche || "").trim();
-        const statut = (req.query.statut || "").trim();
+        const recherche =
+            typeof req.query.recherche === "string"
+                ? req.query.recherche.trim()
+                : "";
 
-        const conditions = ["LOWER(role) = 'admin'"];
+        const statut =
+            typeof req.query.statut === "string"
+                ? req.query.statut.trim()
+                : "";
+
+        const conditions = [
+            "LOWER(role) = 'admin'"
+        ];
+
         const params = [];
 
         if (recherche) {
@@ -36,24 +203,30 @@ const getAdministrateurs = async (req, res) => {
             `);
         }
 
-        if (statut && STATUTS_VALIDES.includes(statut)) {
+        if (statut && validerStatut(statut)) {
             params.push(statut);
-            conditions.push(`statut = $${params.length}`);
+
+            conditions.push(
+                `statut = $${params.length}`
+            );
         }
 
         const where = conditions.join(" AND ");
 
         const totalResult = await db.query(
-            `SELECT COUNT(*) AS total
-             FROM users
-             WHERE ${where}`,
+            `
+            SELECT COUNT(*) AS total
+            FROM users
+            WHERE ${where}
+            `,
             params
         );
 
         const total = Number(totalResult.rows[0].total);
 
         const result = await db.query(
-            `SELECT
+            `
+            SELECT
                 id,
                 nom,
                 prenom,
@@ -62,20 +235,27 @@ const getAdministrateurs = async (req, res) => {
                 role,
                 statut,
                 created_at
-             FROM users
-             WHERE ${where}
-             ORDER BY id DESC
-             LIMIT $${params.length + 1}
-             OFFSET $${params.length + 2}`,
+            FROM users
+            WHERE ${where}
+            ORDER BY id DESC
+            LIMIT $${params.length + 1}
+            OFFSET $${params.length + 2}
+            `,
             [...params, limit, offset]
         );
 
         const statsResult = await db.query(`
             SELECT
                 COUNT(*) AS total,
-                COUNT(*) FILTER (WHERE statut = 'actif') AS actifs,
-                COUNT(*) FILTER (WHERE statut = 'attente') AS attente,
-                COUNT(*) FILTER (WHERE statut = 'bloque') AS bloques
+                COUNT(*) FILTER (
+                    WHERE statut = 'actif'
+                ) AS actifs,
+                COUNT(*) FILTER (
+                    WHERE statut = 'attente'
+                ) AS attente,
+                COUNT(*) FILTER (
+                    WHERE statut = 'bloque'
+                ) AS bloques
             FROM users
             WHERE LOWER(role) = 'admin'
         `);
@@ -84,13 +264,16 @@ const getAdministrateurs = async (req, res) => {
 
         return res.status(200).json({
             success: true,
+
             users: result.rows,
+
             stats: {
                 total: Number(stats.total),
                 actifs: Number(stats.actifs),
                 attente: Number(stats.attente),
                 bloques: Number(stats.bloques)
             },
+
             pagination: {
                 page,
                 limit,
@@ -100,12 +283,11 @@ const getAdministrateurs = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Erreur getAdministrateurs :", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Impossible de charger les administrateurs."
-        });
+        return gererErreur(
+            res,
+            error,
+            "getAdministrateurs"
+        );
     }
 };
 
@@ -127,83 +309,119 @@ const createAdministrateur = async (req, res) => {
 
         const motDePasse = mot_de_passe || password;
 
-        if (!nom || !email || !motDePasse) {
+        if (!validerNom(nom)) {
             return res.status(400).json({
                 success: false,
-                message: "Le nom, l'email et le mot de passe sont obligatoires."
+                message: "Le nom est obligatoire."
             });
         }
 
-        if (String(motDePasse).length < 8) {
+        const emailNormalise = normaliserEmail(email);
+
+        if (!emailNormalise) {
             return res.status(400).json({
                 success: false,
-                message: "Le mot de passe doit contenir au moins 8 caractères."
+                message: "Adresse email invalide."
             });
         }
 
-        const emailNormalise = email.trim().toLowerCase();
+        if (
+            typeof motDePasse !== "string" ||
+            motDePasse.length < 8 ||
+            motDePasse.length > 128
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Le mot de passe doit contenir entre 8 et 128 caractères."
+            });
+        }
 
-        const existe = await db.query(
-            "SELECT id FROM users WHERE LOWER(email) = $1",
-            [emailNormalise]
+        if (statut !== undefined && !validerStatut(statut)) {
+            return res.status(400).json({
+                success: false,
+                message: "Statut invalide."
+            });
+        }
+
+        const statutFinal = statut || "actif";
+
+        const passwordHash = await bcrypt.hash(
+            motDePasse,
+            BCRYPT_ROUNDS
         );
 
-        if (existe.rows.length > 0) {
-            return res.status(409).json({
-                success: false,
-                message: "Cette adresse email existe déjà."
-            });
-        }
+        const user = await executerTransactionAdmin(
+            async (client) => {
 
-        const statutFinal = STATUTS_VALIDES.includes(statut)
-            ? statut
-            : "actif";
+                const existe = await client.query(
+                    `
+                    SELECT id
+                    FROM users
+                    WHERE LOWER(email) = $1
+                    `,
+                    [emailNormalise]
+                );
 
-        const passwordHash = await bcrypt.hash(motDePasse, 12);
+                if (existe.rows.length > 0) {
+                    const error = new Error(
+                        "Cette adresse email existe déjà."
+                    );
 
-        const result = await db.query(
-            `INSERT INTO users (
-                nom,
-                prenom,
-                telephone,
-                email,
-                password,
-                role,
-                statut
-            )
-            VALUES ($1, $2, $3, $4, $5, 'admin', $6)
-            RETURNING
-                id,
-                nom,
-                prenom,
-                telephone,
-                email,
-                role,
-                statut,
-                created_at`,
-            [
-                nom.trim(),
-                (prenom || "").trim(),
-                telephone || null,
-                emailNormalise,
-                passwordHash,
-                statutFinal
-            ]
+                    error.status = 409;
+
+                    throw error;
+                }
+
+                const result = await client.query(
+                    `
+                    INSERT INTO users (
+                        nom,
+                        prenom,
+                        telephone,
+                        email,
+                        password,
+                        role,
+                        statut
+                    )
+                    VALUES ($1, $2, $3, $4, $5, 'admin', $6)
+                    RETURNING
+                        id,
+                        nom,
+                        prenom,
+                        telephone,
+                        email,
+                        role,
+                        statut,
+                        created_at
+                    `,
+                    [
+                        nom.trim(),
+                        typeof prenom === "string"
+                            ? prenom.trim()
+                            : "",
+                        telephone || null,
+                        emailNormalise,
+                        passwordHash,
+                        statutFinal
+                    ]
+                );
+
+                return result.rows[0];
+            }
         );
 
         return res.status(201).json({
             success: true,
             message: "Administrateur créé avec succès.",
-            user: result.rows[0]
+            user
         });
 
     } catch (error) {
-        console.error("Erreur createAdministrateur :", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Erreur lors de la création de l'administrateur."
-        });
+        return gererErreur(
+            res,
+            error,
+            "createAdministrateur"
+        );
     }
 };
 
@@ -230,83 +448,129 @@ const updateAdministrateur = async (req, res) => {
             });
         }
 
-        if (!nom || !email) {
+        if (!validerNom(nom)) {
             return res.status(400).json({
                 success: false,
-                message: "Le nom et l'email sont obligatoires."
+                message: "Le nom est obligatoire."
             });
         }
 
-        const emailNormalise = email.trim().toLowerCase();
+        const emailNormalise = normaliserEmail(email);
 
-        const existe = await db.query(
-            `SELECT id
-             FROM users
-             WHERE LOWER(email) = $1
-             AND id <> $2`,
-            [emailNormalise, id]
-        );
-
-        if (existe.rows.length > 0) {
-            return res.status(409).json({
+        if (!emailNormalise) {
+            return res.status(400).json({
                 success: false,
-                message: "Cette adresse email est déjà utilisée."
+                message: "Adresse email invalide."
             });
         }
 
-        const statutFinal = STATUTS_VALIDES.includes(statut)
-            ? statut
-            : "actif";
-
-        const result = await db.query(
-            `UPDATE users
-             SET
-                nom = $1,
-                prenom = $2,
-                telephone = $3,
-                email = $4,
-                statut = $5
-             WHERE id = $6
-             AND LOWER(role) = 'admin'
-             RETURNING
-                id,
-                nom,
-                prenom,
-                telephone,
-                email,
-                role,
-                statut,
-                created_at`,
-            [
-                nom.trim(),
-                (prenom || "").trim(),
-                telephone || null,
-                emailNormalise,
-                statutFinal,
-                id
-            ]
-        );
-
-        if (result.rows.length === 0) {
-            return res.status(404).json({
+        if (statut !== undefined && !validerStatut(statut)) {
+            return res.status(400).json({
                 success: false,
-                message: "Administrateur introuvable."
+                message: "Statut invalide."
             });
         }
+
+        const user = await executerTransactionAdmin(
+            async (client) => {
+
+                const actuel = await client.query(
+                    `
+                    SELECT id, statut
+                    FROM users
+                    WHERE id = $1
+                    AND LOWER(role) = 'admin'
+                    FOR UPDATE
+                    `,
+                    [id]
+                );
+
+                if (actuel.rows.length === 0) {
+                    const error = new Error(
+                        "Administrateur introuvable."
+                    );
+
+                    error.status = 404;
+
+                    throw error;
+                }
+
+                const ancienStatut = actuel.rows[0].statut;
+                const nouveauStatut = statut ?? ancienStatut;
+
+                if (
+                    Number(req.user.id) === Number(id) &&
+                    nouveauStatut !== "actif"
+                ) {
+                    const error = new Error(
+                        "Vous ne pouvez pas désactiver votre propre compte."
+                    );
+
+                    error.status = 403;
+
+                    throw error;
+                }
+
+                if (
+                    ancienStatut === "actif" &&
+                    nouveauStatut !== "actif"
+                ) {
+                    await protegerDernierAdministrateur(client);
+                }
+
+                const result = await client.query(
+                    `
+                    UPDATE users
+                    SET
+                        nom = $1,
+                        prenom = $2,
+                        telephone = $3,
+                        email = $4,
+                        statut = $5
+                    WHERE id = $6
+                    AND LOWER(role) = 'admin'
+                    RETURNING
+                        id,
+                        nom,
+                        prenom,
+                        telephone,
+                        email,
+                        role,
+                        statut,
+                        created_at
+                    `,
+                    [
+                        nom.trim(),
+                        typeof prenom === "string"
+                            ? prenom.trim()
+                            : "",
+                        telephone || null,
+                        emailNormalise,
+                        nouveauStatut,
+                        id
+                    ]
+                );
+
+                if (nouveauStatut !== "actif") {
+                    await revoquerSessionsAdmin(client, id);
+                }
+
+                return result.rows[0];
+            }
+        );
 
         return res.status(200).json({
             success: true,
             message: "Administrateur modifié avec succès.",
-            user: result.rows[0]
+            user
         });
 
     } catch (error) {
-        console.error("Erreur updateAdministrateur :", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Erreur lors de la modification."
-        });
+        return gererErreur(
+            res,
+            error,
+            "updateAdministrateur"
+        );
     }
 };
 
@@ -326,49 +590,91 @@ const updateStatutAdministrateur = async (req, res) => {
             });
         }
 
-        if (!STATUTS_VALIDES.includes(statut)) {
+        if (!validerStatut(statut)) {
             return res.status(400).json({
                 success: false,
                 message: "Statut invalide."
             });
         }
 
-        if (Number(req.user.id) === Number(id) && statut !== "actif") {
+        if (
+            Number(req.user.id) === Number(id) &&
+            statut !== "actif"
+        ) {
             return res.status(403).json({
                 success: false,
                 message: "Vous ne pouvez pas bloquer votre propre compte."
             });
         }
 
-        const result = await db.query(
-            `UPDATE users
-             SET statut = $1
-             WHERE id = $2
-             AND LOWER(role) = 'admin'
-             RETURNING id, nom, prenom, email, role, statut`,
-            [statut, id]
-        );
+        const user = await executerTransactionAdmin(
+            async (client) => {
 
-        if (result.rows.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Administrateur introuvable."
-            });
-        }
+                const actuel = await client.query(
+                    `
+                    SELECT id, statut
+                    FROM users
+                    WHERE id = $1
+                    AND LOWER(role) = 'admin'
+                    FOR UPDATE
+                    `,
+                    [id]
+                );
+
+                if (actuel.rows.length === 0) {
+                    const error = new Error(
+                        "Administrateur introuvable."
+                    );
+
+                    error.status = 404;
+
+                    throw error;
+                }
+
+                if (
+                    actuel.rows[0].statut === "actif" &&
+                    statut !== "actif"
+                ) {
+                    await protegerDernierAdministrateur(client);
+                }
+
+                const result = await client.query(
+                    `
+                    UPDATE users
+                    SET statut = $1
+                    WHERE id = $2
+                    AND LOWER(role) = 'admin'
+                    RETURNING
+                        id,
+                        nom,
+                        prenom,
+                        email,
+                        role,
+                        statut
+                    `,
+                    [statut, id]
+                );
+
+                if (statut !== "actif") {
+                    await revoquerSessionsAdmin(client, id);
+                }
+
+                return result.rows[0];
+            }
+        );
 
         return res.status(200).json({
             success: true,
             message: "Statut modifié avec succès.",
-            user: result.rows[0]
+            user
         });
 
     } catch (error) {
-        console.error("Erreur updateStatutAdministrateur :", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Impossible de modifier le statut."
-        });
+        return gererErreur(
+            res,
+            error,
+            "updateStatutAdministrateur"
+        );
     }
 };
 
@@ -394,20 +700,58 @@ const deleteAdministrateur = async (req, res) => {
             });
         }
 
-        const result = await db.query(
-            `DELETE FROM users
-             WHERE id = $1
-             AND LOWER(role) = 'admin'
-             RETURNING id`,
-            [id]
-        );
+        await executerTransactionAdmin(
+            async (client) => {
 
-        if (result.rows.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Administrateur introuvable."
-            });
-        }
+                const actuel = await client.query(
+                    `
+                    SELECT id, statut
+                    FROM users
+                    WHERE id = $1
+                    AND LOWER(role) = 'admin'
+                    FOR UPDATE
+                    `,
+                    [id]
+                );
+
+                if (actuel.rows.length === 0) {
+                    const error = new Error(
+                        "Administrateur introuvable."
+                    );
+
+                    error.status = 404;
+
+                    throw error;
+                }
+
+                if (actuel.rows[0].statut === "actif") {
+                    await protegerDernierAdministrateur(client);
+                }
+
+                // Révoquer les sessions avant suppression
+                await revoquerSessionsAdmin(client, id);
+
+                const result = await client.query(
+                    `
+                    DELETE FROM users
+                    WHERE id = $1
+                    AND LOWER(role) = 'admin'
+                    RETURNING id
+                    `,
+                    [id]
+                );
+
+                if (result.rows.length === 0) {
+                    const error = new Error(
+                        "Administrateur introuvable."
+                    );
+
+                    error.status = 404;
+
+                    throw error;
+                }
+            }
+        );
 
         return res.status(200).json({
             success: true,
@@ -415,14 +759,17 @@ const deleteAdministrateur = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Erreur deleteAdministrateur :", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Impossible de supprimer cet administrateur."
-        });
+        return gererErreur(
+            res,
+            error,
+            "deleteAdministrateur"
+        );
     }
 };
+
+// ======================================================
+// EXPORTATION
+// ======================================================
 
 module.exports = {
     getAdministrateurs,
