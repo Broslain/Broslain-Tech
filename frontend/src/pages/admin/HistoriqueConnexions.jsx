@@ -57,11 +57,11 @@ export default function HistoriqueConnexions() {
     // AUTHENTIFICATION
     // ==================================================
 
-    const getToken = () => localStorage.getItem("token");
+    const getToken = () => localStorage.getItem("adminToken");
 
     const handleUnauthorized = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUser");
 
         window.location.href = "/admin/login";
     };
@@ -851,3 +851,4 @@ export default function HistoriqueConnexions() {
     );
 
 }
+

@@ -51,7 +51,7 @@ export default function AlertesSecurite() {
 
     const [selectedAlert, setSelectedAlert] = useState(null);
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("adminToken");
 
     // ==================================================
     // AUTHENTIFICATION
@@ -104,8 +104,8 @@ export default function AlertesSecurite() {
                 [401, 403].includes(alertsResponse.status) ||
                 [401, 403].includes(statsResponse.status)
             ) {
-                localStorage.removeItem("token");
-                localStorage.removeItem("user");
+                localStorage.removeItem("adminToken");
+                localStorage.removeItem("adminUser");
 
                 window.location.href = "/admin/login";
                 return;
@@ -751,3 +751,4 @@ export default function AlertesSecurite() {
         </div>
     );
 }
+

@@ -63,7 +63,7 @@ function AdminProfil() {
     // TOKEN
     // ==================================================
 
-    const getToken = () => localStorage.getItem("token");
+    const getToken = () => localStorage.getItem("adminToken");
 
     const getHeaders = () => ({
         Authorization: `Bearer ${getToken()}`,
@@ -746,3 +746,4 @@ function AdminProfil() {
 }
 
 export default AdminProfil;
+

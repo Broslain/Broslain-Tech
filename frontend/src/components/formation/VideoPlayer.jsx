@@ -1,3 +1,4 @@
+
 import React, {
     useCallback,
     useEffect,
@@ -114,15 +115,10 @@ function VideoPlayer({
     // --------------------------------------------------
 
     const videoRef = useRef(null);
-
     const youtubeContainerRef = useRef(null);
-
     const youtubePlayerRef = useRef(null);
-
     const heartbeatIntervalRef = useRef(null);
-
     const heartbeatEnCoursRef = useRef(false);
-
     const mountedRef = useRef(true);
 
     // --------------------------------------------------
@@ -130,17 +126,16 @@ function VideoPlayer({
     // --------------------------------------------------
 
     const [secondes, setSecondes] = useState(0);
-
-    const [secondesRequises, setSecondesRequises] =
-        useState(0);
-
+    const [secondesRequises, setSecondesRequises] = useState(0);
     const [valide, setValide] = useState(false);
-
     const [playing, setPlaying] = useState(false);
-
     const [erreur, setErreur] = useState("");
-
     const [chargement, setChargement] = useState(true);
+
+    // PDF sécurisé
+    const [pdfBlobUrl, setPdfBlobUrl] = useState("");
+    const [chargementPDF, setChargementPDF] = useState(false);
+    const [erreurPDF, setErreurPDF] = useState("");
 
     // --------------------------------------------------
     // DONNEES LEÇON
@@ -152,15 +147,13 @@ function VideoPlayer({
 
     const url = lecon?.url_video || "";
 
-    const dureeMinutes = Number(
-        lecon?.duree_minutes || 0
-    );
+    const dureeMinutes = Number(lecon?.duree_minutes || 0);
 
     const titre = lecon?.titre || "Contenu de la leçon";
 
     const description = lecon?.description || "";
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("userToken");
 
     const youtubeId = extraireYoutubeId(url);
 
@@ -202,10 +195,6 @@ function VideoPlayer({
 
     const videoUrl = obtenirUrl(url);
 
-    const pdfUrl = obtenirUrl(
-        lecon?.fichier_pdf || url
-    );
-
     // --------------------------------------------------
     // HEADERS
     // --------------------------------------------------
@@ -214,6 +203,103 @@ function VideoPlayer({
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`
     }), [token]);
+
+    // --------------------------------------------------
+    // CHARGEMENT PDF AUTHENTIFIÉ
+    // --------------------------------------------------
+
+    useEffect(() => {
+        if (!estPDF || !leconId || !token) {
+            setPdfBlobUrl("");
+            setChargementPDF(false);
+
+            if (estPDF && !token) {
+                setErreurPDF("Vous devez être connecté pour consulter ce PDF.");
+            }
+
+            return;
+        }
+
+        const controller = new AbortController();
+
+        let nouvelleUrl = "";
+
+        setChargementPDF(true);
+        setErreurPDF("");
+        setPdfBlobUrl("");
+
+        const chargerPDF = async () => {
+            try {
+                const response = await fetch(
+                    `${apiUrl.replace(/\/$/, "")}/api/lecons/${leconId}/pdf`,
+                    {
+                        method: "GET",
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        },
+                        signal: controller.signal
+                    }
+                );
+
+                if (!response.ok) {
+                    let message = "Impossible de charger le document PDF.";
+
+                    try {
+                        const data = await response.json();
+                        message = data.message || message;
+                    } catch {
+                        // La réponse n'est pas nécessairement du JSON.
+                    }
+
+                    throw new Error(message);
+                }
+
+                const blob = await response.blob();
+
+                if (
+                    blob.type &&
+                    blob.type !== "application/pdf" &&
+                    !blob.type.includes("octet-stream")
+                ) {
+                    throw new Error("Le fichier reçu n'est pas un PDF valide.");
+                }
+
+                nouvelleUrl = URL.createObjectURL(blob);
+
+                if (!controller.signal.aborted) {
+                    setPdfBlobUrl(nouvelleUrl);
+                } else {
+                    URL.revokeObjectURL(nouvelleUrl);
+                }
+
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("ERREUR CHARGEMENT PDF :", error);
+                    setErreurPDF(error.message);
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setChargementPDF(false);
+                }
+            }
+        };
+
+        chargerPDF();
+
+        return () => {
+            controller.abort();
+
+            if (nouvelleUrl) {
+                URL.revokeObjectURL(nouvelleUrl);
+            }
+        };
+
+    }, [
+        estPDF,
+        leconId,
+        token,
+        apiUrl
+    ]);
 
     // --------------------------------------------------
     // CHARGER LE VISIONNAGE
@@ -244,21 +330,12 @@ function VideoPlayer({
 
             if (!mountedRef.current) return;
 
-            setSecondes(
-                Number(data.secondes_visionnees || 0)
-            );
-
-            setSecondesRequises(
-                Number(data.secondes_requises || 0)
-            );
-
+            setSecondes(Number(data.secondes_visionnees || 0));
+            setSecondesRequises(Number(data.secondes_requises || 0));
             setValide(Boolean(data.valide));
 
         } catch (error) {
-            console.error(
-                "ERREUR CHARGEMENT VISIONNAGE :",
-                error
-            );
+            console.error("ERREUR CHARGEMENT VISIONNAGE :", error);
 
             if (mountedRef.current) {
                 setErreur(error.message);
@@ -300,10 +377,7 @@ function VideoPlayer({
             }
 
         } catch (error) {
-            console.error(
-                "ERREUR DEMARRAGE VISIONNAGE :",
-                error
-            );
+            console.error("ERREUR DEMARRAGE VISIONNAGE :", error);
 
             if (mountedRef.current) {
                 setErreur(error.message);
@@ -320,12 +394,9 @@ function VideoPlayer({
     // ENVOYER HEARTBEAT
     // --------------------------------------------------
 
-    const envoyerHeartbeat = useCallback(async (
-        lectureActive
-    ) => {
+    const envoyerHeartbeat = useCallback(async (lectureActive) => {
         if (!leconId || !token || valide) return;
 
-        // Empêcher plusieurs requêtes simultanées.
         if (heartbeatEnCoursRef.current) return;
 
         heartbeatEnCoursRef.current = true;
@@ -352,32 +423,21 @@ function VideoPlayer({
 
             if (!mountedRef.current) return;
 
-            setSecondes(
-                Number(data.secondes_visionnees || 0)
-            );
-
-            setSecondesRequises(
-                Number(data.secondes_requises || 0)
-            );
+            setSecondes(Number(data.secondes_visionnees || 0));
+            setSecondesRequises(Number(data.secondes_requises || 0));
 
             if (data.valide) {
                 setValide(true);
                 setPlaying(false);
 
                 if (heartbeatIntervalRef.current) {
-                    clearInterval(
-                        heartbeatIntervalRef.current
-                    );
-
+                    clearInterval(heartbeatIntervalRef.current);
                     heartbeatIntervalRef.current = null;
                 }
             }
 
         } catch (error) {
-            console.error(
-                "ERREUR HEARTBEAT :",
-                error
-            );
+            console.error("ERREUR HEARTBEAT :", error);
         } finally {
             heartbeatEnCoursRef.current = false;
         }
@@ -406,10 +466,7 @@ function VideoPlayer({
         heartbeatEnCoursRef.current = false;
 
         if (heartbeatIntervalRef.current) {
-            clearInterval(
-                heartbeatIntervalRef.current
-            );
-
+            clearInterval(heartbeatIntervalRef.current);
             heartbeatIntervalRef.current = null;
         }
 
@@ -433,10 +490,7 @@ function VideoPlayer({
             mountedRef.current = false;
 
             if (heartbeatIntervalRef.current) {
-                clearInterval(
-                    heartbeatIntervalRef.current
-                );
-
+                clearInterval(heartbeatIntervalRef.current);
                 heartbeatIntervalRef.current = null;
             }
 
@@ -465,10 +519,7 @@ function VideoPlayer({
     useEffect(() => {
         if (!playing || valide) {
             if (heartbeatIntervalRef.current) {
-                clearInterval(
-                    heartbeatIntervalRef.current
-                );
-
+                clearInterval(heartbeatIntervalRef.current);
                 heartbeatIntervalRef.current = null;
             }
 
@@ -483,10 +534,7 @@ function VideoPlayer({
 
         return () => {
             if (heartbeatIntervalRef.current) {
-                clearInterval(
-                    heartbeatIntervalRef.current
-                );
-
+                clearInterval(heartbeatIntervalRef.current);
                 heartbeatIntervalRef.current = null;
             }
         };
@@ -509,16 +557,10 @@ function VideoPlayer({
             }
         };
 
-        document.addEventListener(
-            "visibilitychange",
-            gererVisibilite
-        );
+        document.addEventListener("visibilitychange", gererVisibilite);
 
         return () => {
-            document.removeEventListener(
-                "visibilitychange",
-                gererVisibilite
-            );
+            document.removeEventListener("visibilitychange", gererVisibilite);
         };
     }, [
         playing,
@@ -577,10 +619,7 @@ function VideoPlayer({
             try {
                 const YT = await chargerYoutubeAPI();
 
-                if (
-                    annule ||
-                    !youtubeContainerRef.current
-                ) {
+                if (annule || !youtubeContainerRef.current) {
                     return;
                 }
 
@@ -590,9 +629,7 @@ function VideoPlayer({
 
                 youtubeContainerRef.current.innerHTML = "";
 
-                youtubeContainerRef.current.appendChild(
-                    playerElement
-                );
+                youtubeContainerRef.current.appendChild(playerElement);
 
                 youtubePlayerRef.current = new YT.Player(
                     playerElement,
@@ -616,19 +653,14 @@ function VideoPlayer({
                             onStateChange: (event) => {
                                 if (annule) return;
 
-                                if (
-                                    event.data ===
-                                    YT.PlayerState.PLAYING
-                                ) {
+                                if (event.data === YT.PlayerState.PLAYING) {
                                     setPlaying(true);
                                 } else {
                                     setPlaying(false);
 
                                     if (
-                                        event.data ===
-                                            YT.PlayerState.PAUSED ||
-                                        event.data ===
-                                            YT.PlayerState.ENDED
+                                        event.data === YT.PlayerState.PAUSED ||
+                                        event.data === YT.PlayerState.ENDED
                                     ) {
                                         envoyerHeartbeat(false);
                                     }
@@ -685,9 +717,7 @@ function VideoPlayer({
     const pourcentage = secondesRequises > 0
         ? Math.min(
             100,
-            Math.round(
-                (secondes / secondesRequises) * 100
-            )
+            Math.round((secondes / secondesRequises) * 100)
         )
         : 0;
 
@@ -700,9 +730,7 @@ function VideoPlayer({
 
         const secondesRestantes = temps % 60;
 
-        return `${minutes}:${String(
-            secondesRestantes
-        ).padStart(2, "0")}`;
+        return `${minutes}:${String(secondesRestantes).padStart(2, "0")}`;
     };
 
     // --------------------------------------------------
@@ -727,7 +755,6 @@ function VideoPlayer({
             {/* EN-TETE */}
 
             <div className="video-player-header">
-
                 <div>
                     <h2>{titre}</h2>
 
@@ -748,7 +775,6 @@ function VideoPlayer({
                         </span>
                     </div>
                 )}
-
             </div>
 
             {/* ERREUR */}
@@ -756,14 +782,11 @@ function VideoPlayer({
             {erreur && (
                 <div className="video-player-error">
                     <AlertCircle size={20} />
-
                     <span>{erreur}</span>
                 </div>
             )}
 
-            {/* ====================================== */}
             {/* VIDEO YOUTUBE */}
-            {/* ====================================== */}
 
             {estYoutube && (
                 <div
@@ -772,9 +795,7 @@ function VideoPlayer({
                 />
             )}
 
-            {/* ====================================== */}
             {/* VIDEO LOCALE */}
-            {/* ====================================== */}
 
             {estVideoLocale && (
                 <>
@@ -798,7 +819,6 @@ function VideoPlayer({
                     ) : (
                         <div className="video-player-empty">
                             <AlertCircle size={24} />
-
                             <p>
                                 Aucune vidéo n'est disponible pour cette leçon.
                             </p>
@@ -807,9 +827,7 @@ function VideoPlayer({
                 </>
             )}
 
-            {/* ====================================== */}
             {/* VIMEO */}
-            {/* ====================================== */}
 
             {estVimeo && (
                 <div className="video-player-warning">
@@ -824,35 +842,40 @@ function VideoPlayer({
                 </div>
             )}
 
-            {/* ====================================== */}
-            {/* PDF */}
-            {/* ====================================== */}
+            {/* PDF SÉCURISÉ */}
 
             {estPDF && (
                 <>
-                    {pdfUrl ? (
+                    {chargementPDF ? (
+                        <div className="video-player-empty">
+                            <FileText size={30} />
+                            <p>Chargement sécurisé du document PDF...</p>
+                        </div>
+                    ) : erreurPDF ? (
+                        <div className="video-player-error">
+                            <AlertCircle size={20} />
+                            <span>{erreurPDF}</span>
+                        </div>
+                    ) : pdfBlobUrl ? (
                         <>
                             <iframe
-                                src={pdfUrl}
+                                src={pdfBlobUrl}
                                 title={titre}
                                 className="pdf-player"
                             />
 
                             <a
-                                href={pdfUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href={pdfBlobUrl}
+                                download={`${titre.replace(/[\\/:*?"<>|]/g, "_")}.pdf`}
                                 className="video-player-download"
                             >
                                 <Download size={17} />
-
                                 Télécharger le document
                             </a>
                         </>
                     ) : (
                         <div className="video-player-empty">
                             <FileText size={30} />
-
                             <p>
                                 Aucun document PDF disponible.
                             </p>
@@ -861,9 +884,7 @@ function VideoPlayer({
                 </>
             )}
 
-            {/* ====================================== */}
             {/* TEXTE */}
-            {/* ====================================== */}
 
             {estTexte && (
                 <div className="lesson-text-content">
@@ -881,13 +902,10 @@ function VideoPlayer({
                 </div>
             )}
 
-            {/* ====================================== */}
             {/* LIEN EXTERNE */}
-            {/* ====================================== */}
 
             {estLien && (
                 <div className="video-player-empty">
-
                     <ExternalLink size={32} />
 
                     <p>
@@ -902,23 +920,17 @@ function VideoPlayer({
                             className="video-player-download"
                         >
                             <ExternalLink size={17} />
-
                             Ouvrir le contenu
                         </a>
                     )}
-
                 </div>
             )}
 
-            {/* ====================================== */}
             {/* PROGRESSION VIDEO */}
-            {/* ====================================== */}
 
             {typeContenu === "video" && (
                 <div className="video-progress-info">
-
                     <div className="video-progress-title">
-
                         <span>
                             Temps de visionnage validé
                         </span>
@@ -926,18 +938,15 @@ function VideoPlayer({
                         <strong>
                             {pourcentage} %
                         </strong>
-
                     </div>
 
                     <div className="video-progress-track">
-
                         <div
                             className="video-progress-fill"
                             style={{
                                 width: `${pourcentage}%`
                             }}
                         />
-
                     </div>
 
                     <div className="video-progress-time">
@@ -949,13 +958,11 @@ function VideoPlayer({
                     {valide ? (
                         <div className="video-success">
                             <CheckCircle size={18} />
-
                             Visionnage validé !
                         </div>
                     ) : (
                         <div className="video-waiting">
                             <Clock size={17} />
-
                             Continuez à regarder la vidéo
                             pour valider cette leçon.
                         </div>
@@ -966,18 +973,14 @@ function VideoPlayer({
                         Vous pouvez reprendre votre visionnage
                         ultérieurement.
                     </p>
-
                 </div>
             )}
 
-            {/* ====================================== */}
             {/* INFORMATION CONTENU */}
-            {/* ====================================== */}
 
             {typeContenu !== "video" && (
                 <div className="video-player-note">
                     <PlayCircle size={15} />
-
                     Consultez entièrement le contenu de cette leçon
                     avant de passer à la suivante.
                 </div>
@@ -988,3 +991,4 @@ function VideoPlayer({
 }
 
 export default VideoPlayer;
+

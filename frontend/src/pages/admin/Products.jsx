@@ -98,7 +98,7 @@ function Products() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("adminToken");
 
   // =====================================
   // CHARGEMENT DES PRODUITS
@@ -1100,3 +1100,4 @@ function Products() {
 }
 
 export default Products;
+

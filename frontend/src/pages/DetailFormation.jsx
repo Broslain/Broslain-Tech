@@ -71,7 +71,7 @@ function DetailFormation() {
     const [chapitreOuvert, setChapitreOuvert] = useState(null);
 
     const [token, setToken] = useState(
-        localStorage.getItem("token")
+        localStorage.getItem("userToken")
     );
 
     // =========================================

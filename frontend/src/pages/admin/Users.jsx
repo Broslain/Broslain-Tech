@@ -94,7 +94,7 @@ const UsersPage = () => {
   // =====================================
 
   const getHeaders = () => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("adminToken");
 
     return {
       "Content-Type": "application/json",
@@ -948,3 +948,4 @@ const UsersPage = () => {
 };
 
 export default UsersPage;
+

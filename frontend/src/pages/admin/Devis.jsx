@@ -67,7 +67,7 @@ const Devis = () => {
   // =========================================
 
   const getHeaders = () => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("adminToken");
 
     if (!token) {
       throw new Error(
@@ -1103,3 +1103,4 @@ const Devis = () => {
 };
 
 export default Devis;
+

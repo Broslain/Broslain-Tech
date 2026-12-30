@@ -46,7 +46,7 @@ function Sidebar({
     // ==================================================
 
     const fetchNotificationsCount = useCallback(async () => {
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("adminToken");
 
         if (!token) return;
 

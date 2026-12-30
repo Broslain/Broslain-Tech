@@ -35,7 +35,7 @@ import "./Chapitres.css";
 
 const UPLOAD_URL = API_ORIGIN;
 
-const getToken = () => localStorage.getItem("token");
+const getToken = () => localStorage.getItem("adminToken");
 
 const getHeaders = () => ({
     Authorization: `Bearer ${getToken()}`
@@ -142,8 +142,8 @@ function Chapitres() {
         }
 
         if (response.status === 401) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            localStorage.removeItem("adminToken");
+            localStorage.removeItem("adminUser");
 
             window.location.href = "/connexion";
 
@@ -1480,3 +1480,4 @@ function Chapitres() {
 }
 
 export default Chapitres;
+

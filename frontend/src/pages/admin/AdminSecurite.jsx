@@ -36,7 +36,7 @@ export default function AdminSecurite() {
     const [actionId, setActionId] = useState(null);
     const [confirmAll, setConfirmAll] = useState(false);
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("adminToken");
 
     // ==================================================
     // CHARGER LES SESSIONS
@@ -67,8 +67,8 @@ export default function AdminSecurite() {
             const data = await response.json();
 
             if (response.status === 401) {
-                localStorage.removeItem("token");
-                localStorage.removeItem("user");
+                localStorage.removeItem("adminToken");
+                localStorage.removeItem("adminUser");
 
                 navigate("/admin/login", { replace: true });
                 return;
@@ -128,8 +128,8 @@ export default function AdminSecurite() {
             }
 
             if (session.is_current) {
-                localStorage.removeItem("token");
-                localStorage.removeItem("user");
+                localStorage.removeItem("adminToken");
+                localStorage.removeItem("adminUser");
 
                 navigate("/admin/login", { replace: true });
                 return;
@@ -170,8 +170,8 @@ export default function AdminSecurite() {
                 throw new Error(data.message || "Impossible de déconnecter les appareils.");
             }
 
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            localStorage.removeItem("adminToken");
+            localStorage.removeItem("adminUser");
 
             navigate("/admin/login", { replace: true });
 
@@ -574,3 +574,4 @@ export default function AdminSecurite() {
         </div>
     );
 }
+

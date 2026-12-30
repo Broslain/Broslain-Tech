@@ -76,7 +76,7 @@ const getImageUrl = (image) => {
   return `${SERVER_URL}/${image.replace(/^\/+/, "")}`;
 };
 
-const getToken = () => localStorage.getItem("token");
+const getToken = () => localStorage.getItem("adminToken");
 
 // =============================================
 // COMPOSANT PRINCIPAL
@@ -1307,3 +1307,4 @@ function Formations() {
 }
 
 export default Formations;
+

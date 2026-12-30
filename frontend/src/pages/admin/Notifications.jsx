@@ -42,7 +42,7 @@ function Notifications() {
 
     const [unreadCount, setUnreadCount] = useState(0);
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("adminToken");
 
     // =====================================================
 // SUPPRIMER UNE NOTIFICATION
@@ -718,3 +718,4 @@ const deleteNotification = async (notification) => {
 }
 
 export default Notifications;
+

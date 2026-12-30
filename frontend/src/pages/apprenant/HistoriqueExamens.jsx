@@ -120,7 +120,7 @@ function HistoriqueExamens() {
     // TOKEN
     // --------------------------------------------------
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("userToken");
 
     // --------------------------------------------------
     // CHARGER L'HISTORIQUE

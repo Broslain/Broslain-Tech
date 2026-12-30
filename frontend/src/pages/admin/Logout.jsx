@@ -1,3 +1,7 @@
+// ======================================================
+// BROSLAIN TECH — DÉCONNEXION ADMINISTRATEUR
+// ======================================================
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -12,7 +16,7 @@ import {
 import Sidebar from "../../components/admin/Sidebar";
 import AdminHeader from "../../components/admin/AdminHeader";
 
-import { API_ORIGIN as API_URL } from "../../config/api";
+import { apiUrl } from "../../config/api";
 
 import "./Logout.css";
 
@@ -21,79 +25,78 @@ function Logout() {
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
 
+    // ======================================================
     // ANNULER
+    // ======================================================
+
     const handleCancel = () => {
         navigate("/admin", { replace: true });
     };
 
-    // NETTOYER LES DONNÉES
-    const clearAuthentication = () => {
-        const authKeys = [
-            "token",
+    // ======================================================
+    // NETTOYER UNIQUEMENT LA SESSION ADMIN
+    // ======================================================
+
+    const clearAdminSession = () => {
+        const adminKeys = [
             "adminToken",
-            "accessToken",
-            "user",
-            "admin",
-            "currentUser",
-            "userInfo"
+            "adminUser"
         ];
 
-        authKeys.forEach((key) => {
+        adminKeys.forEach(key => {
             localStorage.removeItem(key);
             sessionStorage.removeItem(key);
         });
     };
 
-    // DÉCONNEXION
+    // ======================================================
+    // DÉCONNEXION ADMINISTRATEUR
+    // ======================================================
+
     const handleLogout = async () => {
         if (loading) return;
 
         setLoading(true);
-        setError("");
 
         const token =
-            localStorage.getItem("token") ||
             localStorage.getItem("adminToken") ||
-            localStorage.getItem("accessToken") ||
-            sessionStorage.getItem("token") ||
-            sessionStorage.getItem("adminToken") ||
-            sessionStorage.getItem("accessToken");
+            sessionStorage.getItem("adminToken");
 
         try {
-            if (!token) {
-                throw new Error("Aucun token d'authentification trouvé.");
+            if (token) {
+                const response = await fetch(
+                    apiUrl("auth/logout"),
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                if (!response.ok) {
+                    const data = await response
+                        .json()
+                        .catch(() => ({}));
+
+                    console.error(
+                        "Erreur serveur déconnexion :",
+                        data.message
+                    );
+                }
             }
 
-            const response = await fetch(
-                `${API_URL}/api/auth/logout`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
-                    }
-                }
+        } catch (error) {
+            console.error(
+                "Erreur lors de la déconnexion :",
+                error
             );
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.message || "Impossible de terminer la session."
-                );
-            }
-
-            console.log("Déconnexion réussie :", data.message);
-
-        } catch (err) {
-            console.error("Erreur déconnexion :", err);
-
-            // Même si le serveur est indisponible,
-            // on supprime les identifiants locaux.
         } finally {
-            clearAuthentication();
+            // Ne jamais supprimer la session utilisateur
+            clearAdminSession();
 
             setLoading(false);
 
@@ -102,6 +105,10 @@ function Logout() {
             });
         }
     };
+
+    // ======================================================
+    // AFFICHAGE
+    // ======================================================
 
     return (
         <div className="logout-layout">
@@ -156,16 +163,10 @@ function Logout() {
                                 <p>
                                     Êtes-vous sûr de vouloir vous déconnecter
                                     <br />
-                                    de votre compte ?
+                                    de votre compte administrateur ?
                                 </p>
 
                                 <div className="logout-divider" />
-
-                                {error && (
-                                    <div className="logout-error">
-                                        {error}
-                                    </div>
-                                )}
 
                                 <div className="logout-actions">
 
@@ -217,3 +218,4 @@ function Logout() {
 }
 
 export default Logout;
+

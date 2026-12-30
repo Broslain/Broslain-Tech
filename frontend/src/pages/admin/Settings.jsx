@@ -47,7 +47,7 @@ import "./Settings.css";
 
 const API_BASE = String(API_URL || "http://localhost:5000").replace(/\/+$/, "");
 
-const getToken = () => localStorage.getItem("token");
+const getToken = () => localStorage.getItem("adminToken");
 
 const getAuthHeaders = () => ({
     Authorization: `Bearer ${getToken()}`,
@@ -1731,3 +1731,4 @@ function Settings({ initialTab = "general" }) {
 }
 
 export default Settings;
+

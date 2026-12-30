@@ -65,7 +65,7 @@ function AdminHeader({
     // ==================================================
 
     const getToken = () => {
-        return localStorage.getItem("token");
+        return localStorage.getItem("adminToken");
     };
 
     // ==================================================
@@ -168,14 +168,14 @@ function AdminHeader({
 
     useEffect(() => {
         try {
-            const savedUser = localStorage.getItem("user");
+            const savedUser = localStorage.getItem("adminUser");
 
             if (savedUser) {
                 setAdmin(JSON.parse(savedUser));
             }
         } catch (error) {
             console.error("Erreur utilisateur :", error);
-            localStorage.removeItem("user");
+            localStorage.removeItem("adminUser");
         }
     }, []);
 
@@ -190,14 +190,14 @@ function AdminHeader({
 useEffect(() => {
     const loadAdmin = () => {
         try {
-            const savedUser = localStorage.getItem("user");
+            const savedUser = localStorage.getItem("adminUser");
 
             if (savedUser) {
                 setAdmin(JSON.parse(savedUser));
             }
         } catch (error) {
             console.error("Erreur utilisateur :", error);
-            localStorage.removeItem("user");
+            localStorage.removeItem("adminUser");
         }
     };
 

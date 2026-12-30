@@ -17,9 +17,20 @@
     align-items: center;
     padding: 70px 8%;
     overflow: hidden;
+
+    /* Arrière-plan CSS sans image externe */
     background:
-        linear-gradient(110deg, rgba(5, 20, 48, .97), rgba(8, 66, 140, .84)),
-        url("/images/blog-banner.jpg") center/cover;
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(0, 153, 255, .35),
+            transparent 40%
+        ),
+        linear-gradient(
+            110deg,
+            #051430 0%,
+            #082f68 55%,
+            #087eea 100%
+        );
 }
 
 .blog-hero-overlay {

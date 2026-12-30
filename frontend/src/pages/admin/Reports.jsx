@@ -76,7 +76,7 @@ function Reports() {
       setLoading(true);
       setError("");
 
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem("adminToken");
 
       if (!token) {
         throw new Error("Votre session a expiré. Reconnectez-vous.");
@@ -530,3 +530,4 @@ function Reports() {
 }
 
 export default Reports;
+

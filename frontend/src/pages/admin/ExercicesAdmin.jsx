@@ -40,7 +40,7 @@ import "./ExercicesAdmin.css";
 // API_URL contient déjà /api dans la configuration centralisée.
 const API = API_URL;
 
-const getToken = () => localStorage.getItem("token");
+const getToken = () => localStorage.getItem("adminToken");
 
 const getHeaders = () => ({
     "Content-Type": "application/json",
@@ -148,8 +148,8 @@ function ExercicesAdmin() {
         }
 
         if (response.status === 401) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            localStorage.removeItem("adminToken");
+            localStorage.removeItem("adminUser");
 
             window.location.href = "/connexion";
 
@@ -1989,3 +1989,4 @@ function ExercicesAdmin() {
 }
 
 export default ExercicesAdmin;
+

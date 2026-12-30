@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -94,23 +94,21 @@ const getLevelClass = (level = "") => {
   return "level-beginner";
 };
 
+// Récupération exclusive du profil apprenant
 const getUser = () => {
-  const keys = ["user", "utilisateur", "currentUser"];
+  try {
+    const value =
+      localStorage.getItem("userUser") ||
+      sessionStorage.getItem("userUser");
 
-  for (const key of keys) {
-    try {
-      const value = localStorage.getItem(key);
+    if (!value) return null;
 
-      if (value) {
-        const parsed = JSON.parse(value);
-        return parsed?.user || parsed;
-      }
-    } catch {
-      // Ignorer les données utilisateur invalides.
-    }
+    const parsed = JSON.parse(value);
+
+    return parsed?.user || parsed;
+  } catch {
+    return null;
   }
-
-  return null;
 };
 
 // ==================================================
@@ -157,21 +155,17 @@ const FAQS = [
 export default function Formations() {
   const navigate = useNavigate();
 
-  // FORMATIONS
   const [formations, setFormations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // FILTRES
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Toutes catégories");
   const [level, setLevel] = useState("Tous niveaux");
   const [sort, setSort] = useState("recent");
 
-  // UTILISATEUR
   const [user, setUser] = useState(null);
 
-  // PROGRESSION
   const [statistiques, setStatistiques] = useState({
     total_lecons: 0,
     lecons_terminees: 0,
@@ -183,7 +177,6 @@ export default function Formations() {
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
 
-  // FAQ
   const [activeFaq, setActiveFaq] = useState(0);
 
   // ==================================================
@@ -258,7 +251,9 @@ export default function Formations() {
 
       setUser(storedUser);
 
-      const token = localStorage.getItem("token");
+      const token =
+        localStorage.getItem("userToken") ||
+        sessionStorage.getItem("userToken");
 
       if (!token) {
         setDashboardLoading(false);
@@ -287,6 +282,10 @@ export default function Formations() {
         const progressionData = await progressionResponse.json();
 
         if (!progressionResponse.ok) {
+          if (progressionResponse.status === 401) {
+            throw new Error("Votre session apprenant a expiré.");
+          }
+
           throw new Error(
             progressionData.message ||
               "Impossible de récupérer votre progression."
@@ -318,6 +317,10 @@ export default function Formations() {
         const certificatData = await certificatResponse.json();
 
         if (!certificatResponse.ok) {
+          if (certificatResponse.status === 401) {
+            throw new Error("Votre session apprenant a expiré.");
+          }
+
           throw new Error(
             certificatData.message ||
               "Impossible de récupérer vos certificats."
@@ -456,11 +459,9 @@ export default function Formations() {
     );
   };
 
+  // Déconnexion exclusivement apprenant
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("utilisateur");
-    navigate("/connexion");
+    navigate("/logout");
   };
 
   const fullName = user
@@ -915,8 +916,6 @@ export default function Formations() {
             </p>
           </div>
 
-          {/* RECHERCHE */}
-
           <div className="academy-toolbar">
             <div className="academy-search">
               <Search size={20} />
@@ -992,16 +991,12 @@ export default function Formations() {
             )}
           </div>
 
-          {/* CHARGEMENT */}
-
           {loading && (
             <div className="academy-empty">
               <div className="academy-spinner"></div>
               <p>Chargement des formations...</p>
             </div>
           )}
-
-          {/* ERREUR */}
 
           {!loading && error && (
             <div className="academy-empty academy-error">
@@ -1021,8 +1016,6 @@ export default function Formations() {
             </div>
           )}
 
-          {/* AUCUN RÉSULTAT */}
-
           {!loading &&
             !error &&
             filteredFormations.length === 0 && (
@@ -1036,8 +1029,6 @@ export default function Formations() {
                 </p>
               </div>
             )}
-
-          {/* CARTES */}
 
           {!loading &&
             !error &&

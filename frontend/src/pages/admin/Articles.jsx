@@ -82,7 +82,7 @@ function Articles() {
     // ====================================
 
     const getHeaders = () => {
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("adminToken");
 
         if (!token) {
             throw new Error("Session expirée. Veuillez vous reconnecter.");
@@ -1011,3 +1011,4 @@ function Articles() {
 }
 
 export default Articles;
+

@@ -46,7 +46,7 @@ const initialForm = {
 // ======================================================
 
 const getToken = () => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("adminToken");
 
     if (!token || token === "undefined" || token === "null") {
         return null;
@@ -1305,3 +1305,4 @@ function Administrateurs() {
 }
 
 export default Administrateurs;
+

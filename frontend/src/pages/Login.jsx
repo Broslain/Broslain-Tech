@@ -15,7 +15,6 @@ import { API_URL } from "../config/api";
 import "./Auth.css";
 
 function Login() {
-
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -30,11 +29,10 @@ function Login() {
     const [loading, setLoading] = useState(false);
 
     // ==========================================
-    // CONNEXION PUBLIQUE
+    // CONNEXION UTILISATEUR
     // ==========================================
 
     const handleSubmit = async (e) => {
-
         e.preventDefault();
 
         setMessage("");
@@ -47,17 +45,14 @@ function Login() {
         setLoading(true);
 
         try {
-
             const response = await fetch(
                 `${API_URL}/auth/login`,
                 {
                     method: "POST",
-
                     headers: {
                         "Content-Type": "application/json",
                         Accept: "application/json"
                     },
-
                     body: JSON.stringify({
                         email: email.trim().toLowerCase(),
                         password
@@ -65,11 +60,14 @@ function Login() {
                 }
             );
 
-            const data = await response.json().catch(() => ({}));
+            const data = await response
+                .json()
+                .catch(() => ({}));
 
             if (!response.ok) {
                 throw new Error(
-                    data.message || "Email ou mot de passe incorrect."
+                    data.message ||
+                    "Email ou mot de passe incorrect."
                 );
             }
 
@@ -83,8 +81,11 @@ function Login() {
                 .trim()
                 .toLowerCase();
 
-            if (!["admin", "user"].includes(role)) {
-                throw new Error("Rôle utilisateur non reconnu.");
+            // Cette page accepte uniquement les utilisateurs.
+            if (role !== "user") {
+                throw new Error(
+                    "Accès réservé aux utilisateurs. Utilisez la connexion administrateur."
+                );
             }
 
             if (data.user.statut !== "actif") {
@@ -94,32 +95,77 @@ function Login() {
             }
 
             // ==================================
-            // ENREGISTREMENT DE LA SESSION
+            // VÉRIFICATION DU JWT
             // ==================================
 
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            let payload;
 
-            localStorage.setItem("token", data.token);
+            try {
+                const parts = data.token.split(".");
+
+                if (parts.length !== 3) {
+                    throw new Error("JWT invalide");
+                }
+
+                const base64 = parts[1]
+                    .replace(/-/g, "+")
+                    .replace(/_/g, "/");
+
+                payload = JSON.parse(
+                    decodeURIComponent(
+                        atob(base64)
+                            .split("")
+                            .map(char =>
+                                "%" +
+                                char.charCodeAt(0)
+                                    .toString(16)
+                                    .padStart(2, "0")
+                            )
+                            .join("")
+                    )
+                );
+
+            } catch {
+                throw new Error("Token reçu invalide.");
+            }
+
+            if (
+                String(payload.id) !== String(data.user.id) ||
+                payload.role !== role ||
+                !payload.jti ||
+                !payload.exp ||
+                payload.exp * 1000 <= Date.now()
+            ) {
+                throw new Error(
+                    "Les informations de session ne sont pas cohérentes."
+                );
+            }
+
+            // ==================================
+            // ENREGISTREMENT SESSION UTILISATEUR
+            // ==================================
 
             localStorage.setItem(
-                "user",
+                "userToken",
+                data.token
+            );
+
+            localStorage.setItem(
+                "userUser",
                 JSON.stringify(data.user)
             );
 
-            console.log("Connexion réussie.");
-            console.log("Rôle :", role);
+            console.log("Connexion utilisateur réussie.");
 
             // ==================================
-            // REDIRECTION PUBLIQUE
+            // REDIRECTION
             // ==================================
 
-            navigate("/", {
+            navigate("/mes-formations", {
                 replace: true
             });
 
         } catch (error) {
-
             console.error("Erreur connexion :", error);
 
             setMessage(
@@ -127,11 +173,8 @@ function Login() {
             );
 
         } finally {
-
             setLoading(false);
-
         }
-
     };
 
     // ==========================================
@@ -139,7 +182,6 @@ function Login() {
     // ==========================================
 
     return (
-
         <main className="auth-page">
 
             <form
@@ -158,25 +200,17 @@ function Login() {
                 </p>
 
                 {message && (
-
                     <div className="auth-message">
-
                         <AlertCircle size={18} />
-
                         <span>{message}</span>
-
                     </div>
-
                 )}
-
-                {/* EMAIL */}
 
                 <label htmlFor="email">
                     Adresse e-mail
                 </label>
 
                 <div className="auth-input-wrapper">
-
                     <Mail size={19} />
 
                     <input
@@ -188,17 +222,13 @@ function Login() {
                         autoComplete="username"
                         required
                     />
-
                 </div>
-
-                {/* MOT DE PASSE */}
 
                 <label htmlFor="password">
                     Mot de passe
                 </label>
 
                 <div className="auth-input-wrapper">
-
                     <LockKeyhole size={19} />
 
                     <input
@@ -216,67 +246,46 @@ function Login() {
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label="Afficher ou masquer le mot de passe"
                     >
-
                         {showPassword ? (
                             <EyeOff size={19} />
                         ) : (
                             <Eye size={19} />
                         )}
-
                     </button>
-
                 </div>
-
-                {/* BOUTON */}
 
                 <button
                     type="submit"
                     disabled={loading}
                 >
-
                     {loading ? (
-
                         <>
                             <Loader2 size={19} />
                             Connexion en cours...
                         </>
-
                     ) : (
-
                         "Se connecter"
-
                     )}
-
                 </button>
 
-                {/* INSCRIPTION */}
-
                 <div className="auth-bottom">
-
                     Vous n'avez pas de compte ?
 
                     <Link to="/inscription">
                         {" "}Créer un compte
                     </Link>
-
                 </div>
 
-                {/* ACCÈS ADMIN */}
-
                 <div className="auth-admin-link">
-
                     <Link to="/admin/login">
                         Accès à l'administration
                     </Link>
-
                 </div>
 
             </form>
 
         </main>
-
     );
-
 }
 
 export default Login;

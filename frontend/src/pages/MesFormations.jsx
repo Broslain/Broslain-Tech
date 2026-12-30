@@ -1,4 +1,4 @@
-import React, {
+﻿import React, {
     useCallback,
     useEffect,
     useMemo,
@@ -27,12 +27,32 @@ import { API_ORIGIN as API_URL } from "../config/api";
 
 import "./MesFormations.css";
 
-const getToken = () => localStorage.getItem("token");
+// ==================================================
+// AUTHENTIFICATION APPRENANT
+// ==================================================
+
+const getToken = () =>
+    localStorage.getItem("userToken") ||
+    sessionStorage.getItem("userToken");
 
 const getHeaders = () => ({
     Authorization: `Bearer ${getToken()}`,
     "Content-Type": "application/json",
 });
+
+const clearUserSession = () => {
+    localStorage.removeItem("userToken");
+    localStorage.removeItem("userUser");
+    localStorage.removeItem("utilisateur");
+
+    sessionStorage.removeItem("userToken");
+    sessionStorage.removeItem("userUser");
+    sessionStorage.removeItem("utilisateur");
+};
+
+// ==================================================
+// COMPOSANT PRINCIPAL
+// ==================================================
 
 const MesFormations = () => {
     const navigate = useNavigate();
@@ -62,6 +82,7 @@ const MesFormations = () => {
 
         if (!token) {
             navigate("/connexion", {
+                replace: true,
                 state: {
                     redirect: "/mes-formations",
                 },
@@ -74,7 +95,8 @@ const MesFormations = () => {
             setChargement(true);
             setErreur("");
 
-            // Récupérer toutes les progressions
+            // RÉCUPÉRER LES PROGRESSIONS
+
             const progressionResponse = await fetch(
                 `${API_URL}/api/progression`,
                 {
@@ -83,9 +105,10 @@ const MesFormations = () => {
             );
 
             if (progressionResponse.status === 401) {
-                localStorage.removeItem("token");
+                clearUserSession();
 
                 navigate("/connexion", {
+                    replace: true,
                     state: {
                         redirect: "/mes-formations",
                     },
@@ -113,7 +136,8 @@ const MesFormations = () => {
             const progressions =
                 progressionData.progression || [];
 
-            // Récupérer les statistiques globales
+            // RÉCUPÉRER LES STATISTIQUES
+
             const statistiquesResponse = await fetch(
                 `${API_URL}/api/progression/statistiques`,
                 {
@@ -122,9 +146,10 @@ const MesFormations = () => {
             );
 
             if (statistiquesResponse.status === 401) {
-                localStorage.removeItem("token");
+                clearUserSession();
 
                 navigate("/connexion", {
+                    replace: true,
                     state: {
                         redirect: "/mes-formations",
                     },
@@ -153,7 +178,8 @@ const MesFormations = () => {
                 statistiquesData.statistiques || {}
             );
 
-            // Regrouper les leçons par formation
+            // REGROUPER LES LEÇONS PAR FORMATION
+
             const groupes = {};
 
             progressions.forEach((lecon) => {
@@ -175,7 +201,8 @@ const MesFormations = () => {
                 groupes[formationId].lecons.push(lecon);
             });
 
-            // Construire les données de chaque formation
+            // CONSTRUIRE LES DONNÉES DES FORMATIONS
+
             const formationsPreparees = Object.values(
                 groupes
             ).map((formation) => {

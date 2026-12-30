@@ -207,7 +207,7 @@ function GestionCertificats() {
 
     const notificationTimer = useRef(null);
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("adminToken");
 
     // =====================================================
     // HEADERS API
@@ -1673,3 +1673,4 @@ function GestionCertificats() {
 }
 
 export default GestionCertificats;
+

@@ -42,7 +42,7 @@ import "./GestionPaiements.css";
 
 const API = `${API_ORIGIN}/api`;
 
-const getToken = () => localStorage.getItem("token");
+const getToken = () => localStorage.getItem("adminToken");
 
 const formatMontant = (montant, devise = "XAF") => {
     return `${Number(montant || 0).toLocaleString("fr-FR")} ${devise}`;
@@ -1214,3 +1214,4 @@ function GestionPaiements() {
 }
 
 export default GestionPaiements;
+
