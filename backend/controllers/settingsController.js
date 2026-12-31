@@ -4,6 +4,17 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const { once } = require("events");
+const cloudinary = require("cloudinary").v2;
+
+// ========================================
+// CONFIGURATION CLOUDINARY
+// ========================================
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
 
 // ========================================
 // RÉCUPÉRER LES PARAMÈTRES
@@ -104,7 +115,7 @@ exports.updateSettings = async (req, res) => {
 };
 
 // ========================================
-// IMPORTER LE LOGO
+// IMPORTER LE LOGO SUR CLOUDINARY
 // ========================================
 
 exports.uploadLogo = async (req, res) => {
@@ -116,8 +127,43 @@ exports.uploadLogo = async (req, res) => {
             });
         }
 
-        const logo = `/uploads/settings/${req.file.filename}`;
+        // Vérifier la configuration Cloudinary
+        if (
+            !process.env.CLOUDINARY_CLOUD_NAME ||
+            !process.env.CLOUDINARY_API_KEY ||
+            !process.env.CLOUDINARY_API_SECRET
+        ) {
+            return res.status(500).json({
+                success: false,
+                message: "La configuration Cloudinary est incomplète."
+            });
+        }
 
+        // Envoyer directement le fichier en mémoire vers Cloudinary
+        const uploadResult = await new Promise((resolve, reject) => {
+            const stream = cloudinary.uploader.upload_stream(
+                {
+                    folder: "broslain-tech/settings",
+                    public_id: `logo-${Date.now()}`,
+                    resource_type: "image",
+                    overwrite: false
+                },
+                (error, result) => {
+                    if (error) {
+                        return reject(error);
+                    }
+
+                    resolve(result);
+                }
+            );
+
+            stream.end(req.file.buffer);
+        });
+
+        // URL HTTPS du logo hébergé sur Cloudinary
+        const logo = uploadResult.secure_url;
+
+        // Enregistrer l'URL dans PostgreSQL
         const result = await pool.query(`
             INSERT INTO platform_settings (
                 id,
@@ -148,18 +194,18 @@ exports.uploadLogo = async (req, res) => {
 
         return res.json({
             success: true,
-            message: "Logo importé avec succès.",
+            message: "Logo importé avec succès sur Cloudinary.",
             logo: result.rows[0].logo,
             settings: result.rows[0].settings,
             updatedAt: result.rows[0].updated_at
         });
 
     } catch (error) {
-        console.error("Erreur import logo :", error);
+        console.error("Erreur import Cloudinary :", error);
 
         return res.status(500).json({
             success: false,
-            message: "Impossible d'importer le logo."
+            message: "Impossible d'importer le logo sur Cloudinary."
         });
     }
 };

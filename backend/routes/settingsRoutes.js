@@ -2,8 +2,6 @@ const express = require("express");
 const router = express.Router();
 
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
 
 const {
     authenticateToken,
@@ -18,40 +16,8 @@ const {
 } = require("../controllers/settingsController");
 
 // ========================================
-// DOSSIER LOGO
+// FILTRE DES IMAGES
 // ========================================
-
-const uploadDirectory = path.join(
-    __dirname,
-    "../uploads/settings"
-);
-
-if (!fs.existsSync(uploadDirectory)) {
-    fs.mkdirSync(uploadDirectory, {
-        recursive: true
-    });
-}
-
-// ========================================
-// MULTER
-// ========================================
-
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, uploadDirectory);
-    },
-
-    filename: (req, file, cb) => {
-        const extension = path.extname(
-            file.originalname
-        ).toLowerCase();
-
-        cb(
-            null,
-            `logo-${Date.now()}${extension}`
-        );
-    }
-});
 
 const fileFilter = (req, file, cb) => {
     const allowedTypes = [
@@ -70,9 +36,16 @@ const fileFilter = (req, file, cb) => {
     }
 };
 
+// ========================================
+// CONFIGURATION MULTER
+// STOCKAGE EN MÉMOIRE
+// ========================================
+
 const upload = multer({
-    storage,
+    storage: multer.memoryStorage(),
+
     fileFilter,
+
     limits: {
         fileSize: 2 * 1024 * 1024
     }
@@ -94,7 +67,7 @@ router.get("/", getSettings);
 router.put("/", updateSettings);
 
 // ========================================
-// LOGO
+// IMPORTATION LOGO CLOUDINARY
 // ========================================
 
 router.post(

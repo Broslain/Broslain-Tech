@@ -16,11 +16,24 @@ const db = require("./config/database");
 // CONFIGURATION GÉNÉRALE
 // ======================================
 
-// À activer uniquement si le backend est derrière
-// un reverse proxy de confiance (ex : Render, Nginx).
 if (process.env.TRUST_PROXY === "1") {
     app.set("trust proxy", 1);
 }
+
+// ======================================
+// CONFIGURATION CLOUDINARY
+// ======================================
+
+const cloudinaryConfigured = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+);
+
+console.log(
+    "Cloudinary :",
+    cloudinaryConfigured ? "Configuration détectée" : "Non configuré"
+);
 
 // ======================================
 // IMPORTATION DES ROUTES
@@ -55,14 +68,10 @@ const settingsPublicRoutes = require("./routes/settingsPublicRoutes");
 
 app.use(
     helmet({
-        // Permet le chargement des images publiques
-        // depuis le frontend situé sur une autre origine.
         crossOriginResourcePolicy: {
             policy: "cross-origin"
         },
 
-        // API JSON : on évite d'imposer une CSP
-        // susceptible de perturber les ressources du frontend.
         contentSecurityPolicy: false
     })
 );
@@ -80,8 +89,6 @@ app.use(
     cors({
         origin: function (origin, callback) {
 
-            // Autoriser les requêtes sans origine
-            // (Postman, applications serveur, etc.).
             if (!origin || allowedOrigins.includes(origin)) {
                 return callback(null, true);
             }
@@ -178,7 +185,10 @@ const registerLimiter = rateLimit({
     }
 });
 
-// Appliquer les protections avant les routes.
+// ======================================
+// APPLICATION DES LIMITATIONS
+// ======================================
+
 app.use("/api", apiLimiter);
 
 app.use("/api/auth/login", loginLimiter);
@@ -208,21 +218,17 @@ app.use(
 
 const uploadPath = path.join(__dirname, "uploads");
 
-// Créer le dossier s'il n'existe pas.
 if (!fs.existsSync(uploadPath)) {
     fs.mkdirSync(uploadPath, {
         recursive: true
     });
 }
 
-console.log("Dossier des images :", uploadPath);
+console.log("Dossier des images locales :", uploadPath);
 
 // ======================================
 // SÉCURISATION DES PDF DES LEÇONS
 // ======================================
-
-// Les PDF doivent être consultés par la route sécurisée :
-// GET /api/lecons/:id/pdf
 
 app.use("/uploads/lecons", (req, res) => {
 
@@ -351,7 +357,10 @@ app.get("/api/health", async (req, res) => {
         res.json({
             success: true,
             message: "API fonctionnelle",
-            database: "PostgreSQL connecté"
+            database: "PostgreSQL connecté",
+            cloudinary: cloudinaryConfigured
+                ? "Configuration détectée"
+                : "Non configuré"
         });
 
     } catch (error) {
@@ -415,7 +424,30 @@ app.use((error, req, res, next) => {
         });
     }
 
-    // Erreur interne : ne pas exposer les détails techniques.
+    // Erreur Multer
+    if (error instanceof require("multer").MulterError) {
+
+        const status = error.code === "LIMIT_FILE_SIZE"
+            ? 413
+            : 400;
+
+        return res.status(status).json({
+            success: false,
+            message: error.code === "LIMIT_FILE_SIZE"
+                ? "Le fichier dépasse la limite de 2 Mo."
+                : "Erreur lors de l'importation du fichier."
+        });
+    }
+
+    // Erreur de format de fichier
+    if (error.message === "Format accepté : JPG, PNG ou WEBP.") {
+        return res.status(400).json({
+            success: false,
+            message: error.message
+        });
+    }
+
+    // Erreur interne
     const status = error.status >= 400 && error.status < 500
         ? error.status
         : 500;
@@ -442,6 +474,10 @@ app.listen(PORT, () => {
     console.log("Rate Limiting : activé");
     console.log("Protection CORS : activée");
     console.log("Protection PDF : activée");
+    console.log(
+        "Cloudinary :",
+        cloudinaryConfigured ? "activé" : "non configuré"
+    );
     console.log(`Port du serveur : ${PORT}`);
     console.log(`Dossier images : ${uploadPath}`);
     console.log("---------------------------------------");
