@@ -78,20 +78,40 @@ app.use(
 
 // ======================================
 // CONFIGURATION CORS
+// WEB + ANDROID + CAPACITOR
 // ======================================
 
 const allowedOrigins = [
+    // Développement local
     "http://localhost:5173",
+
+    // Application Capacitor Android
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+
+    // Site web en production
     process.env.FRONTEND_URL
 ].filter(Boolean);
+
+console.log("Origines CORS autorisées :", allowedOrigins);
 
 app.use(
     cors({
         origin: function (origin, callback) {
 
-            if (!origin || allowedOrigins.includes(origin)) {
+            // Autoriser les requêtes sans origine
+            // (certaines requêtes natives ou serveur à serveur)
+            if (!origin) {
                 return callback(null, true);
             }
+
+            // Autoriser uniquement les origines déclarées
+            if (allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            console.warn("Origine CORS refusée :", origin);
 
             return callback(
                 new Error("Origine non autorisée par CORS")
@@ -474,11 +494,14 @@ app.listen(PORT, () => {
     console.log("Rate Limiting : activé");
     console.log("Protection CORS : activée");
     console.log("Protection PDF : activée");
+
     console.log(
         "Cloudinary :",
         cloudinaryConfigured ? "activé" : "non configuré"
     );
+
     console.log(`Port du serveur : ${PORT}`);
     console.log(`Dossier images : ${uploadPath}`);
+
     console.log("---------------------------------------");
 });
