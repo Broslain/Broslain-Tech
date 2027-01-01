@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useCallback } from "react";
 
 import {
@@ -12,7 +13,6 @@ import {
     Upload,
     Save,
     Menu,
-    BarChart3,
     RefreshCw,
     Wrench,
     Clock,
@@ -22,9 +22,6 @@ import {
     Server,
     Download,
     X,
-    Sun,
-    Moon,
-    Monitor,
     Mail,
     Smartphone,
     AlertCircle,
@@ -32,6 +29,9 @@ import {
     RotateCcw,
     FileJson,
     ShieldAlert,
+    CloudDownload,
+    PackageCheck,
+    HardDriveDownload,
 } from "lucide-react";
 
 import Sidebar from "../../components/admin/Sidebar";
@@ -162,6 +162,11 @@ const tabs = [
         label: "Sauvegarde",
         icon: Database,
     },
+    {
+        id: "updates",
+        label: "Mises à jour",
+        icon: CloudDownload,
+    },
 ];
 
 // ======================================================
@@ -194,6 +199,28 @@ function Settings({ initialTab = "general" }) {
     const [apiStatus, setApiStatus] = useState("checking");
 
     const [databaseStatus, setDatabaseStatus] = useState("checking");
+
+    // ==================================================
+    // CENTRE DE MISES À JOUR ELECTRON
+    // ==================================================
+
+    const isDesktopApp = Boolean(
+        window.desktopUpdater?.isElectron
+    );
+
+    const [desktopVersion, setDesktopVersion] = useState(null);
+
+    const [latestVersion, setLatestVersion] = useState(null);
+
+    const [updateState, setUpdateState] = useState("idle");
+
+    const [downloadPercent, setDownloadPercent] = useState(0);
+
+    const [updateMessage, setUpdateMessage] = useState(
+        "Prêt à rechercher les mises à jour."
+    );
+
+    const [checkingUpdate, setCheckingUpdate] = useState(false);
 
     // ==================================================
     // SYNCHRONISER L'ONGLET AVEC LA ROUTE
@@ -271,6 +298,153 @@ function Settings({ initialTab = "general" }) {
     useEffect(() => {
         loadSettings();
     }, [loadSettings]);
+
+    // ==================================================
+    // INITIALISER LE SYSTÈME DE MISE À JOUR
+    // ==================================================
+
+    useEffect(() => {
+        if (!isDesktopApp) {
+            setUpdateMessage(
+                "Le centre de mises à jour est disponible uniquement dans l'application Windows."
+            );
+
+            return;
+        }
+
+        let unsubscribe;
+
+        const initializeUpdater = async () => {
+            try {
+                const version = await window.desktopUpdater.getVersion();
+
+                setDesktopVersion(version);
+
+                unsubscribe = window.desktopUpdater.onStatus((data) => {
+                    setUpdateState(data.state);
+
+                    if (data.version) {
+                        setLatestVersion(data.version);
+                    }
+
+                    if (data.percent !== undefined) {
+                        setDownloadPercent(data.percent);
+                    }
+
+                    if (data.message) {
+                        setUpdateMessage(data.message);
+                    }
+
+                    if (
+                        data.state === "checking" ||
+                        data.state === "available" ||
+                        data.state === "progress"
+                    ) {
+                        setCheckingUpdate(true);
+                    } else {
+                        setCheckingUpdate(false);
+                    }
+                });
+
+            } catch (error) {
+                console.error(
+                    "Initialisation updater :",
+                    error
+                );
+
+                setUpdateState("error");
+
+                setUpdateMessage(
+                    "Impossible de communiquer avec le système de mise à jour."
+                );
+            }
+        };
+
+        initializeUpdater();
+
+        return () => {
+            if (unsubscribe) {
+                unsubscribe();
+            }
+        };
+    }, [isDesktopApp]);
+
+    // ==================================================
+    // RECHERCHER UNE MISE À JOUR WINDOWS
+    // ==================================================
+
+    const checkDesktopUpdates = async () => {
+        if (!isDesktopApp) return;
+
+        setCheckingUpdate(true);
+
+        setDownloadPercent(0);
+
+        setUpdateState("checking");
+
+        setUpdateMessage(
+            "Recherche de la dernière version disponible..."
+        );
+
+        try {
+            const result =
+                await window.desktopUpdater.checkForUpdates();
+
+            if (result?.state === "error") {
+                setUpdateState("error");
+
+                setUpdateMessage(
+                    result.message || "Erreur de vérification."
+                );
+
+                setCheckingUpdate(false);
+            }
+
+        } catch (error) {
+            console.error(
+                "Vérification des mises à jour :",
+                error
+            );
+
+            setUpdateState("error");
+
+            setUpdateMessage(
+                error.message ||
+                "Impossible de rechercher les mises à jour."
+            );
+
+            setCheckingUpdate(false);
+        }
+    };
+
+    // ==================================================
+    // INSTALLER LA MISE À JOUR
+    // ==================================================
+
+    const installDesktopUpdate = async () => {
+        if (!isDesktopApp) return;
+
+        try {
+            setUpdateMessage(
+                "Préparation de l'installation et redémarrage..."
+            );
+
+            await window.desktopUpdater.installUpdate();
+
+        } catch (error) {
+            console.error(
+                "Installation mise à jour :",
+                error
+            );
+
+            setUpdateState("error");
+
+            setUpdateMessage(
+                error.message ||
+                "Impossible d'installer la mise à jour."
+            );
+        }
+    };
 
     // ==================================================
     // APPLIQUER LE THÈME ET LES COULEURS
@@ -1473,6 +1647,7 @@ function Settings({ initialTab = "general" }) {
                         ? "Traitement en cours..."
                         : "Sauvegarde de la base PostgreSQL"
                     }
+
                 </button>
 
             </div>
@@ -1488,6 +1663,347 @@ function Settings({ initialTab = "general" }) {
 
         </section>
     );
+
+    // ==================================================
+    // CENTRE DE MISES À JOUR WINDOWS
+    // ==================================================
+
+    const renderUpdates = () => {
+        const statusConfig = {
+            idle: {
+                title: "Système prêt",
+                icon: CloudDownload,
+                className: "",
+            },
+
+            checking: {
+                title: "Recherche en cours",
+                icon: RefreshCw,
+                className: "checking",
+            },
+
+            available: {
+                title: "Mise à jour disponible",
+                icon: CloudDownload,
+                className: "available",
+            },
+
+            progress: {
+                title: "Téléchargement en cours",
+                icon: Download,
+                className: "progress",
+            },
+
+            downloaded: {
+                title: "Mise à jour téléchargée",
+                icon: PackageCheck,
+                className: "downloaded",
+            },
+
+            error: {
+                title: "Erreur de mise à jour",
+                icon: AlertCircle,
+                className: "error",
+            },
+
+            "not-available": {
+                title: "Application à jour",
+                icon: CheckCircle,
+                className: "not-available",
+            },
+        };
+
+        const currentStatus =
+            statusConfig[updateState] || statusConfig.idle;
+
+        const StatusIcon = currentStatus.icon;
+
+        return (
+            <div className="settings-grid update-grid">
+
+                <section className="settings-card update-center">
+
+                    <div className="update-header">
+
+                        <div className="update-header-content">
+
+                            <div className="update-main-icon">
+                                <CloudDownload size={29} />
+                            </div>
+
+                            <div>
+                                <h3>
+                                    Centre de mises à jour
+                                </h3>
+
+                                <p>
+                                    Gérez les nouvelles versions de Broslain Tech Administration.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <span className="update-platform-badge">
+                            <Monitor size={15} />
+                            Windows Desktop
+                        </span>
+
+                    </div>
+
+                    {!isDesktopApp ? (
+                        <div className="update-browser-warning">
+
+                            <AlertCircle size={23} />
+
+                            <div>
+                                <strong>
+                                    Application Windows requise
+                                </strong>
+
+                                <p>
+                                    Le système de mise à jour automatique est
+                                    disponible uniquement dans la version
+                                    installée de Broslain Tech Administration.
+                                </p>
+                            </div>
+
+                        </div>
+                    ) : (
+                        <>
+                            <div className="update-version-grid">
+
+                                <div className="update-version-card">
+
+                                    <div className="update-version-icon">
+                                        <Monitor size={21} />
+                                    </div>
+
+                                    <div>
+                                        <small>
+                                            Version installée
+                                        </small>
+
+                                        <strong>
+                                            {desktopVersion
+                                                ? `v${desktopVersion}`
+                                                : "Chargement..."
+                                            }
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                                <div className="update-version-card">
+
+                                    <div className="update-version-icon latest">
+                                        <PackageCheck size={21} />
+                                    </div>
+
+                                    <div>
+                                        <small>
+                                            Dernière version
+                                        </small>
+
+                                        <strong>
+                                            {latestVersion
+                                                ? `v${latestVersion}`
+                                                : "Non vérifiée"
+                                            }
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div
+                                className={`update-status-box ${currentStatus.className}`}
+                            >
+
+                                <div className="update-status-icon">
+
+                                    <StatusIcon
+                                        size={25}
+                                        className={
+                                            updateState === "checking" ||
+                                            updateState === "progress"
+                                                ? "spin"
+                                                : ""
+                                        }
+                                    />
+
+                                </div>
+
+                                <div className="update-status-content">
+
+                                    <strong>
+                                        {currentStatus.title}
+                                    </strong>
+
+                                    <p>
+                                        {updateMessage}
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            {updateState === "progress" && (
+                                <div className="update-progress-container">
+
+                                    <div className="update-progress-label">
+
+                                        <span>
+                                            Téléchargement
+                                        </span>
+
+                                        <strong>
+                                            {Math.round(downloadPercent)}%
+                                        </strong>
+
+                                    </div>
+
+                                    <div className="update-progress-track">
+
+                                        <div
+                                            className="update-progress-fill"
+                                            style={{
+                                                width: `${Math.min(
+                                                    100,
+                                                    Math.max(0, downloadPercent)
+                                                )}%`,
+                                            }}
+                                        />
+
+                                    </div>
+
+                                </div>
+                            )}
+
+                            <div className="update-actions">
+
+                                <button
+                                    type="button"
+                                    className="update-check-button"
+                                    onClick={checkDesktopUpdates}
+                                    disabled={checkingUpdate}
+                                >
+
+                                    {checkingUpdate ? (
+                                        <Loader2
+                                            size={19}
+                                            className="spin"
+                                        />
+                                    ) : (
+                                        <RefreshCw size={19} />
+                                    )}
+
+                                    {checkingUpdate
+                                        ? "Vérification en cours..."
+                                        : "Rechercher une mise à jour"
+                                    }
+
+                                </button>
+
+                                {updateState === "downloaded" && (
+                                    <button
+                                        type="button"
+                                        className="update-install-button"
+                                        onClick={installDesktopUpdate}
+                                    >
+                                        <HardDriveDownload size={19} />
+
+                                        Installer et redémarrer
+
+                                    </button>
+                                )}
+
+                            </div>
+                        </>
+                    )}
+
+                </section>
+
+                <section className="settings-card update-information">
+
+                    <h3>
+                        <Info size={21} />
+                        Informations sur les mises à jour
+                    </h3>
+
+                    <div className="update-info-item">
+
+                        <div className="update-info-icon">
+                            <RefreshCw size={19} />
+                        </div>
+
+                        <div>
+                            <strong>
+                                Vérification automatique
+                            </strong>
+
+                            <p>
+                                L'application recherche automatiquement
+                                les nouvelles versions disponibles.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div className="update-info-item">
+
+                        <div className="update-info-icon">
+                            <CloudDownload size={19} />
+                        </div>
+
+                        <div>
+                            <strong>
+                                Téléchargement sécurisé
+                            </strong>
+
+                            <p>
+                                Les fichiers de mise à jour sont récupérés
+                                depuis le serveur de publication configuré
+                                pour l'application.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div className="update-info-item">
+
+                        <div className="update-info-icon">
+                            <PackageCheck size={19} />
+                        </div>
+
+                        <div>
+                            <strong>
+                                Installation et redémarrage
+                            </strong>
+
+                            <p>
+                                Une fois le téléchargement terminé,
+                                vous pouvez installer la nouvelle version
+                                et redémarrer l'application.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div className="update-security-note">
+                        <ShieldCheck size={19} />
+
+                        <span>
+                            Utilisez uniquement les mises à jour publiées
+                            officiellement pour Broslain Tech Administration.
+                        </span>
+                    </div>
+
+                </section>
+
+            </div>
+        );
+    };
 
     // ==================================================
     // AFFICHER L'ONGLET ACTIF
@@ -1515,6 +2031,9 @@ function Settings({ initialTab = "general" }) {
 
             case "backup":
                 return renderBackup();
+
+            case "updates":
+                return renderUpdates();
 
             default:
                 return renderGeneral();
@@ -1546,7 +2065,9 @@ function Settings({ initialTab = "general" }) {
                     title={
                         activeTab === "security"
                             ? "Sécurité"
-                            : "Paramètres"
+                            : activeTab === "updates"
+                                ? "Mises à jour"
+                                : "Paramètres"
                     }
                     onToggleSidebar={() =>
                         setSidebarOpen(!sidebarOpen)
@@ -1665,62 +2186,64 @@ function Settings({ initialTab = "general" }) {
 
                     {/* PIED DE PAGE */}
 
-                    <div className="settings-footer">
+                    {activeTab !== "updates" && (
+                        <div className="settings-footer">
 
-                        <div className="system-status">
+                            <div className="system-status">
 
-                            <CheckCircle size={20} />
+                                <CheckCircle size={20} />
 
-                            <strong>
-                                {apiStatus === "online"
-                                    ? "API opérationnelle"
-                                    : "Vérification du système"
+                                <strong>
+                                    {apiStatus === "online"
+                                        ? "API opérationnelle"
+                                        : "Vérification du système"
+                                    }
+                                </strong>
+
+                                <span>|</span>
+
+                                <Clock size={17} />
+
+                                <span>
+                                    Dernière modification :{" "}
+
+                                    {lastUpdated
+                                        ? new Date(lastUpdated).toLocaleString("fr-FR")
+                                        : "Non disponible"
+                                    }
+                                </span>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                className="save-button"
+                                onClick={saveSettings}
+                                disabled={
+                                    saving ||
+                                    loading ||
+                                    uploadingLogo
                                 }
-                            </strong>
+                            >
 
-                            <span>|</span>
+                                {saving ? (
+                                    <Loader2
+                                        size={19}
+                                        className="spin"
+                                    />
+                                ) : (
+                                    <Save size={19} />
+                                )}
 
-                            <Clock size={17} />
-
-                            <span>
-                                Dernière modification :{" "}
-
-                                {lastUpdated
-                                    ? new Date(lastUpdated).toLocaleString("fr-FR")
-                                    : "Non disponible"
+                                {saving
+                                    ? "Enregistrement..."
+                                    : "Enregistrer les paramètres"
                                 }
-                            </span>
+
+                            </button>
 
                         </div>
-
-                        <button
-                            type="button"
-                            className="save-button"
-                            onClick={saveSettings}
-                            disabled={
-                                saving ||
-                                loading ||
-                                uploadingLogo
-                            }
-                        >
-
-                            {saving ? (
-                                <Loader2
-                                    size={19}
-                                    className="spin"
-                                />
-                            ) : (
-                                <Save size={19} />
-                            )}
-
-                            {saving
-                                ? "Enregistrement..."
-                                : "Enregistrer les paramètres"
-                            }
-
-                        </button>
-
-                    </div>
+                    )}
 
                 </div>
 
@@ -1731,4 +2254,3 @@ function Settings({ initialTab = "general" }) {
 }
 
 export default Settings;
-
