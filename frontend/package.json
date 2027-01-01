@@ -1,18 +1,21 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "commonjs",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "electron": "electron .",
+    "build:win": "electron-builder --win nsis"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",
     "@capacitor/core": "^8.7.2",
     "@capacitor/ios": "^8.7.2",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -24,8 +27,39 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
     "oxlint": "^1.97.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "wait-on": "^9.5.1"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.broslaintech.admin",
+    "productName": "Broslain Tech Administration",
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "electron/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "electron/icon.ico",
+      "uninstallerIcon": "electron/icon.ico",
+      "installerHeaderIcon": "electron/icon.ico"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Broslain",
+      "repo": "Broslain-Tech",
+      "releaseType": "release"
+    }
   }
 }
