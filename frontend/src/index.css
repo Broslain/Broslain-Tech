@@ -1,77 +1,16 @@
+/* ======================================================
+   BROSLAIN TECH — STYLES GLOBAUX
+====================================================== */
 
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  width: 100%;
-  min-width: 320px;
-  font-family: Arial, sans-serif;
-  background: #f4f7fc;
-  color: #101b32;
-  overflow-x: hidden;
-}
-
-#root {
-  width: 100%;
-  min-height: 100vh;
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-}
-
-main {
-  width: 100%;
-  padding: 30px 4%;
-}
-
-@media (max-width: 600px) {
-  main {
-    padding: 20px 15px;
-  }
-}
-
-:root {
-    --primary-color: #0B63CE;
-    --secondary-color: #00C896;
-}
-
-:root[data-theme="light"] {
-    --background-color: #ffffff;
-    --text-color: #202938;
-    --card-background: #ffffff;
-    --border-color: #e5e7eb;
-}
-
-:root[data-theme="dark"] {
-    --background-color: #111827;
-    --text-color: #f9fafb;
-    --card-background: #1f2937;
-    --border-color: #374151;
-}
-
-body {
-    background-color: var(--background-color);
-    color: var(--text-color);
-    transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-button.primary-button {
-    background-color: var(--primary-color);
-    color: white;
-}
-
-a {
-    color: var(--primary-color);
-}
+/* ======================================================
+   VARIABLES DU THÈME
+====================================================== */
 
 :root {
     --primary-color: #0B63CE;
@@ -81,12 +20,12 @@ a {
     --text-color: #202938;
     --card-background: #ffffff;
     --border-color: #e5e7eb;
-
     --muted-color: #6b7280;
 
-    --transition-theme: background-color 0.3s ease,
-                        color 0.3s ease,
-                        border-color 0.3s ease;
+    --transition-theme:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
 }
 
 /* MODE CLAIR */
@@ -113,7 +52,13 @@ a {
     --muted-color: #9ca3af;
 }
 
-/* APPLICATION GLOBALE */
+/* ======================================================
+   STRUCTURE GÉNÉRALE
+====================================================== */
+
+html {
+    scroll-behavior: smooth;
+}
 
 html,
 body,
@@ -122,13 +67,40 @@ body,
 }
 
 body {
+    width: 100%;
+    min-width: 320px;
     margin: 0;
+    font-family: Arial, sans-serif;
     background-color: var(--background-color);
     color: var(--text-color);
+    overflow-x: hidden;
     transition: var(--transition-theme);
 }
 
-/* CONTENEURS */
+#root {
+    width: 100%;
+    min-height: 100vh;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+main {
+    width: 100%;
+    padding: 30px 4%;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 20px 15px;
+    }
+}
+
+/* ======================================================
+   CONTENEURS ET SECTIONS
+====================================================== */
 
 .theme-card {
     background-color: var(--card-background);
@@ -143,17 +115,21 @@ body {
     transition: var(--transition-theme);
 }
 
-/* TEXTES */
-
 .theme-muted {
     color: var(--muted-color);
 }
 
-/* BOUTONS */
+/* ======================================================
+   BOUTONS ET LIENS
+====================================================== */
 
+button.primary-button,
 .theme-primary-button {
     background-color: var(--primary-color);
     color: #ffffff;
+}
+
+.theme-primary-button {
     border: none;
 }
 
@@ -167,7 +143,13 @@ body {
     border: none;
 }
 
-/* FORMULAIRES */
+a {
+    color: var(--primary-color);
+}
+
+/* ======================================================
+   FORMULAIRES
+====================================================== */
 
 input,
 textarea,
@@ -188,7 +170,9 @@ select {
     color: #9ca3af;
 }
 
-/* TABLEAUX */
+/* ======================================================
+   TABLEAUX
+====================================================== */
 
 :root[data-theme="dark"] table {
     color: var(--text-color);
@@ -199,7 +183,10 @@ select {
     border-color: var(--border-color);
 }
 
-/* Direction générale */
+/* ======================================================
+   DIRECTION LTR / RTL
+====================================================== */
+
 html[dir="ltr"] {
     direction: ltr;
 }
@@ -208,29 +195,22 @@ html[dir="rtl"] {
     direction: rtl;
 }
 
-/* Texte */
 html[dir="rtl"] body {
     text-align: right;
     font-family: Arial, Tahoma, sans-serif;
 }
 
-/* Formulaires */
 html[dir="rtl"] input,
 html[dir="rtl"] textarea,
 html[dir="rtl"] select {
     text-align: right;
 }
 
-/* Icônes et éléments de navigation */
-html[dir="rtl"] .navigation {
-    direction: rtl;
-}
-
+html[dir="rtl"] .navigation,
 html[dir="rtl"] .navbar {
     direction: rtl;
 }
 
-/* Espacement */
 html[dir="rtl"] .admin-sidebar {
     right: 0;
     left: auto;
@@ -241,19 +221,13 @@ html[dir="rtl"] .admin-main {
     margin-left: 0;
 }
 
-/* Tableaux */
-html[dir="rtl"] table {
-    direction: rtl;
-}
-
-/* Boutons */
+html[dir="rtl"] table,
 html[dir="rtl"] button {
     direction: rtl;
 }
 
-/* Transitions */
 html,
 body,
 #root {
-    transition: direction 0.2s ease;
+    transition: var(--transition-theme);
 }

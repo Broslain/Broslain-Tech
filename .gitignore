@@ -26,3 +26,19 @@ Thumbs.db
 # Sauvegardes PostgreSQL
 broslain_tech.backup
 broslain_tech_render.sql
+
+# Fichiers locaux et éditeur
+.vscode/
+
+# Sauvegardes temporaires
+*.backup
+*.backup-*
+*.avant-correction
+encoding-backup-*/
+
+# Sauvegardes Android
+frontend/android/backup-icons/
+
+# Fichiers téléversés localement
+backend/uploads/*
+!backend/uploads/.gitkeep

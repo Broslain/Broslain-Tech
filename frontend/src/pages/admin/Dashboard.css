@@ -3,1284 +3,507 @@
 ===================================================== */
 
 .admin-dashboard {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  background: #f4f7fc;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #17233c;
-  overflow-x: hidden;
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: #f4f7fc;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #17233c;
+    overflow-x: clip;
 }
 
 .admin-dashboard * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 .dashboard-main {
-  width: calc(100% - 245px);
-  min-width: 0;
-  min-height: 100vh;
-  margin-left: 245px;
-  overflow-x: hidden;
-  transition: margin-left 0.3s ease;
+    width: calc(100% - 245px);
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: 245px;
+    overflow-x: clip;
+    transition: margin-left 0.3s ease;
 }
 
 .dashboard-content {
-  width: 100%;
-  max-width: 1800px;
-  padding: 20px;
-  margin: 0 auto;
-  min-width: 0;
+    display: block;
+    width: 100%;
+    max-width: 1800px;
+    min-width: 0;
+    padding: 20px;
+    margin: 0 auto;
+    overflow: visible;
 }
 
 /* =====================================================
-   2. BANNIÈRE D'ACCUEIL
+   2. HEADER ADMIN — FIXE EN HAUT
+===================================================== */
+
+.admin-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000 !important;
+    flex-shrink: 0;
+    width: 100%;
+}
+
+/* =====================================================
+   3. BANNIÈRE D'ACCUEIL
 ===================================================== */
 
 .dashboard-banner {
-  width: 100%;
-  min-height: 170px;
-  padding: 25px 30px;
+    width: 100%;
+    min-height: 170px;
+    height: auto;
+    padding: 25px 30px;
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-  position: relative;
-  overflow: hidden;
+    position: relative;
+    overflow: hidden;
 
-  color: white;
+    color: white;
 
-  background:
-    linear-gradient(
-      110deg,
-      #061b49 0%,
-      #0756ad 55%,
-      #052b75 100%
+    background: linear-gradient(
+        110deg,
+        #061b49 0%,
+        #0756ad 55%,
+        #052b75 100%
     );
 
-  border-radius: 15px;
+    border-radius: 15px;
 
-  box-shadow:
-    0 5px 18px rgba(0, 40, 100, 0.12);
+    box-shadow: 0 5px 18px rgba(0, 40, 100, 0.12);
 
-  margin-bottom: 20px;
+    margin-bottom: 20px;
 }
 
 .dashboard-banner::before {
-  content: "";
-  position: absolute;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.04);
-  top: -150px;
-  right: 30%;
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    top: -150px;
+    right: 30%;
 }
 
 .banner-content {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  max-width: 65%;
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    width: 65%;
+    max-width: 65%;
+    min-width: 0;
 }
 
 .banner-content h1 {
-  font-size: 27px;
-  font-weight: 700;
-  margin: 0 0 5px;
-  line-height: 1.3;
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 700;
+    margin: 0 0 5px;
+    line-height: 1.3;
 }
 
 .banner-content h2 {
-  font-size: 40px;
-  font-weight: 800;
-  color: #20e6a1;
-  margin: 0 0 8px;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 800;
+    color: #20e6a1;
+    margin: 0 0 8px;
 }
 
 .banner-content p {
-  font-size: 15px;
-  line-height: 1.5;
-  margin: 0;
-  color: #edf5ff;
-}
-
-.banner-image {
-  position: absolute;
-  top: 10px;
-  right: 220px;
-
-  width: 230px;
-  height: 145px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  z-index: 1;
-}
-
-.banner-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.banner-fallback {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.banner-fallback span {
-  font-size: 75px;
-  font-weight: 900;
-  color: #25c9ff;
-}
-
-.banner-fallback strong {
-  font-size: 15px;
-  color: white;
-}
-
-.banner-flag {
-  position: relative;
-  z-index: 2;
-
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.banner-flag span {
-  font-size: 55px;
-}
-
-.banner-flag p {
-  font-size: 18px;
-  line-height: 1.4;
-  font-style: italic;
-  color: white;
-  margin: 0;
-}
-
-/* =====================================================
-   3. ALERTES ET MODE DÉMONSTRATION
-===================================================== */
-
-.dashboard-alert {
-  width: 100%;
-  min-height: 45px;
-
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-
-  padding: 12px 15px;
-  margin-bottom: 15px;
-
-  color: #a52b22;
-  background: #fff1f0;
-
-  border: 1px solid #ffc9c5;
-  border-radius: 9px;
-
-  font-size: 13px;
-}
-
-.dashboard-alert button {
-  margin-left: auto;
-
-  display: flex;
-  align-items: center;
-  gap: 6px;
-
-  border: none;
-  background: transparent;
-
-  color: #a52b22;
-  font-weight: 600;
-
-  cursor: pointer;
-}
-
-.dashboard-alert button:hover {
-  color: #e53935;
-}
-
-.demo-label {
-  width: 100%;
-  padding: 10px 14px;
-  margin-bottom: 15px;
-
-  background: #fff8df;
-  color: #87600a;
-
-  border: 1px solid #f5e4a7;
-  border-radius: 8px;
-
-  font-size: 12px;
-}
-
-/* =====================================================
-   4. CARTES STATISTIQUES
-===================================================== */
-
-.dashboard-stats {
-  width: 100%;
-
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.dashboard-stats > * {
-  min-width: 0;
-  width: 100%;
-}
-
-/* =====================================================
-   5. STRUCTURE DES PANNEAUX
-===================================================== */
-
-.dashboard-panel {
-  width: 100%;
-  min-width: 0;
-
-  padding: 17px;
-
-  background: #ffffff;
-
-  border: 1px solid #e8edf5;
-  border-radius: 13px;
-
-  box-shadow:
-    0 3px 12px rgba(20, 50, 90, 0.04);
-}
-
-.panel-header {
-  width: 100%;
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.panel-header h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  font-size: 15px;
-  font-weight: 700;
-
-  color: #102044;
-  margin: 0;
-}
-
-.panel-header h3 svg {
-  color: #0866e9;
-  flex-shrink: 0;
-}
-
-.panel-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-
-  padding: 8px 12px;
-
-  border: 1px solid #e3edff;
-  border-radius: 20px;
-
-  background: #f1f6ff;
-  color: #0866e9;
-
-  font-size: 11px;
-  font-weight: 600;
-
-  text-decoration: none;
-  white-space: nowrap;
-
-  transition: 0.2s;
-}
-
-.panel-link:hover {
-  background: #0866e9;
-  color: white;
-}
-
-/* =====================================================
-   6. PREMIÈRE LIGNE : ACTIVITÉ ET GRAPHIQUES
-===================================================== */
-
-.dashboard-middle {
-  width: 100%;
-
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 1.05fr)
-    minmax(0, 1.2fr)
-    minmax(0, 0.85fr);
-
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.dashboard-middle > * {
-  min-width: 0;
-}
-
-/* =====================================================
-   7. ACTIVITÉ RÉCENTE
-===================================================== */
-
-.activity-panel {
-  min-height: 280px;
-}
-
-.activity-list {
-  position: relative;
-  width: 100%;
-}
-
-.activity-list::before {
-  content: "";
-
-  position: absolute;
-
-  left: 11px;
-  top: 12px;
-  bottom: 18px;
-
-  width: 2px;
-
-  background: #e5eaf3;
-}
-
-.activity-item {
-  position: relative;
-
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-
-  gap: 10px;
-  margin-bottom: 23px;
-}
-
-.activity-item:last-child {
-  margin-bottom: 0;
-}
-
-.activity-icon {
-  width: 25px;
-  min-width: 25px;
-  height: 25px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  position: relative;
-  z-index: 1;
-
-  background: white;
-}
-
-.activity-icon.blue {
-  color: #0866e9;
-}
-
-.activity-icon.green {
-  color: #0ba65e;
-}
-
-.activity-icon.purple {
-  color: #7029dc;
-}
-
-.activity-icon.orange {
-  color: #f18a00;
-}
-
-.activity-description {
-  flex: 1;
-  min-width: 0;
-}
-
-.activity-description h4 {
-  font-size: 12px;
-  font-weight: 700;
-
-  margin: 0 0 5px;
-
-  color: #15213b;
-}
-
-.activity-description p {
-  font-size: 11px;
-  color: #748098;
-  margin: 0;
-}
-
-.activity-status {
-  padding: 6px 9px;
-
-  border-radius: 15px;
-
-  font-size: 10px;
-  font-weight: 600;
-
-  white-space: nowrap;
-
-  color: #0866e9;
-  background: #edf4ff;
-}
-
-.activity-status.en-attente {
-  color: #168a35;
-  background: #e7f9e9;
-}
-
-.activity-status.payée {
-  color: #087b4b;
-  background: #dcf8eb;
-}
-
-.activity-status.actif {
-  color: #0866e9;
-  background: #e3f0ff;
-}
-
-/* =====================================================
-   8. GRAPHIQUE STATISTIQUES
-===================================================== */
-
-.chart-panel {
-  min-height: 280px;
-}
-
-.line-chart {
-  width: 100%;
-  height: 230px;
-  min-width: 0;
-  position: relative;
-}
-
-/* =====================================================
-   9. GRAPHIQUE CIRCULAIRE
-===================================================== */
-
-.distribution-panel {
-  min-height: 280px;
-}
-
-.distribution-content {
-  width: 100%;
-  min-width: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 5px;
-}
-
-.pie-container {
-  width: 60%;
-  min-width: 0;
-  height: 210px;
-
-  position: relative;
-}
-
-.pie-center {
-  position: absolute;
-
-  top: 50%;
-  left: 50%;
-
-  transform: translate(-50%, -50%);
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.pie-center strong {
-  font-size: 26px;
-  color: #14213c;
-}
-
-.pie-center span {
-  font-size: 12px;
-  color: #68758d;
-}
-
-.distribution-legend {
-  flex: 1;
-  min-width: 0;
-}
-
-.distribution-legend > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 17px;
-}
-
-.legend-dot {
-  width: 12px;
-  min-width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.distribution-legend p {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-
-  margin: 0;
-
-  font-size: 11px;
-  color: #39445a;
-}
-
-.distribution-legend strong {
-  font-size: 12px;
-  color: #15213b;
-}
-
-/* =====================================================
-   10. DEUXIÈME LIGNE : TABLEAUX
-===================================================== */
-
-.dashboard-bottom {
-  width: 100%;
-
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 1.2fr)
-    minmax(0, 1.2fr)
-    minmax(0, 0.85fr);
-
-  gap: 15px;
-}
-
-.dashboard-bottom > * {
-  min-width: 0;
-}
-
-.table-panel {
-  overflow: hidden;
-}
-
-.table-responsive {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.dashboard-table {
-  width: 100%;
-  min-width: 520px;
-
-  border-collapse: collapse;
-
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.dashboard-table thead {
-  background: #edf3fc;
-}
-
-.dashboard-table th {
-  padding: 12px 8px;
-
-  text-align: left;
-
-  color: #273751;
-  font-weight: 700;
-}
-
-.dashboard-table td {
-  padding: 12px 8px;
-
-  border-bottom: 1px solid #edf0f5;
-
-  color: #35415a;
-}
-
-.dashboard-table tbody tr {
-  transition: background 0.2s;
-}
-
-.dashboard-table tbody tr:hover {
-  background: #f8faff;
-}
-
-/* =====================================================
-   11. STATUTS DES TABLEAUX
-===================================================== */
-
-.table-status {
-  display: inline-block;
-
-  padding: 5px 8px;
-
-  border-radius: 12px;
-
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.table-status.read,
-.table-status.traité {
-  color: #078b50;
-  background: #dff8eb;
-}
-
-.table-status.unread {
-  color: #e58b00;
-  background: #fff2d7;
-}
-
-.table-status.en-attente {
-  color: #d37b00;
-  background: #fff1d5;
-}
-
-.table-status.refusé {
-  color: #c32626;
-  background: #ffe3e3;
-}
-
-.table-action {
-  width: 25px;
-  height: 25px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 6px;
-
-  background: #0866e9;
-  color: white;
-
-  text-decoration: none;
-
-  transition: 0.2s;
-}
-
-.table-action:hover {
-  background: #0047a8;
-  transform: scale(1.05);
-}
-
-.empty-table {
-  text-align: center !important;
-  padding: 25px !important;
-  color: #8a94a8 !important;
-}
-
-/* =====================================================
-   12. RACCOURCIS RAPIDES
-===================================================== */
-
-.shortcuts-panel {
-  min-height: 250px;
-}
-
-.shortcuts-grid {
-  width: 100%;
-
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  gap: 10px;
-}
-
-.shortcut-item {
-  min-width: 0;
-  min-height: 90px;
-
-  padding: 10px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  gap: 8px;
-
-  border-radius: 12px;
-
-  text-decoration: none;
-
-  transition: all 0.25s ease;
-}
-
-.shortcut-item:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.07);
-}
-
-.shortcut-item span {
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.shortcut-item.blue {
-  background: #eaf3ff;
-  color: #0866e9;
-}
-
-.shortcut-item.green {
-  background: #e6faef;
-  color: #069b63;
-}
-
-.shortcut-item.purple {
-  background: #f1eaff;
-  color: #7029dc;
-}
-
-.shortcut-item.orange {
-  background: #fff1dc;
-  color: #e98700;
-}
-
-/* =====================================================
-   13. PIED DE PAGE
-===================================================== */
-
-.dashboard-footer {
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 15px;
-
-  padding: 22px 5px 10px;
-
-  color: #7c879c;
-  font-size: 12px;
-}
-
-.dashboard-footer p {
-  margin: 0;
-}
-
-.refresh-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-
-  padding: 9px 12px;
-
-  border: 1px solid #dce5f2;
-  border-radius: 7px;
-
-  background: white;
-  color: #0866e9;
-
-  font-size: 12px;
-
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.refresh-button:hover {
-  background: #0866e9;
-  color: white;
-}
-
-.refresh-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* =====================================================
-   14. RESPONSIVE - PETITS ORDINATEURS
-===================================================== */
-
-@media (max-width: 1450px) {
-
-  .dashboard-middle {
-    grid-template-columns:
-      minmax(0, 1fr)
-      minmax(0, 1.2fr);
-  }
-
-  .distribution-panel {
-    grid-column: 1 / -1;
-  }
-
-  .distribution-content {
-    max-width: 450px;
-    margin: auto;
-  }
-
-  .dashboard-bottom {
-    grid-template-columns:
-      minmax(0, 1fr)
-      minmax(0, 1fr);
-  }
-
-  .shortcuts-panel {
-    grid-column: 1 / -1;
-  }
-
-  .shortcuts-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* =====================================================
-   15. RESPONSIVE - TABLETTES
-===================================================== */
-
-@media (max-width: 1100px) {
-
-  .dashboard-main {
-    width: calc(100% - 245px);
-  }
-
-  .dashboard-content {
-    padding: 15px;
-  }
-
-  .dashboard-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dashboard-middle {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .distribution-panel {
-    grid-column: auto;
-  }
-
-  .dashboard-bottom {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .shortcuts-panel {
-    grid-column: auto;
-  }
-
-  .shortcuts-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .banner-image {
-    right: 170px;
-    width: 180px;
-  }
-
-  .banner-flag span {
-    font-size: 42px;
-  }
-
-  .banner-flag p {
-    font-size: 14px;
-  }
-}
-
-/* =====================================================
-   16. RESPONSIVE - MOBILE
-===================================================== */
-
-@media (max-width: 768px) {
-
-  .dashboard-main {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .dashboard-content {
-    padding: 12px;
-  }
-
-  /* Bannière */
-
-  .dashboard-banner {
-    min-height: 150px;
-    padding: 20px;
-  }
-
-  .banner-content {
-    max-width: 100%;
-  }
-
-  .banner-content h1 {
-    font-size: 20px;
-  }
-
-  .banner-content h2 {
-    font-size: 30px;
-  }
-
-  .banner-content p {
-    font-size: 12px;
-  }
-
-  .banner-image,
-  .banner-flag {
-    display: none;
-  }
-
-  /* Statistiques */
-
-  .dashboard-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  /* Graphiques */
-
-  .dashboard-middle {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .chart-panel,
-  .activity-panel,
-  .distribution-panel {
-    min-height: auto;
-  }
-
-  .line-chart {
-    height: 220px;
-  }
-
-  .distribution-panel {
-    grid-column: auto;
-  }
-
-  /* Tableaux */
-
-  .dashboard-bottom {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .shortcuts-panel {
-    grid-column: auto;
-  }
-
-  .shortcuts-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  /* Panneaux */
-
-  .dashboard-panel {
-    padding: 13px;
-  }
-
-  .panel-header h3 {
-    font-size: 13px;
-  }
-
-  .panel-link {
-    font-size: 10px;
-    padding: 7px 9px;
-  }
-
-  /* Pied de page */
-
-  .dashboard-footer {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-/* =====================================================
-   17. RESPONSIVE - PETITS TÉLÉPHONES
-===================================================== */
-
-@media (max-width: 420px) {
-
-  .dashboard-stats {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .shortcuts-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .activity-item {
-    flex-wrap: wrap;
-  }
-
-  .activity-status {
-    margin-left: 35px;
-  }
-
-  .dashboard-alert {
-    font-size: 11px;
-  }
-
-  .panel-header {
-    flex-wrap: wrap;
-  }
-
-  .distribution-content {
-    flex-direction: column;
-  }
-
-  .pie-container {
-    width: 100%;
-    max-width: 250px;
-  }
-
-  .distribution-legend {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .distribution-legend > div {
-    margin-bottom: 5px;
-  }
-}
-
-
-/* ==========================================
-   CORRECTION AFFICHAGE DASHBOARD
-========================================== */
-
-.dashboard-content {
-  display: block !important;
-  width: 100% !important;
-  max-width: 1800px;
-  min-width: 0;
-  padding: 20px !important;
-  overflow: hidden;
-}
-
-/* Bannière */
-
-.dashboard-banner {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-
-  width: 100% !important;
-  min-height: 170px !important;
-  height: auto !important;
-
-  margin-bottom: 20px;
-  overflow: hidden;
-}
-
-.banner-content {
-  display: block !important;
-  flex: 1 1 auto !important;
-  width: 65% !important;
-  max-width: 65% !important;
-  min-width: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+    color: #edf5ff;
 }
 
 .banner-content h1,
 .banner-content h2,
 .banner-content p {
-  width: 100%;
-  word-break: normal;
-  overflow-wrap: break-word;
-}
-
-.banner-content h1 {
-  font-size: clamp(20px, 2vw, 28px);
-}
-
-.banner-content h2 {
-  font-size: clamp(28px, 3vw, 40px);
+    width: 100%;
+    word-break: normal;
+    overflow-wrap: break-word;
 }
 
 .banner-image {
-  position: absolute !important;
-  right: 220px !important;
-  width: 200px !important;
-  height: 140px !important;
+    position: absolute;
+    top: 10px;
+    right: 220px;
+
+    width: 200px;
+    height: 140px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 1;
+}
+
+.banner-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.banner-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.banner-fallback span {
+    font-size: 75px;
+    font-weight: 900;
+    color: #25c9ff;
+}
+
+.banner-fallback strong {
+    font-size: 15px;
+    color: white;
 }
 
 .banner-flag {
-  flex-shrink: 0;
-  max-width: 200px;
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    flex-shrink: 0;
+    max-width: 200px;
 }
 
-/* Message d'erreur */
+.banner-flag span {
+    font-size: 55px;
+}
+
+.banner-flag p {
+    font-size: 18px;
+    line-height: 1.4;
+    font-style: italic;
+    color: white;
+    margin: 0;
+}
+
+/* =====================================================
+   4. ALERTES ET MODE DÉMONSTRATION
+===================================================== */
 
 .dashboard-alert {
-  display: flex !important;
-  position: relative !important;
+    display: flex;
+    position: relative;
 
-  width: 100% !important;
-  min-height: 45px !important;
-  height: auto !important;
+    width: 100%;
+    min-height: 45px;
+    height: auto;
 
-  margin: 0 0 15px !important;
-  padding: 12px 15px !important;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
 
-  align-items: center;
-  flex-direction: row;
+    padding: 12px 15px;
+    margin: 0 0 15px;
+
+    color: #a52b22;
+    background: #fff1f0;
+
+    border: 1px solid #ffc9c5;
+    border-radius: 9px;
+
+    font-size: 13px;
 }
 
-/* Statistiques */
+.dashboard-alert button {
+    margin-left: auto;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    border: none;
+    background: transparent;
+
+    color: #a52b22;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.dashboard-alert button:hover {
+    color: #e53935;
+}
+
+.demo-label {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 15px;
+
+    background: #fff8df;
+    color: #87600a;
+
+    border: 1px solid #f5e4a7;
+    border-radius: 8px;
+
+    font-size: 12px;
+}
+
+/* =====================================================
+   5. CARTES STATISTIQUES
+===================================================== */
 
 .dashboard-stats {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 15px;
-  width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+
+    width: 100%;
+    gap: 15px;
+    margin-bottom: 20px;
 }
 
-/* Graphiques */
+.dashboard-stats > * {
+    min-width: 0;
+    width: 100%;
+}
+
+/* =====================================================
+   6. STRUCTURE DES PANNEAUX
+===================================================== */
+
+.dashboard-panel {
+    width: 100%;
+    min-width: 0;
+
+    padding: 17px;
+
+    background: #ffffff;
+
+    border: 1px solid #e8edf5;
+    border-radius: 13px;
+
+    box-shadow: 0 3px 12px rgba(20, 50, 90, 0.04);
+}
+
+.panel-header {
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.panel-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    color: #102044;
+    margin: 0;
+}
+
+.panel-header h3 svg {
+    color: #0866e9;
+    flex-shrink: 0;
+}
+
+.panel-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    padding: 8px 12px;
+
+    border: 1px solid #e3edff;
+    border-radius: 20px;
+
+    background: #f1f6ff;
+    color: #0866e9;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: 0.2s;
+}
+
+.panel-link:hover {
+    background: #0866e9;
+    color: white;
+}
+
+/* =====================================================
+   7. ACTIVITÉ ET GRAPHIQUES
+===================================================== */
 
 .dashboard-middle {
-  display: grid !important;
-  grid-template-columns:
-    minmax(0, 1.05fr)
-    minmax(0, 1.2fr)
-    minmax(0, 0.85fr) !important;
+    display: grid !important;
 
-  width: 100%;
-  gap: 15px;
+    grid-template-columns:
+        minmax(0, 1.05fr)
+        minmax(0, 1.2fr)
+        minmax(0, 0.85fr) !important;
+
+    width: 100%;
+    gap: 15px;
+    margin-bottom: 20px;
 }
 
 .dashboard-middle > *,
 .dashboard-bottom > * {
-  min-width: 0;
-  max-width: 100%;
+    min-width: 0;
+    max-width: 100%;
 }
 
-/* Tableaux */
+/* =====================================================
+   8. ACTIVITÉ RÉCENTE
+===================================================== */
 
-.dashboard-bottom {
-  display: grid !important;
-  grid-template-columns:
-    minmax(0, 1.2fr)
-    minmax(0, 1.2fr)
-    minmax(0, 0.85fr) !important;
-
-  width: 100%;
-  gap: 15px;
+.activity-panel {
+    min-height: 280px;
 }
 
-.table-responsive {
-  width: 100%;
-  overflow-x: auto;
+.activity-list {
+    position: relative;
+    width: 100%;
 }
 
-/* Éviter les graphiques superposés */
-
-.line-chart {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  height: 230px;
+.activity-list::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 12px;
+    bottom: 18px;
+    width: 2px;
+    background: #e5eaf3;
 }
 
-.pie-container {
-  position: relative;
-  min-width: 0;
+.activity-item {
+    position: relative;
+
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+    margin-bottom: 23px;
 }
 
-/* Adaptation écran */
-
-@media (max-width: 1200px) {
-  .dashboard-middle {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  .distribution-panel {
-    grid-column: 1 / -1;
-  }
-
-  .dashboard-bottom {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  .shortcuts-panel {
-    grid-column: 1 / -1;
-  }
+.activity-item:last-child {
+    margin-bottom: 0;
 }
 
-@media (max-width: 768px) {
-  .dashboard-main {
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
+.activity-icon {
+    width: 25px;
+    min-width: 25px;
+    height: 25px;
 
-  .dashboard-content {
-    padding: 12px !important;
-  }
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-  .dashboard-banner {
-    min-height: 150px !important;
-  }
+    position: relative;
+    z-index: 1;
 
-  .banner-content {
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
-  .banner-image,
-  .banner-flag {
-    display: none !important;
-  }
-
-  .dashboard-stats,
-  .dashboard-middle,
-  .dashboard-bottom {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-
-  .distribution-panel,
-  .shortcuts-panel {
-    grid-column: auto;
-  }
+    background: white;
 }
 
-/* =========================================
-   GRAPHIQUE STATISTIQUES
-========================================= */
+.activity-icon.blue {
+    color: #0866e9;
+}
+
+.activity-icon.green {
+    color: #0ba65e;
+}
+
+.activity-icon.purple {
+    color: #7029dc;
+}
+
+.activity-icon.orange {
+    color: #f18a00;
+}
+
+.activity-description {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-description h4 {
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 0 5px;
+    color: #15213b;
+}
+
+.activity-description p {
+    font-size: 11px;
+    color: #748098;
+    margin: 0;
+}
+
+.activity-status {
+    padding: 6px 9px;
+
+    border-radius: 15px;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    color: #0866e9;
+    background: #edf4ff;
+}
+
+.activity-status.en-attente {
+    color: #168a35;
+    background: #e7f9e9;
+}
+
+.activity-status.payée {
+    color: #087b4b;
+    background: #dcf8eb;
+}
+
+.activity-status.actif {
+    color: #0866e9;
+    background: #e3f0ff;
+}
+
+/* =====================================================
+   9. GRAPHIQUE STATISTIQUES
+===================================================== */
 
 .chart-panel {
     min-width: 0;
+    min-height: 280px;
     overflow: hidden;
 }
 
 .line-chart {
+    position: relative;
     width: 100%;
     height: 320px;
+    min-width: 0;
     min-height: 320px;
-    position: relative;
 }
 
 .chart-empty-state {
@@ -1315,4 +538,588 @@
     font-size: 13px;
     line-height: 1.6;
     max-width: 350px;
+}
+
+/* =====================================================
+   10. GRAPHIQUE CIRCULAIRE
+===================================================== */
+
+.distribution-panel {
+    min-height: 280px;
+}
+
+.distribution-content {
+    width: 100%;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+}
+
+.pie-container {
+    width: 60%;
+    min-width: 0;
+    height: 210px;
+
+    position: relative;
+}
+
+.pie-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.pie-center strong {
+    font-size: 26px;
+    color: #14213c;
+}
+
+.pie-center span {
+    font-size: 12px;
+    color: #68758d;
+}
+
+.distribution-legend {
+    flex: 1;
+    min-width: 0;
+}
+
+.distribution-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 17px;
+}
+
+.legend-dot {
+    width: 12px;
+    min-width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.distribution-legend p {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    margin: 0;
+
+    font-size: 11px;
+    color: #39445a;
+}
+
+.distribution-legend strong {
+    font-size: 12px;
+    color: #15213b;
+}
+
+/* =====================================================
+   11. TABLEAUX
+===================================================== */
+
+.dashboard-bottom {
+    display: grid !important;
+
+    grid-template-columns:
+        minmax(0, 1.2fr)
+        minmax(0, 1.2fr)
+        minmax(0, 0.85fr) !important;
+
+    width: 100%;
+    gap: 15px;
+}
+
+.table-panel {
+    overflow: hidden;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.dashboard-table {
+    width: 100%;
+    min-width: 520px;
+
+    border-collapse: collapse;
+
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.dashboard-table thead {
+    background: #edf3fc;
+}
+
+.dashboard-table th {
+    padding: 12px 8px;
+    text-align: left;
+    color: #273751;
+    font-weight: 700;
+}
+
+.dashboard-table td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #edf0f5;
+    color: #35415a;
+}
+
+.dashboard-table tbody tr {
+    transition: background 0.2s;
+}
+
+.dashboard-table tbody tr:hover {
+    background: #f8faff;
+}
+
+/* =====================================================
+   12. STATUTS DES TABLEAUX
+===================================================== */
+
+.table-status {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.table-status.read,
+.table-status.traité {
+    color: #078b50;
+    background: #dff8eb;
+}
+
+.table-status.unread {
+    color: #e58b00;
+    background: #fff2d7;
+}
+
+.table-status.en-attente {
+    color: #d37b00;
+    background: #fff1d5;
+}
+
+.table-status.refusé {
+    color: #c32626;
+    background: #ffe3e3;
+}
+
+.table-action {
+    width: 25px;
+    height: 25px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 6px;
+
+    background: #0866e9;
+    color: white;
+
+    text-decoration: none;
+
+    transition: 0.2s;
+}
+
+.table-action:hover {
+    background: #0047a8;
+    transform: scale(1.05);
+}
+
+.empty-table {
+    text-align: center !important;
+    padding: 25px !important;
+    color: #8a94a8 !important;
+}
+
+/* =====================================================
+   13. RACCOURCIS RAPIDES
+===================================================== */
+
+.shortcuts-panel {
+    min-height: 250px;
+}
+
+.shortcuts-grid {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.shortcut-item {
+    min-width: 0;
+    min-height: 90px;
+
+    padding: 10px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    border-radius: 12px;
+    text-decoration: none;
+
+    transition: all 0.25s ease;
+}
+
+.shortcut-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.07);
+}
+
+.shortcut-item span {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.shortcut-item.blue {
+    background: #eaf3ff;
+    color: #0866e9;
+}
+
+.shortcut-item.green {
+    background: #e6faef;
+    color: #069b63;
+}
+
+.shortcut-item.purple {
+    background: #f1eaff;
+    color: #7029dc;
+}
+
+.shortcut-item.orange {
+    background: #fff1dc;
+    color: #e98700;
+}
+
+/* =====================================================
+   14. PIED DE PAGE
+===================================================== */
+
+.dashboard-footer {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 22px 5px 10px;
+
+    color: #7c879c;
+    font-size: 12px;
+}
+
+.dashboard-footer p {
+    margin: 0;
+}
+
+.refresh-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 9px 12px;
+
+    border: 1px solid #dce5f2;
+    border-radius: 7px;
+
+    background: white;
+    color: #0866e9;
+
+    font-size: 12px;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.refresh-button:hover {
+    background: #0866e9;
+    color: white;
+}
+
+.refresh-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   15. RESPONSIVE — PETITS ORDINATEURS
+===================================================== */
+
+@media (max-width: 1450px) {
+    .dashboard-middle {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1.2fr);
+    }
+
+    .distribution-panel {
+        grid-column: 1 / -1;
+    }
+
+    .distribution-content {
+        max-width: 450px;
+        margin: auto;
+    }
+
+    .dashboard-bottom {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+    }
+
+    .shortcuts-panel {
+        grid-column: 1 / -1;
+    }
+
+    .shortcuts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* =====================================================
+   16. RESPONSIVE — TABLETTES
+===================================================== */
+
+@media (max-width: 1100px) {
+    .dashboard-main {
+        width: calc(100% - 245px);
+    }
+
+    .dashboard-content {
+        padding: 15px;
+    }
+
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .dashboard-middle {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .distribution-panel {
+        grid-column: auto;
+    }
+
+    .dashboard-bottom {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .shortcuts-panel {
+        grid-column: auto;
+    }
+
+    .shortcuts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .banner-image {
+        right: 170px;
+        width: 180px;
+    }
+
+    .banner-flag span {
+        font-size: 42px;
+    }
+
+    .banner-flag p {
+        font-size: 14px;
+    }
+}
+
+/* =====================================================
+   17. RESPONSIVE — MOBILE
+===================================================== */
+
+@media (max-width: 768px) {
+    .dashboard-main {
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+
+    .dashboard-content {
+        padding: 12px !important;
+    }
+
+    .dashboard-banner {
+        min-height: 150px !important;
+        padding: 20px;
+    }
+
+    .banner-content {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .banner-content h1 {
+        font-size: 20px;
+    }
+
+    .banner-content h2 {
+        font-size: 30px;
+    }
+
+    .banner-content p {
+        font-size: 12px;
+    }
+
+    .banner-image,
+    .banner-flag {
+        display: none !important;
+    }
+
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+    }
+
+    .dashboard-middle {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px;
+    }
+
+    .chart-panel,
+    .activity-panel,
+    .distribution-panel {
+        min-height: auto;
+    }
+
+    .line-chart {
+        height: 220px;
+        min-height: 220px;
+    }
+
+    .distribution-panel {
+        grid-column: auto;
+    }
+
+    .dashboard-bottom {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px;
+    }
+
+    .shortcuts-panel {
+        grid-column: auto;
+    }
+
+    .shortcuts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dashboard-panel {
+        padding: 13px;
+    }
+
+    .panel-header h3 {
+        font-size: 13px;
+    }
+
+    .panel-link {
+        font-size: 10px;
+        padding: 7px 9px;
+    }
+
+    .dashboard-footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* =====================================================
+   18. RESPONSIVE — PETITS TÉLÉPHONES
+===================================================== */
+
+@media (max-width: 420px) {
+    .dashboard-stats {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .shortcuts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .activity-item {
+        flex-wrap: wrap;
+    }
+
+    .activity-status {
+        margin-left: 35px;
+    }
+
+    .dashboard-alert {
+        font-size: 11px;
+    }
+
+    .panel-header {
+        flex-wrap: wrap;
+    }
+
+    .distribution-content {
+        flex-direction: column;
+    }
+
+    .pie-container {
+        width: 100%;
+        max-width: 250px;
+    }
+
+    .distribution-legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .distribution-legend > div {
+        margin-bottom: 5px;
+    }
+}
+
+/* =====================================================
+   19. GRAPHIQUE — PETITS ÉCRANS
+===================================================== */
+
+@media (max-width: 768px) {
+    .line-chart {
+        height: 220px;
+        min-height: 220px;
+    }
+}
+
+/* =====================================================
+   20. HEADER — RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+    .admin-header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 1000 !important;
+        width: 100%;
+    }
 }

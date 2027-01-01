@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState
+} from "react";
+
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -29,110 +35,106 @@ import "./Notifications.css";
 
 
 function Notifications() {
+
     const navigate = useNavigate();
 
+    // =====================================================
+    // ÉTAT DE LA SIDEBAR MOBILE
+    // =====================================================
+
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+
+    const toggleSidebar = () => {
+        setSidebarOpen((previous) => !previous);
+    };
+
+    const closeSidebar = () => {
+        setSidebarOpen(false);
+    };
+
+    // =====================================================
+    // ÉTATS DES NOTIFICATIONS
+    // =====================================================
+
     const [notifications, setNotifications] = useState([]);
+
     const [loading, setLoading] = useState(true);
+
     const [refreshing, setRefreshing] = useState(false);
+
     const [error, setError] = useState("");
 
     const [search, setSearch] = useState("");
+
     const [filterType, setFilterType] = useState("tous");
+
     const [filterStatus, setFilterStatus] = useState("toutes");
 
     const [unreadCount, setUnreadCount] = useState(0);
 
-    const token = localStorage.getItem("adminToken");
+    const token =
+        localStorage.getItem("adminToken") ||
+        localStorage.getItem("token");
 
     // =====================================================
-// SUPPRIMER UNE NOTIFICATION
-// =====================================================
+    // AUTHENTIFICATION
+    // =====================================================
 
-const deleteNotification = async (notification) => {
-    const confirmation = window.confirm(
-        `Voulez-vous vraiment supprimer "${notification.titre}" ?`
-    );
-
-    if (!confirmation) return;
-
-    try {
-        const response = await fetch(
-            `${API_URL}/api/admin/notifications/${notification.id}`,
-            {
-                method: "DELETE",
-                headers: getHeaders()
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                data.message || "Impossible de supprimer cette notification."
-            );
-        }
-
-        setNotifications((previous) =>
-            previous.filter(
-                (item) => item.id !== notification.id
-            )
-        );
-
-        if (!notification.lu) {
-            setUnreadCount((previous) => Math.max(0, previous - 1));
-        }
-
-        window.dispatchEvent(
-            new Event("admin-notifications-updated")
-        );
-
-    } catch (error) {
-        console.error("Erreur suppression :", error);
-        alert(error.message);
-    }
-};
+    const getHeaders = useCallback(() => ({
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+    }), [token]);
 
     // =====================================================
-    // CONFIGURATION DES TYPES
+    // TYPES DE NOTIFICATIONS
     // =====================================================
 
     const getNotificationConfig = (type) => {
+
         const configs = {
+
             devis: {
                 label: "Devis",
                 icon: FileText,
                 color: "devis"
             },
+
             paiement: {
                 label: "Paiement",
                 icon: CreditCard,
                 color: "paiement"
             },
+
             paiement_confirme: {
                 label: "Paiement confirmé",
                 icon: CheckCheck,
                 color: "success"
             },
+
             paiement_rejete: {
                 label: "Paiement rejeté",
                 icon: AlertCircle,
                 color: "danger"
             },
+
             certificat: {
                 label: "Certificat",
                 icon: Award,
                 color: "certificat"
             },
+
             securite: {
                 label: "Sécurité",
                 icon: ShieldAlert,
                 color: "securite"
             },
+
             systeme: {
                 label: "Système",
                 icon: Settings,
                 color: "systeme"
             }
+
         };
 
         return configs[type] || {
@@ -143,26 +145,24 @@ const deleteNotification = async (notification) => {
     };
 
     // =====================================================
-    // AUTHENTIFICATION
-    // =====================================================
-
-    const getHeaders = () => ({
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json"
-    });
-
-    // =====================================================
     // CHARGER LES NOTIFICATIONS
     // =====================================================
 
     const fetchNotifications = useCallback(async (showLoader = true) => {
+
         if (!token) {
-            setError("Votre session a expiré. Veuillez vous reconnecter.");
+
+            setError(
+                "Votre session a expiré. Veuillez vous reconnecter."
+            );
+
             setLoading(false);
+
             return;
         }
 
         try {
+
             if (showLoader) {
                 setLoading(true);
             } else {
@@ -171,34 +171,58 @@ const deleteNotification = async (notification) => {
 
             setError("");
 
-            const [notificationsResponse, countResponse] = await Promise.all([
-                fetch(`${API_URL}/api/admin/notifications?limit=100&offset=0`, {
-                    method: "GET",
-                    headers: getHeaders()
-                }),
+            const [notificationsResponse, countResponse] =
+                await Promise.all([
 
-                fetch(`${API_URL}/api/admin/notifications/unread-count`, {
-                    method: "GET",
-                    headers: getHeaders()
-                })
-            ]);
+                    fetch(
+                        `${API_URL}/api/admin/notifications?limit=100&offset=0`,
+                        {
+                            method: "GET",
+                            headers: getHeaders()
+                        }
+                    ),
 
-            if (notificationsResponse.status === 401 ||
-                notificationsResponse.status === 403) {
-                throw new Error("Accès refusé. Veuillez vérifier votre session administrateur.");
+                    fetch(
+                        `${API_URL}/api/admin/notifications/unread-count`,
+                        {
+                            method: "GET",
+                            headers: getHeaders()
+                        }
+                    )
+
+                ]);
+
+            if (
+                notificationsResponse.status === 401 ||
+                notificationsResponse.status === 403 ||
+                countResponse.status === 401 ||
+                countResponse.status === 403
+            ) {
+
+                throw new Error(
+                    "Accès refusé. Veuillez vérifier votre session administrateur."
+                );
             }
 
             if (!notificationsResponse.ok) {
-                throw new Error("Impossible de récupérer les notifications.");
-            }
 
-            const notificationsData = await notificationsResponse.json();
+                throw new Error(
+                    "Impossible de récupérer les notifications."
+                );
+            }
 
             if (!countResponse.ok) {
-                throw new Error("Impossible de récupérer le compteur des notifications.");
+
+                throw new Error(
+                    "Impossible de récupérer le compteur des notifications."
+                );
             }
 
-            const countData = await countResponse.json();
+            const notificationsData =
+                await notificationsResponse.json();
+
+            const countData =
+                await countResponse.json();
 
             const notificationList = Array.isArray(notificationsData)
                 ? notificationsData
@@ -206,30 +230,44 @@ const deleteNotification = async (notification) => {
 
             setNotifications(notificationList);
 
+            const count = Number(
+                countData.total ??
+                countData.count ??
+                countData.unreadCount ??
+                countData.totalNonLues ??
+                0
+            );
+
             setUnreadCount(
-                Number(
-                    countData.total ??
-                    countData.count ??
-                    countData.unreadCount ??
-                    countData.totalNonLues ??
-                    0
-                )
+                Number.isFinite(count) ? count : 0
             );
 
         } catch (err) {
-            console.error("Erreur notifications :", err);
-            setError(err.message || "Une erreur est survenue.");
+
+            console.error(
+                "Erreur notifications :",
+                err
+            );
+
+            setError(
+                err.message || "Une erreur est survenue."
+            );
+
         } finally {
+
             setLoading(false);
+
             setRefreshing(false);
         }
-    }, [token]);
+
+    }, [token, getHeaders]);
 
     // =====================================================
     // CHARGEMENT INITIAL ET ACTUALISATION
     // =====================================================
 
     useEffect(() => {
+
         fetchNotifications();
 
         const interval = setInterval(() => {
@@ -244,7 +282,10 @@ const deleteNotification = async (notification) => {
             fetchNotifications(false);
         };
 
-        window.addEventListener("focus", handleFocus);
+        window.addEventListener(
+            "focus",
+            handleFocus
+        );
 
         window.addEventListener(
             "admin-notifications-updated",
@@ -252,15 +293,21 @@ const deleteNotification = async (notification) => {
         );
 
         return () => {
+
             clearInterval(interval);
 
-            window.removeEventListener("focus", handleFocus);
+            window.removeEventListener(
+                "focus",
+                handleFocus
+            );
 
             window.removeEventListener(
                 "admin-notifications-updated",
                 handleNotificationUpdate
             );
+
         };
+
     }, [fetchNotifications]);
 
     // =====================================================
@@ -268,9 +315,11 @@ const deleteNotification = async (notification) => {
     // =====================================================
 
     const markAsRead = async (notification) => {
+
         if (notification.lu) return;
 
         try {
+
             const response = await fetch(
                 `${API_URL}/api/admin/notifications/${notification.id}/read`,
                 {
@@ -280,7 +329,10 @@ const deleteNotification = async (notification) => {
             );
 
             if (!response.ok) {
-                throw new Error("Impossible de marquer cette notification comme lue.");
+
+                throw new Error(
+                    "Impossible de marquer cette notification comme lue."
+                );
             }
 
             setNotifications((previous) =>
@@ -291,14 +343,18 @@ const deleteNotification = async (notification) => {
                 )
             );
 
-            setUnreadCount((previous) => Math.max(0, previous - 1));
+            setUnreadCount((previous) =>
+                Math.max(0, previous - 1)
+            );
 
             window.dispatchEvent(
                 new Event("admin-notifications-updated")
             );
 
         } catch (err) {
+
             console.error(err);
+
             alert(err.message);
         }
     };
@@ -308,9 +364,11 @@ const deleteNotification = async (notification) => {
     // =====================================================
 
     const markAllAsRead = async () => {
+
         if (unreadCount === 0) return;
 
         try {
+
             const response = await fetch(
                 `${API_URL}/api/admin/notifications/read-all`,
                 {
@@ -320,7 +378,10 @@ const deleteNotification = async (notification) => {
             );
 
             if (!response.ok) {
-                throw new Error("Impossible de mettre à jour les notifications.");
+
+                throw new Error(
+                    "Impossible de mettre à jour les notifications."
+                );
             }
 
             setNotifications((previous) =>
@@ -337,21 +398,87 @@ const deleteNotification = async (notification) => {
             );
 
         } catch (err) {
+
             console.error(err);
+
             alert(err.message);
         }
     };
 
     // =====================================================
-    // NAVIGATION VERS LA PAGE CONCERNÉE
+    // SUPPRIMER UNE NOTIFICATION
+    // =====================================================
+
+    const deleteNotification = async (notification) => {
+
+        const confirmation = window.confirm(
+            `Voulez-vous vraiment supprimer "${notification.titre}" ?`
+        );
+
+        if (!confirmation) return;
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/api/admin/notifications/${notification.id}`,
+                {
+                    method: "DELETE",
+                    headers: getHeaders()
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message ||
+                    "Impossible de supprimer cette notification."
+                );
+            }
+
+            setNotifications((previous) =>
+                previous.filter(
+                    (item) => item.id !== notification.id
+                )
+            );
+
+            if (!notification.lu) {
+
+                setUnreadCount((previous) =>
+                    Math.max(0, previous - 1)
+                );
+            }
+
+            window.dispatchEvent(
+                new Event("admin-notifications-updated")
+            );
+
+        } catch (err) {
+
+            console.error(
+                "Erreur suppression :",
+                err
+            );
+
+            alert(err.message);
+        }
+    };
+
+    // =====================================================
+    // NAVIGATION VERS UNE NOTIFICATION
     // =====================================================
 
     const openNotification = async (notification) => {
+
         if (!notification.lu) {
             await markAsRead(notification);
         }
 
         if (notification.lien) {
+
+            closeSidebar();
+
             navigate(notification.lien);
         }
     };
@@ -361,11 +488,14 @@ const deleteNotification = async (notification) => {
     // =====================================================
 
     const formatDate = (date) => {
+
         if (!date) return "";
 
         const value = new Date(date);
 
-        if (Number.isNaN(value.getTime())) return "";
+        if (Number.isNaN(value.getTime())) {
+            return "";
+        }
 
         return new Intl.DateTimeFormat("fr-FR", {
             day: "2-digit",
@@ -381,7 +511,9 @@ const deleteNotification = async (notification) => {
     // =====================================================
 
     const filteredNotifications = useMemo(() => {
+
         return notifications.filter((notification) => {
+
             const matchesSearch =
                 `${notification.titre || ""} ${notification.message || ""}`
                     .toLowerCase()
@@ -393,12 +525,29 @@ const deleteNotification = async (notification) => {
 
             const matchesStatus =
                 filterStatus === "toutes" ||
-                (filterStatus === "non_lues" && !notification.lu) ||
-                (filterStatus === "lues" && notification.lu);
+                (
+                    filterStatus === "non_lues" &&
+                    !notification.lu
+                ) ||
+                (
+                    filterStatus === "lues" &&
+                    notification.lu
+                );
 
-            return matchesSearch && matchesType && matchesStatus;
+            return (
+                matchesSearch &&
+                matchesType &&
+                matchesStatus
+            );
+
         });
-    }, [notifications, search, filterType, filterStatus]);
+
+    }, [
+        notifications,
+        search,
+        filterType,
+        filterStatus
+    ]);
 
     // =====================================================
     // STATISTIQUES
@@ -415,13 +564,26 @@ const deleteNotification = async (notification) => {
     // =====================================================
 
     return (
+
         <div className="admin-layout notifications-admin-layout">
 
-            <Sidebar />
+            {/* SIDEBAR */}
+
+            <Sidebar
+                isOpen={sidebarOpen}
+                onClose={closeSidebar}
+            />
+
+            {/* CONTENU PRINCIPAL */}
 
             <main className="admin-main notifications-main">
 
-                <AdminHeader title="Centre de notifications" />
+                {/* HEADER */}
+
+                <AdminHeader
+                    title="Centre de notifications"
+                    onToggleSidebar={toggleSidebar}
+                />
 
                 <div className="notifications-page">
 
@@ -430,21 +592,28 @@ const deleteNotification = async (notification) => {
                     <section className="notifications-banner">
 
                         <div className="notifications-banner-content">
+
                             <span className="notifications-banner-label">
                                 BROSLAIN TECH ADMINISTRATION
                             </span>
 
-                            <h1>Centre de notifications</h1>
+                            <h1>
+                                Centre de notifications
+                            </h1>
 
                             <p>
                                 Retrouvez toutes les activités et les alertes
                                 importantes de votre plateforme.
                             </p>
+
                         </div>
 
                         <div className="notifications-banner-icon">
+
                             <Bell size={48} />
+
                             <span>{unreadCount}</span>
+
                         </div>
 
                     </section>
@@ -454,6 +623,7 @@ const deleteNotification = async (notification) => {
                     <section className="notifications-stats">
 
                         <div className="notification-stat-card">
+
                             <div className="notification-stat-icon blue">
                                 <Bell size={23} />
                             </div>
@@ -462,9 +632,11 @@ const deleteNotification = async (notification) => {
                                 <span>Total notifications</span>
                                 <h2>{totalNotifications}</h2>
                             </div>
+
                         </div>
 
                         <div className="notification-stat-card">
+
                             <div className="notification-stat-icon orange">
                                 <Clock size={23} />
                             </div>
@@ -473,9 +645,11 @@ const deleteNotification = async (notification) => {
                                 <span>Non lues</span>
                                 <h2>{unreadCount}</h2>
                             </div>
+
                         </div>
 
                         <div className="notification-stat-card">
+
                             <div className="notification-stat-icon green">
                                 <CheckCheck size={23} />
                             </div>
@@ -484,17 +658,19 @@ const deleteNotification = async (notification) => {
                                 <span>Lues</span>
                                 <h2>{readCount}</h2>
                             </div>
+
                         </div>
 
                     </section>
 
-                    {/* LISTE DES NOTIFICATIONS */}
+                    {/* CONTENEUR DES NOTIFICATIONS */}
 
                     <section className="notifications-container">
 
                         <div className="notifications-section-header">
 
                             <div>
+
                                 <h2>
                                     <Inbox size={22} />
                                     Toutes les notifications
@@ -503,6 +679,7 @@ const deleteNotification = async (notification) => {
                                 <p>
                                     Consultez et gérez les activités récentes.
                                 </p>
+
                             </div>
 
                             <div className="notifications-header-actions">
@@ -512,11 +689,18 @@ const deleteNotification = async (notification) => {
                                     onClick={() => fetchNotifications(false)}
                                     disabled={refreshing}
                                 >
+
                                     <RefreshCw
                                         size={16}
-                                        className={refreshing ? "notification-spinning" : ""}
+                                        className={
+                                            refreshing
+                                                ? "notification-spinning"
+                                                : ""
+                                        }
                                     />
+
                                     Actualiser
+
                                 </button>
 
                                 <button
@@ -524,8 +708,11 @@ const deleteNotification = async (notification) => {
                                     onClick={markAllAsRead}
                                     disabled={unreadCount === 0}
                                 >
+
                                     <CheckCheck size={16} />
+
                                     Tout marquer comme lu
+
                                 </button>
 
                             </div>
@@ -537,37 +724,80 @@ const deleteNotification = async (notification) => {
                         <div className="notifications-filters">
 
                             <div className="notifications-search">
+
                                 <Search size={18} />
 
                                 <input
                                     type="text"
                                     placeholder="Rechercher une notification..."
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(e) =>
+                                        setSearch(e.target.value)
+                                    }
                                 />
+
                             </div>
 
                             <select
                                 value={filterType}
-                                onChange={(e) => setFilterType(e.target.value)}
+                                onChange={(e) =>
+                                    setFilterType(e.target.value)
+                                }
                             >
-                                <option value="tous">Toutes les catégories</option>
-                                <option value="devis">Devis</option>
-                                <option value="paiement">Paiements</option>
-                                <option value="paiement_confirme">Paiements confirmés</option>
-                                <option value="paiement_rejete">Paiements rejetés</option>
-                                <option value="certificat">Certificats</option>
-                                <option value="securite">Sécurité</option>
-                                <option value="systeme">Système</option>
+
+                                <option value="tous">
+                                    Toutes les catégories
+                                </option>
+
+                                <option value="devis">
+                                    Devis
+                                </option>
+
+                                <option value="paiement">
+                                    Paiements
+                                </option>
+
+                                <option value="paiement_confirme">
+                                    Paiements confirmés
+                                </option>
+
+                                <option value="paiement_rejete">
+                                    Paiements rejetés
+                                </option>
+
+                                <option value="certificat">
+                                    Certificats
+                                </option>
+
+                                <option value="securite">
+                                    Sécurité
+                                </option>
+
+                                <option value="systeme">
+                                    Système
+                                </option>
+
                             </select>
 
                             <select
                                 value={filterStatus}
-                                onChange={(e) => setFilterStatus(e.target.value)}
+                                onChange={(e) =>
+                                    setFilterStatus(e.target.value)
+                                }
                             >
-                                <option value="toutes">Toutes</option>
-                                <option value="non_lues">Non lues</option>
-                                <option value="lues">Lues</option>
+
+                                <option value="toutes">
+                                    Toutes
+                                </option>
+
+                                <option value="non_lues">
+                                    Non lues
+                                </option>
+
+                                <option value="lues">
+                                    Lues
+                                </option>
+
                             </select>
 
                         </div>
@@ -577,33 +807,50 @@ const deleteNotification = async (notification) => {
                         {loading ? (
 
                             <div className="notifications-state">
-                                <RefreshCw className="notification-spinning" size={32} />
-                                <p>Chargement des notifications...</p>
+
+                                <RefreshCw
+                                    className="notification-spinning"
+                                    size={32}
+                                />
+
+                                <p>
+                                    Chargement des notifications...
+                                </p>
+
                             </div>
 
                         ) : error ? (
 
                             <div className="notifications-error">
+
                                 <AlertCircle size={24} />
+
                                 <p>{error}</p>
 
-                                <button onClick={() => fetchNotifications()}>
+                                <button
+                                    onClick={() => fetchNotifications()}
+                                >
                                     Réessayer
                                 </button>
+
                             </div>
 
                         ) : filteredNotifications.length === 0 ? (
 
                             <div className="notifications-empty">
+
                                 <div className="notifications-empty-icon">
                                     <Inbox size={42} />
                                 </div>
 
-                                <h3>Aucune notification trouvée</h3>
+                                <h3>
+                                    Aucune notification trouvée
+                                </h3>
 
                                 <p>
                                     Aucune notification ne correspond à vos critères.
                                 </p>
+
                             </div>
 
                         ) : (
@@ -611,16 +858,26 @@ const deleteNotification = async (notification) => {
                             <div className="notifications-list">
 
                                 {filteredNotifications.map((notification) => {
-                                    const config = getNotificationConfig(notification.type);
+
+                                    const config =
+                                        getNotificationConfig(notification.type);
+
                                     const Icon = config.icon;
 
                                     return (
+
                                         <article
                                             key={notification.id}
-                                            className={`notification-item ${!notification.lu ? "unread" : "read"}`}
+                                            className={`notification-item ${
+                                                !notification.lu
+                                                    ? "unread"
+                                                    : "read"
+                                            }`}
                                         >
 
-                                            <div className={`notification-item-icon ${config.color}`}>
+                                            <div
+                                                className={`notification-item-icon ${config.color}`}
+                                            >
                                                 <Icon size={23} />
                                             </div>
 
@@ -629,59 +886,96 @@ const deleteNotification = async (notification) => {
                                                 <div className="notification-item-top">
 
                                                     <div className="notification-item-title">
-                                                        <h3>{notification.titre}</h3>
+
+                                                        <h3>
+                                                            {notification.titre}
+                                                        </h3>
 
                                                         {!notification.lu && (
+
                                                             <span className="notification-new-badge">
                                                                 Nouveau
                                                             </span>
+
                                                         )}
+
                                                     </div>
 
-                                                    <span className={`notification-category ${config.color}`}>
+                                                    <span
+                                                        className={`notification-category ${config.color}`}
+                                                    >
                                                         {config.label}
                                                     </span>
 
                                                 </div>
 
-                                                <p>{notification.message}</p>
+                                                <p>
+                                                    {notification.message}
+                                                </p>
 
                                                 <div className="notification-item-bottom">
 
                                                     <span className="notification-date">
+
                                                         <Clock size={14} />
-                                                        {formatDate(notification.created_at)}
+
+                                                        {formatDate(
+                                                            notification.created_at
+                                                        )}
+
                                                     </span>
 
                                                     <div className="notification-actions">
 
                                                         <button
-    className="notification-delete-btn"
-    onClick={() => deleteNotification(notification)}
-    title="Supprimer cette notification"
->
-    <Trash2 size={15} />
-    Supprimer
-</button>
+                                                            type="button"
+                                                            className="notification-delete-btn"
+                                                            onClick={() =>
+                                                                deleteNotification(notification)
+                                                            }
+                                                            title="Supprimer cette notification"
+                                                        >
+
+                                                            <Trash2 size={15} />
+
+                                                            Supprimer
+
+                                                        </button>
 
                                                         {!notification.lu && (
+
                                                             <button
-                                                                onClick={() => markAsRead(notification)}
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    markAsRead(notification)
+                                                                }
                                                                 title="Marquer comme lue"
                                                             >
+
                                                                 <Check size={15} />
+
                                                                 Marquer comme lue
+
                                                             </button>
+
                                                         )}
 
                                                         {notification.lien && (
+
                                                             <button
+                                                                type="button"
                                                                 className="notification-open-btn"
-                                                                onClick={() => openNotification(notification)}
+                                                                onClick={() =>
+                                                                    openNotification(notification)
+                                                                }
                                                             >
+
                                                                 Ouvrir
+
                                                                 <ExternalLink size={14} />
+
                                                             </button>
+
                                                         )}
 
                                                     </div>
@@ -691,7 +985,9 @@ const deleteNotification = async (notification) => {
                                             </div>
 
                                         </article>
+
                                     );
+
                                 })}
 
                             </div>
@@ -700,12 +996,18 @@ const deleteNotification = async (notification) => {
 
                         {/* PIED DE PAGE */}
 
-                        {!loading && !error && filteredNotifications.length > 0 && (
-                            <div className="notifications-footer">
-                                Affichage de {filteredNotifications.length} notification(s)
-                                sur {totalNotifications}.
-                            </div>
-                        )}
+                        {!loading &&
+                            !error &&
+                            filteredNotifications.length > 0 && (
+
+                                <div className="notifications-footer">
+
+                                    Affichage de {filteredNotifications.length}
+                                    {" "}notification(s) sur {totalNotifications}.
+
+                                </div>
+
+                            )}
 
                     </section>
 
@@ -714,8 +1016,9 @@ const deleteNotification = async (notification) => {
             </main>
 
         </div>
+
     );
+
 }
 
 export default Notifications;
-
