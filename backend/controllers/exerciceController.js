@@ -169,21 +169,50 @@ const verifierAccesExamen = async (formationId, utilisateurId) => {
 };
 
 // Vérification de compatibilité entre les types.
-const verifierTypeQuestion = (typeExercice, typeQuestion) => {
-    if (typeExercice === "qcm" && typeQuestion !== "qcm") {
-        return false;
-    }
+// Vérification de compatibilité entre les types d'exercices et de questions.
+// ======================================================
+// NORMALISATION DES TYPES
+// ======================================================
 
-    if (
-        typeExercice === "vrai_faux" &&
-        typeQuestion !== "vrai_faux"
-    ) {
-        return false;
-    }
+// ======================================================
+// NORMALISATION DES TYPES
+// ======================================================
 
-    return TYPES_QUESTION.includes(typeQuestion);
+const normaliserType = (value) => {
+    const type = String(value ?? "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\s/-]+/g, "_");
+
+    const alias = {
+        "vrai_ou_faux": "vrai_faux",
+        "vrai_faux": "vrai_faux",
+        "qcm": "qcm",
+        "mixte": "mixte",
+        "reponse_courte": "reponse_courte"
+    };
+
+    return alias[type] || type;
 };
 
+// ======================================================
+// VÉRIFICATION DE COMPATIBILITÉ
+// ======================================================
+
+const verifierTypeQuestion = (typeExercice, typeQuestion) => {
+    const exercice = normaliserType(typeExercice);
+    const question = normaliserType(typeQuestion);
+
+    const compatibilites = {
+        qcm: ["qcm"],
+        vrai_faux: ["vrai_faux"],
+        mixte: TYPES_QUESTION
+    };
+
+    return compatibilites[exercice]?.includes(question) === true;
+};
 // ======================================================
 // ESPACE APPRENANT
 // ======================================================
@@ -739,9 +768,11 @@ exports.createExercice = async (req, res) => {
             return sendError(res, 400, "Titre obligatoire.");
         }
 
-        if (!TYPES_EXERCICE.includes(type_exercice)) {
-            return sendError(res, 400, "Type d'exercice invalide.");
-        }
+        const typeExerciceNormalise = normaliserType(type_exercice);
+
+if (!TYPES_EXERCICE.includes(typeExerciceNormalise)) {
+    return sendError(res, 400, "Type d'exercice invalide.");
+}
 
         if (!STATUTS_EXERCICE.includes(statut)) {
             return sendError(res, 400, "Statut invalide.");
@@ -934,8 +965,8 @@ exports.updateExercice = async (req, res) => {
             : old.instructions;
 
         const typeExercice = req.body.type_exercice !== undefined
-            ? req.body.type_exercice
-            : old.type_exercice;
+    ? normaliserType(req.body.type_exercice)
+    : normaliserType(old.type_exercice);
 
         const duree = req.body.duree_minutes !== undefined
             ? req.body.duree_minutes
@@ -1427,6 +1458,12 @@ exports.mettreEnBrouillon = async (req, res) => {
 // ======================================================
 
 // POST /api/exercices/:id/questions
+// ======================================================
+// ADMINISTRATION : AJOUTER UNE QUESTION
+// ======================================================
+
+// POST /api/exercices/:id/questions
+
 exports.createQuestion = async (req, res) => {
     const client = await db.connect();
 
@@ -1450,7 +1487,10 @@ exports.createQuestion = async (req, res) => {
             return sendError(res, 400, "Énoncé obligatoire.");
         }
 
-        if (!TYPES_QUESTION.includes(type_question)) {
+        // Normaliser avant toute validation.
+        const typeQuestionNormalise = normaliserType(type_question);
+
+        if (!TYPES_QUESTION.includes(typeQuestionNormalise)) {
             return sendError(res, 400, "Type de question invalide.");
         }
 
@@ -1479,13 +1519,25 @@ exports.createQuestion = async (req, res) => {
             return sendError(res, 404, "Exercice introuvable.");
         }
 
+        const typeExerciceNormalise = normaliserType(
+            exercice.rows[0].type_exercice
+        );
+
         if (
             !verifierTypeQuestion(
-                exercice.rows[0].type_exercice,
-                type_question
+                typeExerciceNormalise,
+                typeQuestionNormalise
             )
         ) {
             await client.query("ROLLBACK");
+
+            console.error("INCOMPATIBILITÉ DES TYPES :", {
+                exerciceId,
+                typeExercice: exercice.rows[0].type_exercice,
+                typeExerciceNormalise,
+                typeQuestion: type_question,
+                typeQuestionNormalise
+            });
 
             return sendError(
                 res,
@@ -1504,7 +1556,7 @@ exports.createQuestion = async (req, res) => {
         );
 
         const ordreFinal = ordre === undefined
-            ? ordreResult.rows[0].prochain_ordre
+            ? Number(ordreResult.rows[0].prochain_ordre)
             : Number(ordre);
 
         if (!Number.isInteger(ordreFinal) || ordreFinal <= 0) {
@@ -1528,15 +1580,14 @@ exports.createQuestion = async (req, res) => {
             [
                 exerciceId,
                 String(enonce).trim(),
-                type_question,
-                points,
+                typeQuestionNormalise,
+                Number(points),
                 explication,
                 ordreFinal
             ]
         );
 
         const question = questionResult.rows[0];
-
         const reponsesCreees = [];
 
         for (let index = 0; index < reponses.length; index++) {
@@ -1549,6 +1600,10 @@ exports.createQuestion = async (req, res) => {
             const estCorrecte = normalizeBoolean(
                 reponse.est_correcte
             );
+
+            if (estCorrecte === null) {
+                throw new Error("REPONSE_CORRECTION_INVALIDE");
+            }
 
             const reponseResult = await client.query(
                 `
@@ -1584,12 +1639,24 @@ exports.createQuestion = async (req, res) => {
         });
 
     } catch (error) {
-        await client.query("ROLLBACK");
+        await client.query("ROLLBACK").catch(() => {});
 
         console.error("ERREUR CREATION QUESTION :", error);
 
         if (error.message === "REPONSE_TEXTE_OBLIGATOIRE") {
-            return sendError(res, 400, "Le texte de chaque réponse est obligatoire.");
+            return sendError(
+                res,
+                400,
+                "Le texte de chaque réponse est obligatoire."
+            );
+        }
+
+        if (error.message === "REPONSE_CORRECTION_INVALIDE") {
+            return sendError(
+                res,
+                400,
+                "Valeur de correction invalide."
+            );
         }
 
         return sendError(
@@ -1608,6 +1675,12 @@ exports.createQuestion = async (req, res) => {
 // ======================================================
 
 // PUT /api/exercices/questions/:questionId
+// ======================================================
+// ADMINISTRATION : MODIFIER UNE QUESTION
+// ======================================================
+
+// PUT /api/exercices/questions/:questionId
+
 exports.updateQuestion = async (req, res) => {
     const client = await db.connect();
 
@@ -1622,10 +1695,17 @@ exports.updateQuestion = async (req, res) => {
 
         const existing = await client.query(
             `
-            SELECT q.*, e.type_exercice
+            SELECT
+                q.*,
+                e.type_exercice
+
             FROM questions q
-            INNER JOIN exercices e ON e.id = q.exercice_id
+
+            INNER JOIN exercices e
+                ON e.id = q.exercice_id
+
             WHERE q.id = $1
+
             FOR UPDATE OF q
             `,
             [questionId]
@@ -1642,9 +1722,11 @@ exports.updateQuestion = async (req, res) => {
             ? String(req.body.enonce).trim()
             : old.enonce;
 
-        const typeQuestion = req.body.type_question !== undefined
-            ? req.body.type_question
-            : old.type_question;
+        const typeQuestion = normaliserType(
+            req.body.type_question !== undefined
+                ? req.body.type_question
+                : old.type_question
+        );
 
         const points = req.body.points !== undefined
             ? req.body.points
@@ -1704,7 +1786,7 @@ exports.updateQuestion = async (req, res) => {
             [
                 enonce,
                 typeQuestion,
-                points,
+                Number(points),
                 explication,
                 ordre,
                 questionId
@@ -1720,7 +1802,7 @@ exports.updateQuestion = async (req, res) => {
         });
 
     } catch (error) {
-        await client.query("ROLLBACK");
+        await client.query("ROLLBACK").catch(() => {});
 
         console.error("ERREUR MODIFICATION QUESTION :", error);
 

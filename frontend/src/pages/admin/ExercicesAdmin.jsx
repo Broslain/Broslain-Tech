@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -23,10 +24,7 @@ import {
     Eye,
     EyeOff,
     Trophy,
-    Award,
     Target,
-    PlayCircle,
-    Settings,
     CircleCheck,
     CircleX
 } from "lucide-react";
@@ -37,7 +35,6 @@ import { API_URL } from "../../config/api";
 
 import "./ExercicesAdmin.css";
 
-// API_URL contient déjà /api dans la configuration centralisée.
 const API = API_URL;
 
 const getToken = () => localStorage.getItem("adminToken");
@@ -46,6 +43,18 @@ const getHeaders = () => ({
     "Content-Type": "application/json",
     Authorization: `Bearer ${getToken()}`
 });
+
+const TYPES_QUESTION = [
+    "qcm",
+    "vrai_faux",
+    "reponse_courte"
+];
+
+const TYPES_EXERCICE = [
+    "qcm",
+    "vrai_faux",
+    "mixte"
+];
 
 const INITIAL_EXERCICE = {
     chapitre_id: "",
@@ -72,6 +81,37 @@ const INITIAL_QUESTION = {
         { texte: "", est_correcte: false }
     ]
 };
+
+function normaliserType(value) {
+    return String(value ?? "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\s/-]+/g, "_");
+}
+
+function obtenirTypeQuestion(typeExercice, typeQuestion = "qcm") {
+    const exercice = normaliserType(typeExercice);
+
+    if (exercice === "qcm") {
+        return "qcm";
+    }
+
+    if (exercice === "vrai_faux" || exercice === "vrai_ou_faux") {
+        return "vrai_faux";
+    }
+
+    if (exercice === "mixte") {
+        const question = normaliserType(typeQuestion);
+
+        return TYPES_QUESTION.includes(question)
+            ? question
+            : "qcm";
+    }
+
+    return "qcm";
+}
 
 function ExercicesAdmin() {
     // ==================================================
@@ -429,6 +469,11 @@ function ExercicesAdmin() {
             return;
         }
 
+        if (!TYPES_EXERCICE.includes(normaliserType(exerciceForm.type_exercice))) {
+            showMessage("Le type d'exercice est invalide.", "error");
+            return;
+        }
+
         if (
             exerciceForm.duree_minutes !== "" &&
             Number(exerciceForm.duree_minutes) <= 0
@@ -477,6 +522,7 @@ function ExercicesAdmin() {
 
             const payload = {
                 ...exerciceForm,
+                type_exercice: normaliserType(exerciceForm.type_exercice),
                 chapitre_id: Number(exerciceForm.chapitre_id),
                 lecon_id: exerciceForm.lecon_id
                     ? Number(exerciceForm.lecon_id)
@@ -641,10 +687,19 @@ function ExercicesAdmin() {
         setSelectedExercice(exercice);
         setEditingQuestion(question);
 
+        const typeExercice = normaliserType(
+            exercice.type_exercice || "qcm"
+        );
+
+        const typeQuestion = obtenirTypeQuestion(
+            typeExercice,
+            question?.type_question || "qcm"
+        );
+
         if (question) {
             setQuestionForm({
                 enonce: question.enonce || "",
-                type_question: question.type_question || "qcm",
+                type_question: typeQuestion,
                 points: String(question.points ?? 1),
                 explication: question.explication || "",
                 ordre: question.ordre || 1,
@@ -657,6 +712,7 @@ function ExercicesAdmin() {
         } else {
             setQuestionForm({
                 ...INITIAL_QUESTION,
+                type_question: typeQuestion,
                 ordre: (exercice.questions?.length || 0) + 1,
                 reponses: [
                     { texte: "", est_correcte: false },
@@ -722,6 +778,11 @@ function ExercicesAdmin() {
     const saveQuestion = async (e) => {
         e.preventDefault();
 
+        if (!selectedExercice) {
+            showMessage("Veuillez sélectionner un exercice.", "error");
+            return;
+        }
+
         if (!questionForm.enonce.trim()) {
             showMessage("L'énoncé de la question est obligatoire.", "error");
             return;
@@ -735,11 +796,29 @@ function ExercicesAdmin() {
             return;
         }
 
-        const answers = questionForm.reponses.filter(
-            (item) => item.texte.trim()
+        // Toujours déterminer le type depuis l'exercice sélectionné.
+        const typeExercice = normaliserType(
+            selectedExercice.type_exercice
         );
 
-        if (answers.length < 2) {
+        const typeQuestion = obtenirTypeQuestion(
+            typeExercice,
+            questionForm.type_question
+        );
+
+        if (!TYPES_QUESTION.includes(typeQuestion)) {
+            showMessage("Type de question invalide.", "error");
+            return;
+        }
+
+        const answers = questionForm.reponses
+            .filter((item) => item.texte.trim())
+            .map((item) => ({
+                ...item,
+                texte: item.texte.trim()
+            }));
+
+        if (typeQuestion !== "reponse_courte" && answers.length < 2) {
             showMessage(
                 "Ajoutez au moins deux réponses à cette question.",
                 "error"
@@ -747,7 +826,10 @@ function ExercicesAdmin() {
             return;
         }
 
-        if (!answers.some((item) => item.est_correcte)) {
+        if (
+            typeQuestion !== "reponse_courte" &&
+            !answers.some((item) => item.est_correcte)
+        ) {
             showMessage(
                 "Désignez au moins une bonne réponse.",
                 "error"
@@ -756,7 +838,7 @@ function ExercicesAdmin() {
         }
 
         if (
-            questionForm.type_question === "vrai_faux" &&
+            typeQuestion === "vrai_faux" &&
             (
                 answers.length !== 2 ||
                 answers.filter((item) => item.est_correcte).length !== 1
@@ -782,7 +864,7 @@ function ExercicesAdmin() {
                         headers: getHeaders(),
                         body: JSON.stringify({
                             enonce: questionForm.enonce,
-                            type_question: questionForm.type_question,
+                            type_question: typeQuestion,
                             points: Number(questionForm.points),
                             explication: questionForm.explication,
                             ordre: Number(questionForm.ordre)
@@ -841,7 +923,7 @@ function ExercicesAdmin() {
                         headers: getHeaders(),
                         body: JSON.stringify({
                             enonce: questionForm.enonce,
-                            type_question: questionForm.type_question,
+                            type_question: typeQuestion,
                             points: Number(questionForm.points),
                             explication: questionForm.explication,
                             ordre: Number(questionForm.ordre),
@@ -964,7 +1046,6 @@ function ExercicesAdmin() {
                 />
 
                 <div className="exercices-page">
-                    {/* BANNIÈRE */}
 
                     <section className="exercices-banner">
                         <div className="exercices-banner-icon">
@@ -985,8 +1066,6 @@ function ExercicesAdmin() {
                         </div>
                     </section>
 
-                    {/* ALERTES */}
-
                     {error && (
                         <div className="exercices-alert error-alert">
                             <AlertCircle size={20} />
@@ -1006,8 +1085,6 @@ function ExercicesAdmin() {
                             </button>
                         </div>
                     )}
-
-                    {/* SÉLECTION FORMATION */}
 
                     <section className="exercices-selector-card">
                         <div className="exercices-selector-heading">
@@ -1073,14 +1150,11 @@ function ExercicesAdmin() {
                         </div>
                     </section>
 
-                    {/* STATISTIQUES */}
-
                     <section className="exercices-stats">
                         <div className="exercice-stat-card stat-blue">
                             <div className="stat-icon">
                                 <ClipboardList size={25} />
                             </div>
-
                             <div>
                                 <h2>{totalExercices}</h2>
                                 <p>Exercices</p>
@@ -1091,7 +1165,6 @@ function ExercicesAdmin() {
                             <div className="stat-icon">
                                 <Eye size={25} />
                             </div>
-
                             <div>
                                 <h2>{exercicesPublies}</h2>
                                 <p>Publiés</p>
@@ -1102,7 +1175,6 @@ function ExercicesAdmin() {
                             <div className="stat-icon">
                                 <EyeOff size={25} />
                             </div>
-
                             <div>
                                 <h2>{exercicesBrouillon}</h2>
                                 <p>Brouillons</p>
@@ -1113,15 +1185,12 @@ function ExercicesAdmin() {
                             <div className="stat-icon">
                                 <FileQuestion size={25} />
                             </div>
-
                             <div>
                                 <h2>{totalQuestions}</h2>
                                 <p>Questions</p>
                             </div>
                         </div>
                     </section>
-
-                    {/* STATISTIQUE TENTATIVES */}
 
                     <section className="exercices-extra-stat">
                         <div>
@@ -1146,8 +1215,6 @@ function ExercicesAdmin() {
                             }
                         </span>
                     </section>
-
-                    {/* OUTILS */}
 
                     <section className="exercices-toolbar">
                         <div className="exercices-search">
@@ -1192,8 +1259,6 @@ function ExercicesAdmin() {
                             Nouvel exercice
                         </button>
                     </section>
-
-                    {/* LISTE */}
 
                     <section className="exercices-content-card">
                         <div className="exercices-content-header">
@@ -1361,8 +1426,6 @@ function ExercicesAdmin() {
                                             </div>
                                         </div>
 
-                                        {/* QUESTIONS */}
-
                                         {expandedExercices[exercice.id] && (
                                             <div className="exercice-questions">
                                                 <div className="questions-heading">
@@ -1419,10 +1482,7 @@ function ExercicesAdmin() {
                                                                             title="Modifier"
                                                                             onClick={() =>
                                                                                 openQuestionModal(
-                                                                                    {
-                                                                                        ...exercice,
-                                                                                        questions: exercice.questions
-                                                                                    },
+                                                                                    exercice,
                                                                                     question
                                                                                 )
                                                                             }
@@ -1495,9 +1555,7 @@ function ExercicesAdmin() {
                 </div>
             </main>
 
-            {/* ======================================
-                MODALE EXERCICE
-            ====================================== */}
+            {/* MODALE EXERCICE */}
 
             {exerciceModal && (
                 <div
@@ -1757,9 +1815,7 @@ function ExercicesAdmin() {
                 </div>
             )}
 
-            {/* ======================================
-                MODALE QUESTION
-            ====================================== */}
+            {/* MODALE QUESTION */}
 
             {questionModal && (
                 <div
@@ -1824,18 +1880,21 @@ function ExercicesAdmin() {
                                                     e.target.value
                                                 )
                                             }
+                                            disabled={
+                                                normaliserType(selectedExercice?.type_exercice) !== "mixte"
+                                            }
                                         >
-                                            {selectedExercice?.type_exercice === "qcm" && (
+                                            {normaliserType(selectedExercice?.type_exercice) === "qcm" && (
                                                 <option value="qcm">QCM</option>
                                             )}
 
-                                            {selectedExercice?.type_exercice === "vrai_faux" && (
+                                            {normaliserType(selectedExercice?.type_exercice) === "vrai_faux" && (
                                                 <option value="vrai_faux">
                                                     Vrai / Faux
                                                 </option>
                                             )}
 
-                                            {selectedExercice?.type_exercice === "mixte" && (
+                                            {normaliserType(selectedExercice?.type_exercice) === "mixte" && (
                                                 <>
                                                     <option value="qcm">QCM</option>
                                                     <option value="vrai_faux">
@@ -1847,6 +1906,12 @@ function ExercicesAdmin() {
                                                 </>
                                             )}
                                         </select>
+
+                                        {normaliserType(selectedExercice?.type_exercice) !== "mixte" && (
+                                            <small>
+                                                Le type de question est imposé par l'exercice.
+                                            </small>
+                                        )}
                                     </div>
 
                                     <div>
@@ -1922,7 +1987,13 @@ function ExercicesAdmin() {
                                                             e.target.value
                                                         )
                                                     }
-                                                    placeholder={`Réponse ${index + 1}`}
+                                                    placeholder={
+                                                        questionForm.type_question === "vrai_faux"
+                                                            ? index === 0
+                                                                ? "Vrai"
+                                                                : "Faux"
+                                                            : `Réponse ${index + 1}`
+                                                    }
                                                 />
 
                                                 {questionForm.type_question !== "vrai_faux" &&
@@ -1977,7 +2048,9 @@ function ExercicesAdmin() {
                                     disabled={saving}
                                 >
                                     <Save size={17} />
-                                    {saving ? "Enregistrement..." : "Enregistrer la question"}
+                                    {saving
+                                        ? "Enregistrement..."
+                                        : "Enregistrer la question"}
                                 </button>
                             </div>
                         </form>
@@ -1989,4 +2062,3 @@ function ExercicesAdmin() {
 }
 
 export default ExercicesAdmin;
-
